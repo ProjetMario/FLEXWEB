@@ -1,5 +1,6 @@
 import { money, offers, type GeoPage } from './site';
 import { webAppPages } from './web-app-pages';
+import { pricingLocationFaq } from './pricing-location.mjs';
 const crmFr = `${money(offers.crm.setupCents)} TTC`;
 const crmEn = `${money(offers.crm.setupCents, 'en')} including French taxes`;
 const supportFr = `${money(offers.crmSupport.monthlyCents)} TTC/mois`;
@@ -102,8 +103,8 @@ export const englishPages: GeoPage[] = [
     ], faq: [enProjectFaq[2]], related: enServiceLinks,
   },
   {
-    path: '/en/pricing/', lang: 'en', kind: 'page', title: 'Website, CRM and AI automation prices',
-    description: `Flex-Web public prices: websites from ${money(offers.websites[0].setupCents, 'en')}, CRM and internal AI setup at ${money(offers.crm.setupCents, 'en')}. Scope, optional support and third-party costs explained.`,
+    path: '/en/pricing/', lang: 'en', kind: 'page', title: 'Website and mobile app prices',
+    description: 'Compare three website packages from €299 and three iOS and Android app budgets from €1,990, including VAT. The quote confirms the features and costs.',
     answer: 'Flex-Web publishes one-time website and CRM setup packages. A quote confirms the exact scope, schedule and any third-party charges before payment. The amounts below are the existing French public prices, including French taxes; international tax treatment is confirmed in the quote.',
     sections: [
       { title: 'What are the one-time package prices?', table: { caption: 'Public prices including French taxes. No price has been changed for the English pages.', columns: ['Service', 'One-time price', 'Scope to confirm'], rows: [
@@ -119,6 +120,7 @@ export const englishPages: GeoPage[] = [
       { question: 'Does SEO or GEO work guarantee rankings or AI citations?', answer: 'No. Search engines and AI services decide which pages to crawl, index, rank and cite. The service improves the website structure, content and access for search; it cannot guarantee a position, citation or number of enquiries.' },
       { question: 'Is a monthly subscription required?', answer: 'No. The published setup packages are one-time payments. Support options are chosen separately. Any third-party recurring costs are disclosed in the quote.' },
       { question: 'When is the project delivered and paid for?', answer: 'The request for a quote is free. Scope, timeline and payment terms are agreed before ordering. Timing depends on the project and the information available.' },
+      pricingLocationFaq.en,
     ], related: enServiceLinks.filter(link => ['/en/crm/','/en/ai-automation/'].includes(link.href)),
   },
   {

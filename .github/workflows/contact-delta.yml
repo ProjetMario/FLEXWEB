@@ -9,7 +9,7 @@ on:
       scope:
         description: Correctif à publier
         type: choice
-        options: [contact, geo-pricing, quote-growth, contact-draft]
+        options: [contact, geo-pricing, quote-growth, contact-draft, mobile-tier]
         default: contact
 permissions:
   contents: read
@@ -47,6 +47,12 @@ jobs:
         run: |
           node --test acquisition-mobile/geo/*.test.mjs acquisition-mobile/redesign/offers/price-comparison.test.mjs tests/geo/declared-source.test.mjs
           python3 -B -m unittest discover -s acquisition-mobile/measurement -p test_measure.py
+      - name: Vérifier les trois choix mobiles sur l’aperçu approuvé
+        if: inputs.scope == 'mobile-tier'
+        run: |
+          node --test acquisition-mobile/geo/mobile-tier-release.test.mjs acquisition-mobile/redesign/offers/price-comparison.test.mjs
+          npx playwright install --with-deps chromium
+          node acquisition-mobile/scripts/verify-mobile-quote-offer.mjs "https://${APPROVED_PREVIEW}--flex-webb.netlify.app"
       - name: Vérifier les empreintes et publier le correctif seul
         env:
           PATCH_SCOPE: ${{ inputs.scope }}
@@ -55,7 +61,11 @@ jobs:
           if [[ "$PATCH_SCOPE" == geo-pricing ]]; then args+=(--geo-pricing); fi
           if [[ "$PATCH_SCOPE" == quote-growth ]]; then args+=(--quote-growth); fi
           if [[ "$PATCH_SCOPE" == contact-draft ]]; then args+=(--contact-draft); fi
+          if [[ "$PATCH_SCOPE" == mobile-tier ]]; then args+=(--mobile-tier); fi
           node acquisition-mobile/redesign/contact/publish-delta.mjs "$APPROVED_PREVIEW" "${args[@]}"
       - name: Vérifier le formulaire bilingue publié
         if: inputs.scope == 'contact-draft'
         run: node acquisition-mobile/language/contact-draft-check.mjs https://flex-web.fr
+      - name: Vérifier les trois choix mobiles en production
+        if: inputs.scope == 'mobile-tier'
+        run: node acquisition-mobile/scripts/verify-mobile-quote-offer.mjs https://flex-web.fr

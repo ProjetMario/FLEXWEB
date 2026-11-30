@@ -63,6 +63,10 @@ export default function StartProject() {
     setService(requestedService);
     if (requestedService === "site") setSitePlan(planId);
     if (requestedService === "automation") setAutomationPlan(planId);
+    const requestedOffer = query.get("offre");
+    if (requestedService === "application" && Object.hasOwn(applicationBudgetValues, requestedOffer)) {
+      setBudget(applicationBudgetValues[requestedOffer]);
+    }
     try { identity.current = JSON.parse(sessionStorage.getItem("flexweb-intake-v2") || "null"); }
     catch { identity.current = null; }
     const slug = query.get("maquette");

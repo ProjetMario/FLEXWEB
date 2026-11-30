@@ -1,0 +1,39 @@
+{
+  "site": "5f0ec4e5-fe16-4ef3-8380-9b8aff26edbb",
+  "base": "6b0d95e26823ca32d0b6ea72",
+  "before": "9b833c952d2a9c561c3f860ed2076f7e0101c41c",
+  "after": "23901a452837271f2b36b47f5a47ab83831c9a8c",
+  "edge": "7fd47c8d20c90db24c2165e19d816f71185a1ac0c4a8555ebc918ec465a121c5",
+  "bundleSha256": "6170faff425cc1c0241d101648cf3562e3c4fda78ea8f2e647258d54d52e35ab",
+  "changes": {
+    "/creation-application-mobile/index.html": {
+      "from": "d5e9b6253934750417100d6f4a00020ebeca5908",
+      "to": "7f87c760385659386366f5feef5364acb8ff74f2"
+    },
+    "/pricing/index.html": {
+      "from": "3ae17055e8da0377d1aa678a068b27874a62acae",
+      "to": "43e1575643bc1355809c8e488d8949619fd05837"
+    },
+    "/en/applications/index.html": {
+      "from": "a0a4195955c46a5ed6418680e370ce701b0ee387",
+      "to": "092add228eed3e7946458a6b37bb5db2e7fbb15d"
+    },
+    "/en/pricing/index.html": {
+      "from": "4b1ef908c3df43f5df1dbbd5cabd68111ba00b29",
+      "to": "10bc92dcd5f1564a4b9b1ce53a98c1e5184ec147"
+    },
+    "/demarrer/application/index.html": {
+      "from": "45ed2a829d36146ec61667aa7db68f4717a61b4f",
+      "to": "dfc91c4c14fd24ed3752b443ce015e2f1971ae8b"
+    },
+    "/_astro/startapplication.6170faff425cc1c0.js": {
+      "from": null,
+      "to": "b64ff735485651c4517ac131055b8a33639906f1"
+    },
+    "/language-assets/data/fr-en/page-8165419bdf39dade.json": {
+      "from": "8b94d91ecdb2555e0a93eda5d68406f3aff8843d",
+      "to": "351063cc1b4f7ae52732dbdd9e57a27788bd9307"
+    }
+  },
+  "preview": "6b0d98948e03f92cbdd88199"
+}
