@@ -177,3 +177,27 @@ test('missing previous commit fails visibly instead of treating shallow diff as 
   assert.equal((await f.run()).error, 'MISSING_RELEASE_COMMITS');
   assert.equal(f.bodies.length, 0);
 });
+
+test('verified delta uses its own site proof twice and deduplicates the accepted page', async t => {
+  const f = await fixture(t);
+  let checked = 0, posted = 0;
+  const run = () => runIndexNow({root:f.root, env:{INDEXNOW_URLS:'/'},
+    verifiedDelta:{publication:{...f.publication,previousCodeCommit:undefined}, routes:[route],
+      isCurrent:async () => { checked++; return true; }},
+    diff:() => { throw Error('Unexpected Git diff on a verified Netlify delta'); },
+    fetchImpl:async (input, init) => {
+      if (input === 'https://api.indexnow.org/indexnow') {
+        assert.deepEqual(JSON.parse(init.body).urlList,[url]);
+        posted++;
+        return new Response(null,{status:200});
+      }
+      if (input.endsWith(DEFAULT_KEY+'.txt')) return new Response(DEFAULT_KEY);
+      if (input === url) return new Response(html('Changement utile'),{headers:{'content-type':'text/html'}});
+      assert.equal(new URL(input).hostname,'a'.repeat(24)+'--flex-webb.netlify.app');
+      return new Response(html(),{headers:{'content-type':'text/html'}});
+    }});
+  assert.equal((await run()).status,'received');
+  assert.equal(checked,2);
+  assert.equal((await run()).skipped[0].reason,'ALREADY_NOTIFIED');
+  assert.equal(posted,1);
+});

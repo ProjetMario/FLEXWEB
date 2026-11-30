@@ -12,6 +12,8 @@ import {applyQuoteGrowthDelta,receiptFile as growthReceipt,titlePrefix as growth
 import {checkQuoteGrowthPages} from '../../geo/check-quote-growth.mjs';
 import {applyMobileTierDelta,receiptFile as mobileTierReceipt,titlePrefix as mobileTierTitle} from '../../geo/mobile-tier-release.mjs';
 import {checkMobileTierPages} from '../../geo/check-mobile-tier.mjs';
+import {applyAssistantDelta,checkAssistantNavigationCookies,receiptFile as assistantReceipt,titlePrefix as assistantTitle} from '../../assistant-offre/release.mjs';
+import {checkAssistantPages,protectedResponses} from '../../assistant-offre/check.mjs';
 import {checkReadingPages,checkFormBridge} from '../../language/http-check.mjs';
 import {applyContactDraftDelta,checkContactDraftAsset,receiptFile as draftReceipt,titlePrefix as draftTitle} from '../../language/contact-draft-release.mjs';
 import {checkPages as checkContactPages,checkSitemap} from './check-delta.mjs';
@@ -26,6 +28,7 @@ const scopes=new Map([
   ['--geo-pricing', {file:new URL('../../geo/preview.json',import.meta.url), applyDelta:applyGeoDelta, checkPages:checkGeoPages, titlePrefix:geoTitle}],
   ['--quote-growth', {file:growthReceipt, applyDelta:applyQuoteGrowthDelta, checkPages:checkQuoteGrowthPages, titlePrefix:growthTitle}],
   ['--contact-draft', {file:draftReceipt, applyDelta:applyContactDraftDelta, checkPages:checkContactDraftAsset, titlePrefix:draftTitle}],
+  ['--assistant-offre', {file:assistantReceipt, applyDelta:applyAssistantDelta, checkPages:checkAssistantPages, titlePrefix:assistantTitle}],
   ['--mobile-tier', {file:mobileTierReceipt, applyDelta:applyMobileTierDelta, checkPages:checkMobileTierPages, titlePrefix:mobileTierTitle}],
 ]);
 const scope=process.argv[3];
@@ -55,6 +58,7 @@ await checkPages(url(draft.id),files,receipt);
 await checkReceiver();
 checkHead();
 const old=live.id===base.id;
+const protectedBefore = scope === '--assistant-offre' && old ? await protectedResponses('https://flex-web.fr') : null;
 let candidate;
 const update=async path=>{const r=await request(path,{method:'POST'});await r.arrayBuffer();};
 try {
@@ -102,6 +106,8 @@ try {
   assert.equal((await readSite()).published_deploy.id,candidate.id);
   if(!(await readSite()).published_deploy.locked)await update('/deploys/'+candidate.id+'/lock');
   await checkPages('https://flex-web.fr',files,receipt);
+  if (scope === '--assistant-offre') await checkAssistantNavigationCookies('https://flex-web.fr');
+  if (protectedBefore) assert.deepEqual(await protectedResponses('https://flex-web.fr'),protectedBefore,'Les pages protégées ont changé en production');
   await checkSitemap('https://flex-web.fr');
   await checkReceiver();
   console.log('Version publique vérifiée',candidate.id,'avec',Object.keys(receipt.changes).length,'fichiers ou règles modifiés.');

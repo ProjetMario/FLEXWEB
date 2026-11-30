@@ -9,7 +9,7 @@ on:
       scope:
         description: Correctif à publier
         type: choice
-        options: [contact, geo-pricing, quote-growth, contact-draft, mobile-tier]
+        options: [contact, geo-pricing, quote-growth, contact-draft, mobile-tier, assistant-offre]
         default: contact
 permissions:
   contents: read
@@ -53,6 +53,12 @@ jobs:
           node --test acquisition-mobile/geo/mobile-tier-release.test.mjs acquisition-mobile/redesign/offers/price-comparison.test.mjs
           npx playwright install --with-deps chromium
           node acquisition-mobile/scripts/verify-mobile-quote-offer.mjs "https://${APPROVED_PREVIEW}--flex-webb.netlify.app"
+      - name: Vérifier les recommandations et simuler les devis sur l’aperçu
+        if: inputs.scope == 'assistant-offre'
+        run: |
+          node --test acquisition-mobile/assistant-offre/*.test.mjs scripts/seo/indexnow-submit.test.mjs
+          npx playwright install --with-deps chromium
+          node acquisition-mobile/assistant-offre/journey.mjs "https://${APPROVED_PREVIEW}--flex-webb.netlify.app"
       - name: Vérifier les empreintes et publier le correctif seul
         env:
           PATCH_SCOPE: ${{ inputs.scope }}
@@ -61,6 +67,7 @@ jobs:
           if [[ "$PATCH_SCOPE" == geo-pricing ]]; then args+=(--geo-pricing); fi
           if [[ "$PATCH_SCOPE" == quote-growth ]]; then args+=(--quote-growth); fi
           if [[ "$PATCH_SCOPE" == contact-draft ]]; then args+=(--contact-draft); fi
+          if [[ "$PATCH_SCOPE" == assistant-offre ]]; then args+=(--assistant-offre); fi
           if [[ "$PATCH_SCOPE" == mobile-tier ]]; then args+=(--mobile-tier); fi
           node acquisition-mobile/redesign/contact/publish-delta.mjs "$APPROVED_PREVIEW" "${args[@]}"
       - name: Vérifier le formulaire bilingue publié
@@ -69,3 +76,29 @@ jobs:
       - name: Vérifier les trois choix mobiles en production
         if: inputs.scope == 'mobile-tier'
         run: node acquisition-mobile/scripts/verify-mobile-quote-offer.mjs https://flex-web.fr
+
+      - name: Vérifier les parcours publiés avec une réception simulée
+        if: inputs.scope == 'assistant-offre'
+        run: node acquisition-mobile/assistant-offre/journey.mjs https://flex-web.fr
+      - name: Restaurer les reçus IndexNow
+        if: inputs.scope == 'assistant-offre'
+        uses: actions/cache/restore@v4
+        with:
+          path: .cms/indexnow-state.json
+          key: flexweb-indexnow-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: flexweb-indexnow-v2-
+      - name: Signaler les offres modifiées après contrôle en production
+        if: inputs.scope == 'assistant-offre'
+        run: node acquisition-mobile/assistant-offre/notify.mjs
+      - name: Conserver les notifications et les tentatives incertaines
+        if: always() && inputs.scope == 'assistant-offre' && hashFiles('.cms/indexnow-state.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .cms/indexnow-state.json
+          key: flexweb-indexnow-v2-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Archiver le résultat IndexNow
+        if: always() && inputs.scope == 'assistant-offre' && hashFiles('.cms/indexnow-report.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: indexnow-assistant-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .cms/indexnow-report.json

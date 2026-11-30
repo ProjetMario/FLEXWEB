@@ -20,7 +20,7 @@ const regionalApplications = commercial.filter(route => /^\/creation-application
 const automationGuides = ['assistant-ia-interne-entreprise', 'connecter-demandes-crm', 'automatisation-ou-application-sur-mesure', 'taches-automatiser-pme'].map(slug => `/journal/${slug}/`);
 // Explicitly reviewed territory set; a template edit must never notify all 20k leaves.
 const reviewedTerritories = ['/territoires/', '/territoires/departements/38/', '/territoires/sites/montalieu-vercieu-38247/'];
-export const priorityRoutes = new Set(['/', '/about/', '/contact/', '/pricing/', '/journal/', '/realisations/', '/application-metier-sur-mesure/', ...commercial, ...realizations, ...reviewedTerritories, ...editorialRoutes]);
+export const priorityRoutes = new Set(['/', '/about/', '/contact/', '/pricing/', '/journal/', '/realisations/', '/application-metier-sur-mesure/', ...commercial, '/en/pricing/', '/en/websites/', '/en/applications/', ...realizations, ...reviewedTerritories, ...editorialRoutes]);
 const dependencies = new Map([
   ...editorialDependencies,
   ['src/components/seo/national/TerritorySearch.astro', [reviewedTerritories[0]]],
@@ -132,7 +132,7 @@ async function pageAt(fetchImpl, fetchURL, logicalURL, { previous = false } = {}
   catch (error) { if (previous && ['NOINDEX', 'CANONICAL_MISMATCH'].includes(error.message)) return null; throw error; }
 }
 
-export async function runIndexNow({ root = process.cwd(), env = process.env, fetchImpl = fetch, diff = async (before, after) => {
+export async function runIndexNow({ root = process.cwd(), env = process.env, fetchImpl = fetch, verifiedDelta, diff = async (before, after) => {
   const { stdout } = await exec('git', ['diff', '--name-only', `${before}..${after}`], { cwd: root, maxBuffer: 1024 * 1024 });
   return stdout.trim().split(/\r?\n/).filter(Boolean);
 } } = {}) {
@@ -141,24 +141,25 @@ export async function runIndexNow({ root = process.cwd(), env = process.env, fet
   const report = { schemaVersion: 2, generatedAt: new Date().toISOString(), status: 'skipped', note: "200 : notification reçue. 202 : notification reçue, validation de clé en attente. Aucun de ces états ne confirme l'indexation.", candidates: [], attempted: [], submitted: [], skipped: [], response: null, error: null };
   let state;
   try {
-    const publication = await jsonFile(path.join(root, '.cms/publication-report.json'));
+    const publication = verifiedDelta?.publication ?? await jsonFile(path.join(root, '.cms/publication-report.json'));
     report.deployId = publication.deployId || null;
     if (publication.status !== 'deployed' || publication.productionVerified !== true) throw Error('PRODUCTION_NOT_VERIFIED');
     if (publication.unchanged === true) {
       report.reason = 'UNCHANGED_PUBLICATION';
       return report;
     }
-    if (!/^[a-f0-9]{40}$/.test(publication.codeCommit || '') || !/^[a-f0-9]{40}$/.test(publication.previousCodeCommit || '')) throw Error('MISSING_RELEASE_COMMITS');
+    if (!/^[a-f0-9]{40}$/.test(publication.codeCommit || '') || (!verifiedDelta && !/^[a-f0-9]{40}$/.test(publication.previousCodeCommit || ''))) throw Error('MISSING_RELEASE_COMMITS');
     if (!/^[a-f0-9]{24}$/.test(publication.previousDeployId || '')) throw Error('MISSING_PREVIOUS_DEPLOY');
-    if (!sameMarker(await markerAt(fetchImpl), publication)) throw Error('PRODUCTION_MARKER_MISMATCH');
+    const isCurrent = verifiedDelta?.isCurrent ?? (async () => sameMarker(await markerAt(fetchImpl), publication));
+    if (!await isCurrent()) throw Error('PRODUCTION_MARKER_MISMATCH');
     state = await jsonFile(statePath, { schemaVersion: 1, accepted: {}, uncertain: {} });
     if (state.schemaVersion !== 1 || !state.accepted || !state.uncertain) throw Error('INVALID_NOTIFICATION_STATE');
-    const files = await diff(publication.previousCodeCommit, publication.codeCommit);
-    const rendered = await jsonFile(path.join(root, '.cms/render-report.json'), { changedRoutes: [] });
+    const files = verifiedDelta ? [] : await diff(publication.previousCodeCommit, publication.codeCommit);
+    const rendered = verifiedDelta ? {} : await jsonFile(path.join(root, '.cms/render-report.json'), { changedRoutes: [] });
     report.files = files;
     report.previousCodeCommit = publication.previousCodeCommit;
     report.codeCommit = publication.codeCommit;
-    report.candidates = candidateURLs(files, rendered.changedRoutes || [], (env.INDEXNOW_URLS || '').split(',').map(value => value.trim()).filter(Boolean));
+    report.candidates = candidateURLs(files, rendered.changedRoutes || [], verifiedDelta?.routes ?? (env.INDEXNOW_URLS || '').split(',').map(value => value.trim()).filter(Boolean));
     const verified = [];
     for (const url of report.candidates) {
       try {
@@ -176,7 +177,7 @@ export async function runIndexNow({ root = process.cwd(), env = process.env, fet
     const keyLocation = `${ORIGIN}/${key}.txt`;
     const keyResponse = await fetchImpl(keyLocation, fetchOptions());
     if (keyResponse.status !== 200 || (await keyResponse.text()).trim() !== key) throw Error('KEY_NOT_VERIFIED');
-    if (!sameMarker(await markerAt(fetchImpl), publication)) throw Error('PRODUCTION_CHANGED_DURING_CHECKS');
+    if (!await isCurrent()) throw Error('PRODUCTION_CHANGED_DURING_CHECKS');
     report.attempted = verified.map(item => item.url);
     // Persist intent before the request. An interrupted/uncertain POST must not be replayed blindly.
     for (const item of verified) state.uncertain[item.url] = { fingerprint: item.fingerprint, deployId: publication.deployId, attemptedAt: report.generatedAt };
