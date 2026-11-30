@@ -32,6 +32,16 @@ for(const route of offerPriceRoutes) test('Public price comparison '+route,()=>{
   }
 });
 test('Landing page is preserved',()=>assert.equal(applyOfferPricing(template,'/'),template));
+test('A published Premium card states its minimum, including when TTC is a separate element',()=>{
+  const pricing=applyOfferPricing(template,'/pricing/');
+  const card='<article><h2>Premium</h2><p>990&nbsp;€ <span>TTC</span></p></article>';
+  const crm='<article><h2>CRM</h2><p>990&nbsp;€ <span>TTC</span></p></article>';
+  const html=pricing.replace('</main>',card+crm+'</main>');
+  const result=applyOfferPricing(html,'/pricing/');
+  assert.ok(result.includes(card.replace('<p>990','<p>Dès 990')));
+  assert.ok(result.includes(crm));
+  assert.equal(applyOfferPricing(result,'/pricing/'),result);
+});
 test('Native build keeps billing catalogue and links the actual intake options',()=>{
   const old={'@type':'OfferCatalog','@id':'https://flex-web.fr/pricing/#offers',itemListElement:[
     {name:'Visibilité',price:'590',url:'https://flex-web.fr/demarrer/?service=site&offre=visibilite'},

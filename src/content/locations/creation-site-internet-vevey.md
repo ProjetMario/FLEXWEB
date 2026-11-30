@@ -55,7 +55,7 @@ Pour examiner un projet publié, la fiche [Serrurier 73](/realisations/serrurier
 
 ## Quel site et quel budget pour votre projet ?
 
-Le site vitrine jusqu’à cinq pages est proposé à **299 € TTC**. L’offre de cinq pages et plus avec référencement SEO et IA est à **590 € TTC**. Les options de suivi et les prestations complémentaires figurent dans nos [tarifs](/pricing/). Le devis précise le périmètre, les contenus, le domaine, l’hébergement et les éventuels outils tiers avant toute validation. Pour un projet en Suisse, les modalités applicables sont précisées au devis.
+Consultez [les trois formules web et leurs tarifs en euros](#tarifs-web) puis indiquez les contenus et les intégrations dont vous avez besoin. Les options de suivi et les prestations complémentaires figurent dans nos [tarifs](/pricing/). Le devis précise le périmètre, les contenus, le domaine, l’hébergement et les éventuels outils tiers avant toute validation. Pour un projet en Suisse, les modalités applicables sont précisées au devis.
 
 ## Comment faciliter les demandes et le référencement local ?
 

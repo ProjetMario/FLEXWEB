@@ -5,7 +5,7 @@ type: "department"
 department: "Haute-Savoie"
 region: "Auvergne-Rhône-Alpes"
 country: "France"
-introduction: "Donnez à vos visiteurs un chemin clair vers votre entreprise. FLEX-WEB crée votre site en Haute-Savoie pour expliquer vos services et recueillir des demandes utiles, avec des offres à 299 € TTC ou 590 € TTC."
+introduction: "Donnez à vos visiteurs un chemin clair vers votre entreprise. FLEX-WEB crée votre site en Haute-Savoie pour expliquer vos services et recueillir des demandes utiles, avec trois formules de création."
 localContext: "À Annecy, Annemasse, Thonon-les-Bains ou dans les communes voisines, votre site doit montrer ce que vous faites, pour qui et comment vous contacter. Nous définissons les pages, les contenus et le calendrier avec vous avant paiement."
 targetIndustries:
   - "Artisans et entreprises du bâtiment"
@@ -41,7 +41,7 @@ faq:
   - question: "Le site peut-il être multilingue ?"
     answer: "Oui, nous pouvons intégrer une version française et une version anglaise selon votre clientèle, notamment utile pour le tourisme et la proximité suisse."
   - question: "Les options mensuelles sont-elles obligatoires ?"
-    answer: "Non. La création du site est payée une seule fois : 299 € TTC jusqu’à 5 pages, ou 590 € TTC pour 5 pages et plus avec référencement SEO et IA. La mise en place du CRM et des automatisations est une offre distincte à 990 € TTC. La maintenance avec modifications et suivi du référencement à 49 € TTC/mois ainsi que l’option CRM, automatisation et référencement avec suivi des dernières technologies (veille et recommandations) à 99 € TTC/mois sont facultatives. Le devis précise les prestations choisies."
+    answer: "Non. La création du site est payée une seule fois, selon la formule et le périmètre validés au devis. La mise en place du CRM et des automatisations est une offre distincte à 990 € TTC. La maintenance avec modifications et suivi du référencement à 49 € TTC/mois ainsi que l’option CRM, automatisation et référencement avec suivi des dernières technologies (veille et recommandations) à 99 € TTC/mois sont facultatives. Le devis précise les prestations choisies."
   - question: "Le site est-il visible sur Google ?"
     answer: "Nous préparons le site à l’exploration des moteurs. L’offre à 590 € TTC comprend le travail SEO et IA défini au devis : structure, contenus, données structurées et soumission à Google et Bing. La soumission n’est pas une confirmation d’indexation ni une garantie de position."
   - question: "FLEX-WEB développe-t-il aussi des applications mobiles en Haute-Savoie ?"
@@ -61,9 +61,9 @@ Un visiteur doit trouver vos prestations, votre zone d'intervention et les infor
 
 Nous définissons ensemble les éléments à publier : description de l'entreprise, services, coordonnées, modalités de contact et documents ou photos que vous êtes autorisé à utiliser. Les exemples de réalisations restent ceux que vous pouvez réellement justifier.
 
-## Deux offres et des options facultatives
+## Comment choisir les options de suivi ?
 
-Le **site vitrine jusqu’à 5 pages est proposé à 299 € TTC**. Le **site de 5 pages et plus avec référencement SEO et IA est à 590 € TTC**. L’offre **CRM et automatisation à 990 € TTC** couvre la mise en place des contacts, devis, factures et du suivi client ainsi que des tâches répétitives définies au devis. Le paiement est unique après validation du périmètre.
+Vous pouvez [comparer les trois formules web](#tarifs-web) selon vos besoins en contenu, en référencement et en intégration CRM. L’offre **CRM et automatisation à 990 € TTC** couvre la mise en place des contacts, devis, factures et du suivi client ainsi que des tâches répétitives définies au devis. Le paiement est unique après validation du périmètre.
 
 Vous pouvez ajouter l’option **maintenance, modifications et suivi du référencement à 49 € TTC/mois** et l’option **CRM, automatisation et référencement avec suivi des dernières technologies (veille et recommandations) à 99 € TTC/mois**. Leur périmètre, le domaine, l'hébergement et les éventuels outils tiers sont détaillés dans la proposition. Une boutique, une application ou une automatisation spécifique nécessite un cadrage séparé. [Consulter les offres](/pricing/).
 

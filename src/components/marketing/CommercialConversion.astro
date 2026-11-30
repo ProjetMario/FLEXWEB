@@ -1,10 +1,10 @@
 ---
 import { commercialConversion, localCommercialNeeds, type CommercialArea, type CommercialService } from '../../data/commercialConversion';
-import { websiteOffers, automationOffers, pricingOptions } from '../../data/pricing';
+import { automationOffers, pricingOptions } from '../../data/pricing';
 interface Props { service: CommercialService; area: CommercialArea }
 const { service, area } = Astro.props;
 const content = commercialConversion[service];
-const offers = service === 'site' ? websiteOffers : service === 'automation' ? automationOffers : [];
+const offers = service === 'automation' ? automationOffers : [];
 const euros = (cents: number) => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(cents / 100);
 ---
 <section id="votre-projet" class="commercial-conversion" aria-labelledby="commercial-heading">
@@ -16,11 +16,12 @@ const euros = (cents: number) => new Intl.NumberFormat('fr-FR', { style: 'curren
     <div><h3>Ce que nous cadrons ensemble</h3><ul>{content.deliverables.map(item => <li>{item}</li>)}</ul></div>
     <div><h3>Pour préparer votre devis</h3><ul>{content.prepare.map(item => <li>{item}</li>)}</ul><p class="note">Vous n’avez pas encore toutes les réponses ? Décrivez simplement votre besoin dans le formulaire.</p></div>
   </div>
-  <div class="offer-grid">
+  {service === 'site' && <p class="proof"><a href="#tarifs-web">Comparer les trois formules de création de site et demander un devis →</a></p>}
+  {service !== 'site' && <div class="offer-grid">
     {offers.map(offer => <article class="offer"><h3>{offer.name}</h3><p class="price">{euros(offer.setupCents)} <span>TTC</span></p><p class="payment">Paiement unique après validation du devis</p><p>{offer.description}</p><a class="primary" href={offer.href}>Demander mon devis <span class="visually-hidden"> — {offer.name}</span> →</a></article>)}
     {service === 'application' && <article class="offer"><h3>Application web ou mobile</h3><p class="price">Sur devis</p><p>Le chiffrage distingue le premier lot, les intégrations, la reprise de données et le fonctionnement récurrent. Aucun forfait site n’est appliqué à votre application.</p><a class="primary" href="/demarrer/?service=application">Demander mon devis →</a></article>}
     {service === 'automation' && <article class="offer"><h3>Automatisation IA sur mesure</h3><p class="price">Sur devis</p><p>Pour un traitement de documents, un assistant ou des connexions spécifiques, décrivez le parcours à étudier. Les accès et les possibilités des outils sont vérifiés avant engagement.</p><a class="secondary" href="/demarrer/?service=automation&offre=sur-mesure">Décrire mon besoin sur mesure →</a></article>}
-  </div>
+  </div>}
   {service !== 'application' && <details class="options"><summary>Et après la mise en ligne ? Deux options facultatives</summary>{pricingOptions.map(option => <p><strong>{euros(option.monthlyCents)} TTC/mois — {option.name}.</strong> {option.description}</p>)}<p>Vous pouvez choisir l’une, les deux ou aucune. Hébergement, domaine et éventuelles licences tierces sont précisés au devis. L’indexation, le classement et les citations IA restent décidés par les moteurs.</p></details>}
   <p class="proof"><a href={`/realisations/${content.proofSlug}/`}>{content.proofLabel} →</a>{service === 'automation' && <span> Le cas présente les fonctions publiques du site ; ses connexions internes ne sont pas revendiquées.</span>}</p>
   <ol class="steps"><li><strong>1. Votre demande</strong><span>Vous décrivez le besoin et les outils.</span></li><li><strong>2. Votre devis</strong><span>Nous précisons les livrables, le calendrier et les coûts.</span></li><li><strong>3. Votre validation</strong><span>Après accord et paiement, le projet commence selon les étapes convenues.</span></li></ol>

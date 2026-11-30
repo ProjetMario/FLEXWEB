@@ -77,19 +77,45 @@ test("pricing JSON-LD separates three one-time TTC prices from two monthly optio
   assert.ok(faq.mainEntity.some((item: any) => /aucune position ni présence/.test(item.acceptedAnswer.text)));
 });
 
-test("local website schemas offer only 299/590 sites and visible copy names the 990 CRM", () => {
-  // The budget guide shares this prefix, but is not a geographic landing page.
-  const locations = readdirSync(dist).filter((name) => name.startsWith("creation-site-internet-") && name !== "creation-site-internet-pas-cher");
-  assert.ok(locations.length >= 200, "build must include local public landing pages");
-  for (const name of locations) {
-    const html = readPage(`${name}/index.html`);
-    const service = schemas(html).find((item) => item["@type"] === "Service");
-    assert.ok(service, `${name}: missing service schema`);
-    assert.deepEqual(service.offers.map((offer: any) => Number(offer.price)), [299, 590], name);
-    for (const offer of service.offers) assert.equal(offer.priceSpecification.valueAddedTaxIncluded, true);
-    const text = visibleText(html);
-    assert.match(text, /Installation d’un CRM.*?990\s*€\s*TTC/, name);
-    assert.doesNotMatch(text, /site (?:vitrine )?complet (?:à |coûte )?990\s*€/i, name);
+test("local website pages show three TTC tiers, a Premium floor and a separately priced CRM", () => {
+  // Use the location sources so the non-geographic budget guide is tested separately.
+  const locationDir = fileURLToPath(new URL("../../src/content/locations/", import.meta.url));
+  const locations = readdirSync(locationDir).filter(name => name.startsWith("creation-site-internet-") && name.endsWith(".md"))
+    .filter(name => /^isDraft: false$/m.test(readFileSync(join(locationDir, name), "utf8")));
+  assert.ok(locations.length >= 200, "published local website inventory");
+  const names = ["Essentielle", "Business", "Premium"];
+  const prices = ["299 € TTC", "590 € TTC", "Dès 990 € TTC"];
+  const destinations = ["/demarrer/?service=site&offre=essentielle", "/demarrer/?service=site&offre=visibilite", "/contact/"];
+  for (const location of locations) {
+    const html = readPage(`${location.slice(0, -3)}/index.html`);
+    const graph = schemas(html);
+    const offers = graph.find(item => item["@type"] === "Service")?.offers;
+    assert.deepEqual(offers?.map((offer: any) => offer.name), names, location);
+    const table = html.match(/<section\b[^>]*id="tarifs-web"[^>]*>[\s\S]*?<\/section>/)?.[0];
+    assert.ok(table, location);
+    const rows = [...table.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g)].slice(1);
+    assert.equal(rows.length, 3, location);
+    const faq = graph.find(item => item["@type"] === "FAQPage")?.mainEntity;
+    const question = faq?.find((item: any) => /^Quel(?: est le)? prix /i.test(item.name));
+    assert.ok(question, location);
+    const answer = question.acceptedAnswer.text;
+    assert.ok(visibleText(html).includes(answer.normalize("NFKC").replace(/\s+/g, " ")), location);
+    for (const [i, offer] of offers.entries()) {
+      assert.equal(offer.priceCurrency, "EUR", location);
+      assert.equal(offer.priceSpecification.priceCurrency, "EUR", location);
+      assert.equal(offer.priceSpecification.valueAddedTaxIncluded, true, location);
+      assert.equal(offer.url, `https://flex-web.fr${destinations[i]}`, location);
+      assert.ok(decode(rows[i][1]).includes(`href="${destinations[i]}"`), location);
+      for (const phrase of [names[i], prices[i], offer.description]) {
+        assert.ok(visibleText(rows[i][1]).includes(phrase), location);
+        assert.ok(answer.includes(phrase), location);
+      }
+    }
+    assert.deepEqual(offers.map((offer: any) => offer.price), [299, 590, undefined], location);
+    assert.deepEqual(offers.map((offer: any) => offer.priceSpecification.price), [299, 590, undefined], location);
+    assert.deepEqual(offers.map((offer: any) => offer.priceSpecification.minPrice), [undefined, undefined, 990], location);
+    assert.match(visibleText(html), /prestation distincte d’installation d’un CRM[^.]*?990 € TTC/, location);
+    assert.doesNotMatch(visibleText(html), /deux (?:formules|offres) (?:web|de site|et des options)/i, location);
   }
 });
 

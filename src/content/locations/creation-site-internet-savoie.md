@@ -5,7 +5,7 @@ type: "department"
 department: "Savoie"
 region: "Auvergne-Rhône-Alpes"
 country: "France"
-introduction: "Présentez vos prestations, montrez votre travail et facilitez les demandes de devis. FLEX-WEB crée votre site en Savoie, avec des offres à 299 € TTC ou 590 € TTC et un périmètre validé avant paiement."
+introduction: "Présentez vos prestations, montrez votre travail et facilitez les demandes de devis. FLEX-WEB crée votre site en Savoie, avec trois formules de création et un périmètre validé avant paiement."
 localContext: "Basé à Voglans, FLEX-WEB accompagne les artisans, indépendants et PME de Savoie. Le site met en avant votre activité et votre zone réelle d’intervention, avec une lecture claire sur téléphone et un formulaire adapté à vos demandes."
 targetIndustries:
   - "Artisans et entreprises du bâtiment"
@@ -63,7 +63,7 @@ Pour un projet en Savoie, nous commençons par les recherches et les questions d
 
 ## Choisir votre site et organiser le suivi client
 
-Le **site vitrine jusqu’à 5 pages à 299 € TTC** présente votre entreprise et facilite un premier contact. Le **site de 5 pages et plus à 590 € TTC** ajoute le référencement SEO et IA pour Google, Bing et les principaux moteurs. L’offre **CRM et automatisation à 990 € TTC** organise les contacts, devis, factures, le suivi client et les tâches répétitives définies au devis. La création est payée une seule fois.
+Pour choisir entre [les trois formules web](#tarifs-web), précisez les prestations à présenter et la façon dont vous traiterez les demandes. L’offre **CRM et automatisation à 990 € TTC** organise les contacts, devis, factures, le suivi client et les tâches répétitives définies au devis. La création est payée une seule fois.
 
 L’option **maintenance, modifications et suivi du référencement à 49 € TTC/mois** et l’option **CRM, automatisation et référencement avec suivi des dernières technologies (veille et recommandations) à 99 € TTC/mois** sont facultatives. Le devis décrit les pages, les contenus, le domaine, l'hébergement et les éventuels outils tiers. [Voir les tarifs et demander un devis](/pricing/).
 
