@@ -1,6 +1,7 @@
--- Accepted form entries only. SalesProject.requestKey is unique across retries.
--- The CRM schema does not identify tests, spam or multichannel duplicates here.
--- This report returns aggregate counts and does not read messages or contacts.
+-- Un dossier par requestKey. Un nouveau dossier est compté à sa date de création.
+-- Les deux parcours inscrivent INTAKE. Le plugin inscrit aussi PLUGIN_CONFIRMED.
+-- Une version web reconnue identifie le contrat du devis public. Un appel direct
+-- à cette même API peut le reproduire. Les tests et les indésirables sont inclus.
 WITH fenetre AS (
   SELECT (CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Paris')::date AS aujourd_hui
 ),
@@ -8,14 +9,31 @@ jours AS (
   SELECT aujourd_hui - 28 + jour AS reception
   FROM fenetre CROSS JOIN generate_series(0, 27) AS serie(jour)
 ),
-formulaires AS (
-  SELECT ("createdAt" AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Paris')::date AS reception,
-         count(*) AS entrees
-  FROM "SalesProject" CROSS JOIN fenetre
-  WHERE "createdAt" >= ((aujourd_hui - 28)::timestamp AT TIME ZONE 'Europe/Paris' AT TIME ZONE 'UTC')
-    AND "createdAt" < (aujourd_hui::timestamp AT TIME ZONE 'Europe/Paris' AT TIME ZONE 'UTC')
-  GROUP BY 1
+dossiers AS (
+  SELECT (p."createdAt" AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Paris')::date AS reception,
+         p."offerSnapshot" #>> '{publicQuote,version}' AS version_devis,
+         p."offerSnapshot" #>> '{publicQuote,service}' AS service,
+         EXISTS (SELECT 1 FROM "AutomationEvent" e WHERE e."projectId" = p.id AND e.type = 'INTAKE') AS intake,
+         EXISTS (SELECT 1 FROM "AutomationEvent" e WHERE e."projectId" = p.id AND e.type = 'PLUGIN_CONFIRMED') AS plugin_confirme
+  FROM "SalesProject" p CROSS JOIN fenetre
+  WHERE p."createdAt" >= ((aujourd_hui - 28)::timestamp AT TIME ZONE 'Europe/Paris' AT TIME ZONE 'UTC')
+    AND p."createdAt" < (aujourd_hui::timestamp AT TIME ZONE 'Europe/Paris' AT TIME ZONE 'UTC')
+),
+classes AS (
+  SELECT reception,
+         CASE
+           WHEN intake AND plugin_confirme THEN 'plugin'
+           WHEN intake AND service IN ('site', 'application', 'automation')
+             AND version_devis IN ('2026-09-11', '2026-09-11-ttc', '2026-09-24-ttc') THEN 'web'
+           ELSE 'autres'
+         END AS origine
+  FROM dossiers
 )
-SELECT jours.reception AS jour_paris, coalesce(formulaires.entrees, 0) AS formulaires_enregistres_bruts
-FROM jours LEFT JOIN formulaires USING (reception)
+SELECT jours.reception AS jour_paris,
+       count(origine) AS projets_enregistres_bruts,
+       count(*) FILTER (WHERE origine = 'plugin') AS plugin_confirme,
+       count(*) FILTER (WHERE origine = 'web') AS devis_web_contrat_public,
+       count(*) FILTER (WHERE origine = 'autres') AS autres_indetermines
+FROM jours LEFT JOIN classes USING (reception)
+GROUP BY jours.reception
 ORDER BY jours.reception;

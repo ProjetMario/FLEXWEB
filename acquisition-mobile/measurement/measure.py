@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 
 FIELDS = ("project_key", "first_received", "updated", "channel", "service", "status", "source", "country")
 VALUES = {
-    "channel": "form email phone other",
+    "channel": "form plugin email phone other",
     "service": "mobile site application automation other unknown",
     "status": "qualified pending unqualified spam test",
     "source": "chatgpt gemini claude copilot perplexity grok google bing search referral partner direct other unknown",
@@ -123,6 +123,7 @@ def daily_report(stream, end, complete=False):
         "manquantes_pour_atteindre_10_chaque_jour": sum(r["manquantes_pour_10"] for r in daily) if complete else None,
         "qualifications_observees": dict(Counter(r["status"] for r in received)),
         "par_service_observe": dict(Counter(r["service"] for r in received)),
+        "par_canal_initial_observe": dict(Counter(r["channel"] for r in received)),
         "par_source_declaree_observee": dict(Counter(r["source"] for r in received)),
         "tests_exclus": excluded["test"], "indesirables_exclus": excluded["spam"],
         "jours": daily,

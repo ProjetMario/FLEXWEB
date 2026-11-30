@@ -1,4 +1,4 @@
--- PostgreSQL. One SalesProject per accepted intake request key.
+-- Un dossier CRM par clé de demande acceptée, y compris les confirmations du plugin.
 -- Prisma stores these timestamp-without-time-zone values in UTC.
 WITH demandes AS (
   SELECT
@@ -6,7 +6,7 @@ WITH demandes AS (
     "offerSnapshot" #>> '{publicQuote,service}' AS service_brut,
     CASE WHEN strpos(message, E'\n\nBesoin du client :\n') > 0
       THEN substring(split_part(message, E'\n\nBesoin du client :\n', 1)
-                     FROM E'\nDécouverte déclarée par le client : ([^\n]+)\\.$')
+                     FROM E'\nDécouverte déclarée par le client : ([^\n]+)\\.(?:\nIndications de l’assistant — Projet : [^\n]+)?$')
     END AS reponse
   FROM "SalesProject"
 ),
