@@ -32,3 +32,18 @@ for(const route of offerPriceRoutes) test('Public price comparison '+route,()=>{
   }
 });
 test('Landing page is preserved',()=>assert.equal(applyOfferPricing(template,'/'),template));
+test('Native build keeps billing catalogue and links the actual intake options',()=>{
+  const old={'@type':'OfferCatalog','@id':'https://flex-web.fr/pricing/#offers',itemListElement:[
+    {name:'Visibilité',price:'590',url:'https://flex-web.fr/demarrer/?service=site&offre=visibilite'},
+    {name:'CRM',price:'990',url:'https://flex-web.fr/demarrer/?service=automation&offre=crm-automation'},
+    {name:'Maintenance',price:'49',url:'https://flex-web.fr/pricing/#options'},
+  ]};
+  const input=template.replace('</head>','<script type="application/ld+json">'+JSON.stringify(old)+'</script></head>');
+  const apply=h=>applyOfferPricing(h,'/pricing/',{legacyQuoteFlow:true});
+  const result=apply(input);assert.equal(apply(result),result);
+  const doc=parse(result), schemas=collect(doc,n=>n.tagName==='script').flatMap(n=>{const data=JSON.parse(n.childNodes[0].value);return data['@graph']??[data]});
+  assert.deepEqual(schemas.filter(s=>s['@type']==='OfferCatalog'),[old]);
+  assert.deepEqual(schemas.filter(s=>s['@type']==='Service').map(s=>s.offers.length),[3,3]);
+  const links=collect(doc,n=>attr(n,'class')==='fw-choose').map(n=>attr(n,'href'));
+  assert.deepEqual(links,['/demarrer/?service=site&offre=essentielle','/demarrer/?service=site&offre=visibilite','/contact/']);
+});

@@ -49,18 +49,27 @@ const style = `<style data-price-comparison-style>
 </style>`;
 
 const escapeHTML = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-function group(kind,lang) {
+function chooseWebsite(tier,lang,legacyQuoteFlow) {
+  // The older form offers two website SKUs. Route the custom Premium brief to
+  // the existing contact form rather than preselecting a different paid product.
+  const contact = legacyQuoteFlow && tier.id==='premium';
+  const plan = legacyQuoteFlow && tier.id==='business' ? 'visibilite' : tier.id;
+  const href = contact ? (lang==='fr'?'/contact/':'/en/contact/') : '/demarrer/?service=site&amp;offre='+plan;
+  const action = contact ? (lang==='fr'?'Demander un devis ':'Request a quote for ') : (lang==='fr'?'Choisir ':'Choose ');
+  return '<a class="fw-choose" href="'+href+'" data-conversion-event="quote_click" data-conversion-service="site">'+action+tier.name[lang]+'</a>';
+}
+function group(kind,lang,legacyQuoteFlow) {
   const t = copy[lang];
   const items = priceTiers[kind].map(tier =>
-    '<li><span>'+tier.name[lang]+'</span><strong>'+tier.price[lang]+'</strong><small>'+escapeHTML(tier.scope[lang])+'</small>'+(kind==='web' ? '<a class="fw-choose" href="/demarrer/?service=site&amp;offre='+tier.id+'" data-conversion-event="quote_click" data-conversion-service="site">'+(lang==='fr'?'Choisir ':'Choose ')+tier.name[lang]+'</a>' : '')+'</li>'
+    '<li><span>'+tier.name[lang]+'</span><strong>'+tier.price[lang]+'</strong><small>'+escapeHTML(tier.scope[lang])+'</small>'+(kind==='web' ? chooseWebsite(tier,lang,legacyQuoteFlow) : '')+'</li>'
   ).join('');
   const proof = kind === 'mobile' ? '<p class="fw-price-proof">'+t.proof+' <a href="'+(lang === 'fr' ? '/realisations/footnation/' : '/en/case-studies/footnation/')+'">'+t.screens+'</a> · <a href="https://apps.apple.com/fr/app/footnation/id6803557829">'+t.store+'</a></p>' : '';
   return '<section aria-labelledby="fw-prices-'+kind+'"><h2 class="fw-price-heading" id="fw-prices-'+kind+'">'+t[kind]+'</h2><ul class="fw-price-list">'+items+'</ul><p class="fw-price-note">'+t[kind+'Note']+'</p>'+proof+'</section>';
 }
 
-function offersMarkup(kinds,lang,route) {
+function offersMarkup(kinds,lang,route,legacyQuoteFlow) {
   const target = route.endsWith('/pricing/') ? '' : kinds[0]==='mobile' ? 'budgets' : 'offres';
-  return '<div class="fw-prices" data-offer-price-comparison'+(target?' id="'+target+'"':'')+'>' +kinds.map(kind=>group(kind,lang)).join('')+'</div>';
+  return '<div class="fw-prices" data-offer-price-comparison'+(target?' id="'+target+'"':'')+'>' +kinds.map(kind=>group(kind,lang,legacyQuoteFlow)).join('')+'</div>';
 }
 
 function offerSchema(kind,lang) {
@@ -86,7 +95,7 @@ function nodesOf(node,matches,found=[]) {
 const textOf = node => node.value ?? (node.childNodes??[]).map(textOf).join('');
 const hasClass = (node,name)=>attr(node,'class')?.split(/\s+/).includes(name);
 
-export function applyOfferPricing(html, route) {
+export function applyOfferPricing(html, route, {legacyQuoteFlow=false} = {}) {
   if(!offerPriceRoutes.includes(route)) return html;
   const en=route.startsWith('/en/'), lang=en?'en':'fr', pricing=route.endsWith('/pricing/');
   const kinds=pricing?['web','mobile']:[route.includes('application')?'mobile':'web'];
@@ -107,7 +116,7 @@ export function applyOfferPricing(html, route) {
   const at = (node,markup) => replace(node.sourceCodeLocation.startOffset,node.sourceCodeLocation.endOffset,markup);
   const contents = (node,markup) => replace(node.sourceCodeLocation.startTag.endOffset,node.sourceCodeLocation.endTag.startOffset,markup);
   const summary = all(n=>attr(n,'data-offer-price-comparison')!==undefined)[0];
-  const offers = offersMarkup(kinds,lang,route);
+  const offers = offersMarkup(kinds,lang,route,legacyQuoteFlow);
   if(summary) at(summary,offers);
   else replace(heroEnd,heroEnd,offers);
   const existingStyle=all(n=>attr(n,'data-price-comparison-style')!==undefined)[0];
@@ -175,6 +184,8 @@ export function applyOfferPricing(html, route) {
     }
   }
   let hasCatalog=false;
+  let legacyCatalog=false;
+  const pricingServices=all(n=>n.tagName==='script' && attr(n,'data-price-comparison-services')!==undefined)[0];
   for(const script of all(n=>n.tagName==='script' && attr(n,'type')==='application/ld+json')) {
     const data=JSON.parse(textOf(script)), graph=data['@graph']??(Array.isArray(data)?data:[data]);
     let changed=false;
@@ -183,6 +194,13 @@ export function applyOfferPricing(html, route) {
         entry.offers=offerSchema(kinds[0],lang); changed=true;
       }
       if(pricing && entry['@type']==='OfferCatalog') {
+        // This versioned intake catalogue is verified against the billing server.
+        // Its exact SKUs and monthly options must remain stable across builds.
+        if(entry.itemListElement?.some(offer=>offer.url?.includes('offre=visibilite'))) {
+          hasCatalog=true;
+          legacyCatalog=true;
+          continue;
+        }
         const options=(entry.itemListElement??[]).filter(o=>o.priceSpecification?.unitText || o.url?.includes('#options') || o.url?.includes('service=automation'));
         entry.name=en?'Website and mobile application prices':'Tarifs des sites internet et des applications mobiles';
         entry.itemListElement=[...kinds.flatMap(k=>offerSchema(k,lang)),...options];
@@ -190,6 +208,15 @@ export function applyOfferPricing(html, route) {
       }
     }
     if(changed) replace(script.sourceCodeLocation.startTag.endOffset,script.sourceCodeLocation.endTag.startOffset,JSON.stringify(data).replaceAll('<','\\u003c'));
+  }
+  if(legacyCatalog) {
+    const services=kinds.map(kind=>({
+      '@type':'Service','@id':'https://flex-web.fr'+route+'#'+kind+'-pricing',
+      name:copy[lang][kind],provider:{'@id':'https://flex-web.fr/#organization'},offers:offerSchema(kind,lang),
+    }));
+    const markup='<script type="application/ld+json" data-price-comparison-services>'+JSON.stringify({'@context':'https://schema.org','@graph':services})+'</script>';
+    if(pricingServices) at(pricingServices,markup);
+    else replace(head.sourceCodeLocation.endTag.startOffset,head.sourceCodeLocation.endTag.startOffset,markup);
   }
   if(pricing && !hasCatalog) {
     const catalog={'@context':'https://schema.org','@type':'OfferCatalog','@id':'https://flex-web.fr'+route+'#offers',name:lang==='en'?'Website and mobile application prices':'Tarifs des sites internet et des applications mobiles',itemListElement:kinds.flatMap(k=>offerSchema(k,lang))};
