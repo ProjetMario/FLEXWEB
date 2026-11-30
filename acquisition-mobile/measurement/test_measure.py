@@ -33,6 +33,9 @@ class AcquisitionMeasurement(unittest.TestCase):
         self.assertEqual(result["projets_mobiles_qualifies"], 1)
         self.assertEqual(result["qualifies_par_source_declaree"], {"chatgpt": 1})
         self.assertEqual(result["qualifies_par_pays"], {"FR": 1})
+        self.assertEqual(result["projets_recus_tous_services"], 3)
+        self.assertEqual(result["recus_par_service_et_source_declaree"],
+                         {"mobile": {"chatgpt": 1, "unknown": 1}, "other": {"partner": 1}})
 
     def test_conflicting_project_states(self):
         row = ("new1", "2026-10-24", "2026-10-24", "email", "mobile", "pending", "unknown", "FR")

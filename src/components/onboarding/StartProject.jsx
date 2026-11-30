@@ -1,9 +1,9 @@
-import { useEffect, useState, useRef } from "react";
+import { createElement, useEffect, useState, useRef } from "react";
 import { websiteOffers, automationOffers, publicQuoteVersion } from "../../data/pricing.ts";
 import { leadSource } from "../../lib/acquisition.ts";
 import { trackConversionEvent } from "../../lib/analytics.ts";
 import { trackLead } from "../../lib/quote-analytics.ts";
-import { quoteNeedMaxLength, buildQuoteMessage } from "../../lib/declared-source.mjs";
+import { renderDiscoveryField, quoteNeedMaxLength, buildQuoteMessage } from "../../lib/declared-source.mjs";
 import { isProspectSlug, validProspectContext } from "../../lib/prospect-context.mjs";
 import { api, createIdentity, money, saveToken } from "./api";
 
@@ -38,7 +38,7 @@ export default function StartProject() {
   const [automationPlan, setAutomationPlan] = useState("crm-automation");
   const [budget, setBudget] = useState("");
   const selectedOptions = [];
-  const declaredSource = "";
+  const [declaredSource, setDeclaredSource] = useState("");
   const [prospectContext, setProspectContext] = useState(null);
   const [data, setData] = useState({
     companyName: "", contactName: "", email: "", phone: "", city: "", businessType: "",
@@ -216,6 +216,9 @@ export default function StartProject() {
             </select></label>
             <p className="flow-note">Le devis confirme les prestations et le prix avant tout paiement. Aucune option mensuelle ajoutée.</p>
           </details>}
+          {renderDiscoveryField(createElement, {
+            value: declaredSource, onChange: event => setDeclaredSource(event.target.value),
+          })}
           <div hidden aria-hidden="true"><label>Votre deuxième site<input name="websiteTrap" value={data.websiteTrap} onChange={set} autoComplete="off" tabIndex={-1} /></label></div>
           {service !== "application" && <label className="flow-check quote-consent"><input name="privacyConsent" type="checkbox" checked={data.privacyConsent} onChange={set} required /><span>J’accepte d’être recontacté pour cette demande. <a href="/privacy/" target="_blank" rel="noreferrer">Confidentialité</a>.</span></label>}
           {error && <p className="flow-error" role="alert">{error}</p>}

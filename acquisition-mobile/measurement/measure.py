@@ -12,9 +12,9 @@ from urllib.parse import urlsplit
 FIELDS = ("project_key", "first_received", "updated", "channel", "service", "status", "source", "country")
 VALUES = {
     "channel": "form email phone other",
-    "service": "mobile other unknown",
+    "service": "mobile site application automation other unknown",
     "status": "qualified pending unqualified spam test",
-    "source": "chatgpt gemini claude copilot perplexity grok google bing referral partner direct other unknown",
+    "source": "chatgpt gemini claude copilot perplexity grok google bing search referral partner direct other unknown",
 }
 COUNTRIES = {"FR": "en France", "CH": "en Suisse romande", "BE": "en Belgique francophone"}
 ASSISTANTS = ("ChatGPT", "Gemini", "Claude", "Microsoft Copilot", "Perplexity")
@@ -68,12 +68,18 @@ def private_report(stream, end):
         if previous is None or previous["updated"] < row["updated"]:
             latest[key] = row
     start = end - timedelta(days=29)
-    received = [r for r in latest.values() if day(r["first_received"]) >= start
-                and r["service"] == "mobile" and r["status"] not in {"spam", "test"}]
+    projects = [r for r in latest.values() if day(r["first_received"]) >= start
+                and r["status"] not in {"spam", "test"}]
+    received = [r for r in projects if r["service"] == "mobile"]
     qualified = [r for r in received if r["status"] == "qualified"]
+    by_service = {}
+    for row in projects:
+        by_service.setdefault(row["service"], Counter())[row["source"]] += 1
     return {
         "du": str(start),
         "au": str(end),
+        "projets_recus_tous_services": len(projects),
+        "recus_par_service_et_source_declaree": by_service,
         "projets_mobiles_recus": len(received),
         "projets_mobiles_qualifies": len(qualified),
         "moyenne_qualifies_par_jour": round(len(qualified) / 30, 2),

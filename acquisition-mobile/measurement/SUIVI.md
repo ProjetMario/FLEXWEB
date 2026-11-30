@@ -2,6 +2,24 @@
 
 ## Objectif commercial
 
+### Devis reçus dans le CRM par mois civil
+
+Depuis un poste disposant d’un accès PostgreSQL en lecture au CRM, exécuter
+`psql -X -v ON_ERROR_STOP=1 -f acquisition-mobile/measurement/devis-par-mois.sql`.
+Utiliser le profil de connexion privé habituel. La sortie donne uniquement le mois
+de réception à Paris, le service, la source déclarée et le nombre de demandes enregistrées.
+Le mois en cours est partiel. Les deux formulaires de devis proposent la question
+facultative « Comment avez-vous connu Flex-Web ? ». Le CRM conserve cette réponse avec
+le projet. Une demande rejetée ou un clic sur un bouton de contact ne crée aucune ligne.
+Les réponses manquantes et les demandes plus anciennes sans source déclarée figurent
+sous `unknown`. Un service `application` peut être mobile ou web.
+
+Pour les demandes de devis reçues par téléphone ou via le formulaire de contact général,
+consigner le service et, si la personne le précise, sa source dans le registre privé
+ci-dessous. Rapprocher ces demandes des projets CRM grâce au même identifiant avant
+de compter le total tous canaux. Le rapport sur les formulaires compte les demandes
+reçues. La qualification commerciale se suit dans le registre.
+
 Viser **60 nouveaux projets mobiles qualifiés sur 30 jours calendaires**, soit deux par jour en moyenne. Comparer deux fenêtres successives de 30 jours complets, avec la même définition. Conserver les dates de la publication réelle et de la dernière donnée disponible.
 
 Un projet est reçu quand Flex-Web reçoit le formulaire, le message ou l’appel. Une même personne peut porter deux projets distincts. Une relance par e-mail après le formulaire reste le même projet. Le responsable commercial marque « qualifié » quand le demandeur est joignable, décrit un besoin mobile concret et souhaite discuter d’un devis. Garder les contacts à préciser en attente, puis dater le changement de statut.
@@ -26,9 +44,9 @@ project_key,first_received,updated,channel,service,status,source,country
 | project_key | Identifiant aléatoire de 4 à 64 caractères. Utiliser le même entre formulaire, téléphone, e-mail et CRM pour un même projet. |
 | first_received, updated | Dates AAAA-MM-JJ en heure de Paris. Garder la première réception réelle, même antérieure à la fenêtre. Exporter les états datés disponibles jusqu’à la fin de chaque période. |
 | channel | Premier canal de réception du projet parmi form, email, phone, other. Un clic sur le bouton de contact reste dans l’analytique. |
-| service | mobile, other ou unknown. Qualifier le besoin au fil des échanges. |
+| service | mobile, site, application, automation, other ou unknown. Employer mobile si l’usage mobile est confirmé et application si le type d’application reste à préciser. |
 | status | qualified, pending, unqualified, spam, test. Conserver un état consolidé par projet et par jour. |
-| source | Source déclarée par le demandeur parmi chatgpt, gemini, claude, copilot, perplexity, grok, google, bing, referral, partner, direct, other, unknown. Si le client ne sait plus, conserver unknown. |
+| source | Source déclarée parmi chatgpt, gemini, claude, copilot, perplexity, grok, google, bing, referral, partner, direct, other, unknown. La valeur historique search correspond à Google ou Bing sans précision. |
 | country | Code ISO de deux lettres, par exemple FR, CH, BE ou CA. ZZ indique un pays inconnu. |
 
 Le script examine le dernier état du projet disponible à la date de fin. Il attribue chaque projet à sa première réception. Il exclut tests et indésirables. Les totaux par source, pays et canal concernent les projets qualifiés. Un export incomplet ou dépourvu d’historique ne permet pas de reconstituer fidèlement une période antérieure. Pour distinguer une donnée manquante d’un vrai zéro, exécuter le calcul uniquement sur un export complet des canaux acceptés. Conserver séparément les visites attribuées avec consentement et les clics sur téléphone et e-mail.

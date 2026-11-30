@@ -1,0 +1,105 @@
+{
+  "base": "6b074c92bf9dbf2a7b4e35b8",
+  "before": "2a7106e9835096345cd0e7af0c69d8ebb9fcdc62",
+  "after": "408381f04d442760529df53f41917b112a6042fe",
+  "edge": "7fd47c8d20c90db24c2165e19d816f71185a1ac0c4a8555ebc918ec465a121c5",
+  "changes": {
+    "/creation-site-internet/index.html": {
+      "from": "c9591cf0cf7a28df4fb018daa63dec3e93d6b8d7",
+      "to": "c6c524d81d6815475758aa13e7fb67b044a32aa6"
+    },
+    "/creation-application-mobile/index.html": {
+      "from": "11f267506fc6e9aacde211b22a9a8ad76c768d9a",
+      "to": "d5e9b6253934750417100d6f4a00020ebeca5908"
+    },
+    "/en/applications/index.html": {
+      "from": "26d050dd66a5799b99a9f39eeb2cd753d89266af",
+      "to": "a0a4195955c46a5ed6418680e370ce701b0ee387"
+    },
+    "/en/websites/index.html": {
+      "from": "93c274bfab0092304b6ce3186db715c97a5f1e20",
+      "to": "22f98dfaa0f64784954d8343b32229261e588123"
+    },
+    "/pricing/index.html": {
+      "from": "c5821be457f6d408b58ce39c1f4d7b42661302d0",
+      "to": "7b7e38155dae2ad72d2d408357340a8190dc1187"
+    },
+    "/llms.txt": {
+      "from": "9863852894f972a8afb29ed607e6fe73ac280fd6",
+      "to": "ce98d3e24272d5385ac482eb5e103457f11d2537"
+    },
+    "/llms-full.txt": {
+      "from": "08cb0d00e717b06eed825c0a073fd826b455b92b",
+      "to": "58470eed3ce72a48140ff79eb181e575f59a0cfd"
+    },
+    "/en/pricing/index.html": {
+      "from": "5bcb17f8df30706e3cbc12327f9a06cd8465e756",
+      "to": "4b1ef908c3df43f5df1dbbd5cabd68111ba00b29"
+    },
+    "/ai-overview.txt": {
+      "from": "9863852894f972a8afb29ed607e6fe73ac280fd6",
+      "to": "ce98d3e24272d5385ac482eb5e103457f11d2537"
+    },
+    "/territoires/applications/troyes-10387/index.html": {
+      "from": "99d8b467f0899f9a2bb9896c7f61d71e7d4e800a",
+      "to": "e937f0f7535d220af4fbf9f34f9ad1c60c5b611f"
+    },
+    "/territoires/applications/pantin-93055/index.html": {
+      "from": "b11bc2d5e228ca42709efa69676b6b578c36dfcc",
+      "to": "8cc26f612471a00fb03c77f5d1be638a2067a98a"
+    },
+    "/en/locations/applications/troyes-10387/index.html": {
+      "from": "cacdf43b8ae7af88847128b985cbabd98e724b76",
+      "to": "d25239edaa117f2986f18ec558b20b3a9c38f514"
+    },
+    "/en/locations/applications/pantin-93055/index.html": {
+      "from": "b2f40f0dcb12ef72a0ad4cc11158f9919a95db7a",
+      "to": "db7d8b03a5d855c5a43acd0f7ea6139de53372ef"
+    },
+    "/demarrer/index.html": {
+      "from": "97154ac3789fc6970e4a9146ee87dbd938d495c1",
+      "to": "814600533c1ee5c3c417be6a77b30b4e737a2c3a"
+    },
+    "/_astro/quotediscovery.e04c32e8bb97080e.js": {
+      "from": null,
+      "to": "1a0f347d73c561f61dfb8d8580aa79192083a538"
+    },
+    "/_astro/startproject.12eea9c460016958.js": {
+      "from": null,
+      "to": "3a379d0158a513379d33b3f21159cda50660ca50"
+    },
+    "/demarrer/application/index.html": {
+      "from": "88d1ea8aec0d889ef62688a8e92cf71b00cad0f1",
+      "to": "a6dcf660ce7b53f9fc47a01ceef01a0fcd6f3909"
+    },
+    "/_astro/startapplication.4893539c7b7eceb3.js": {
+      "from": null,
+      "to": "6a3d63b5b4d99dcb729ac25b2c8edcbbf30b199d"
+    },
+    "/language-assets/data/fr-en/page-30b17f71757326f6.json": {
+      "from": "57972a4d000ae30357cc52418deee7938f0930ff",
+      "to": "efb27b733dbb34140195eee24568bfdae7d11dcc"
+    },
+    "/language-assets/data/fr-en/page-8165419bdf39dade.json": {
+      "from": "a6afd6482d60db16cc592e365a60e7b1b455c087",
+      "to": "2977105c75081ff4bcbb000e46571c19c6d8cb8c"
+    },
+    "/sitemaps/english-1.xml": {
+      "from": "cce67c61b82dddc0f7f5f43d999f1cdf5b8441cd",
+      "to": "f843efa88f40ec72c090ae467779c1f65adfe03d"
+    },
+    "/sitemaps/english-applications-1.xml": {
+      "from": "1f97c2869c78b474169076b9dd72d32a38b36d86",
+      "to": "9f39e76979e81489970a59d28fe5784327879eb0"
+    },
+    "/sitemaps/fiches-applications-1.xml": {
+      "from": "30786b452b849516f33d13a3f0e13e6bcadbaace",
+      "to": "248773c0e9a35f42a337dda4e2e2bf95816d177a"
+    },
+    "/sitemaps/principal-1.xml": {
+      "from": "97d5b97bf8f0d8685315b8a4403309a9195aa953",
+      "to": "b5dc09ebc7167e61bb17941e99988e96753229fb"
+    }
+  },
+  "preview": "6b0d5e2e536e49f12f495bfa"
+}
