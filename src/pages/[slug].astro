@@ -6,6 +6,7 @@ import QuoteEntry from "../components/marketing/QuoteEntry.astro";
 import BaseLayout from "../layout/BaseLayout.astro";
 import StructuredData from "../components/seo/StructuredData.astro";
 import { getCollection, render, type CollectionEntry } from "astro:content";
+import { quoteEntryRoutes, renderQuoteEntry } from "../../acquisition-mobile/geo/quote-entry.mjs";
 import { priceTiers } from "../../acquisition-mobile/src/data/pricing.mjs";
 
 import { isIndexableMobileLocation, mobileDestination, mobileLocationPath, localApplicationContent } from "../data/location-indexing";
@@ -87,6 +88,7 @@ const nearbyCityLinks = data.nearbyCities.map((city) => {
 
 const siteUrl = "https://flex-web.fr";
 const slug = Astro.params.slug as string;
+const quoteEntryPath = `/${slug}/`;
 const canonicalUrl = `${siteUrl}/${slug}/`;
 
 const pageTitle = isMobile
@@ -241,6 +243,7 @@ if (faqSchema) {
       {introText}
     </p>
 
+    {quoteEntryRoutes.includes(quoteEntryPath) && <Fragment set:html={renderQuoteEntry(quoteEntryPath)} />}
     {isRegionalCommercial && <QuoteEntry service={isMobile ? 'application' : 'site'} />}
 
     <p class="mt-4 text-lg leading-relaxed" style="color: var(--color-text)">

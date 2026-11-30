@@ -9,7 +9,7 @@ on:
       scope:
         description: Correctif à publier
         type: choice
-        options: [contact, geo-pricing]
+        options: [contact, geo-pricing, quote-growth]
         default: contact
 permissions:
   contents: read
@@ -37,7 +37,7 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node --test scripts/contact/public-contact.test.mjs acquisition-mobile/redesign/contact/edge.test.mjs
       - name: Tester les tarifs, les contenus et les sources de devis
-        if: inputs.scope == 'geo-pricing'
+        if: inputs.scope == 'geo-pricing' || inputs.scope == 'quote-growth'
         run: |
           node --test acquisition-mobile/geo/*.test.mjs acquisition-mobile/redesign/offers/price-comparison.test.mjs tests/geo/declared-source.test.mjs
           python3 -B -m unittest discover -s acquisition-mobile/measurement -p test_measure.py
@@ -47,4 +47,5 @@ jobs:
         run: |
           args=()
           if [[ "$PATCH_SCOPE" == geo-pricing ]]; then args+=(--geo-pricing); fi
+          if [[ "$PATCH_SCOPE" == quote-growth ]]; then args+=(--quote-growth); fi
           node acquisition-mobile/redesign/contact/publish-delta.mjs "$APPROVED_PREVIEW" "${args[@]}"
