@@ -40,9 +40,10 @@ export async function buildPriceComparisons(directory) {
     const file=join(directory,route,'index.html');
     const source=await readFile(file,'utf8');
     const en=route.startsWith('/en/');
-    const result=applyOfferPricing(mobileForm?source:useGeneralAppForm(source),route,{
+    const comparison=applyOfferPricing(source,route,{
       legacyQuoteFlow,caseStudyAvailable:en?enProof:frProof,contactPath:en&&enContact?'/en/contact/':'/contact/',
     });
+    const result=mobileForm?comparison:useGeneralAppForm(comparison);
     if(source!==result) await writeFile(file,result);
   }
 }

@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {parse} from 'parse5';
-import {applyOfferPricing,offerPriceRoutes} from './price-comparison.mjs';
+import {applyMobileBudgetLinks,applyOfferPricing,mobileBudgetLinkRoutes,offerPriceRoutes} from './price-comparison.mjs';
 import {priceTiers} from '../../src/data/pricing.mjs';
+import {makeDictionary} from '../../../public/language-assets/dictionary.mjs';
+import {readFile} from 'node:fs/promises';
 
 const template = '<!doctype html><html><head><title>Offers</title><meta name="description" content="Old"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://flex-web.fr/#organization"}]}</script></head><body><main><header><h1>Offers</h1><p>Intro</p><a href="/demarrer/">Quote</a></header><section id="budgets"><ul><li>Previous range</li></ul></section></main></body></html>';
 const collect = (node,predicate) => [...(predicate(node)?[node]:[]),...(node.childNodes??[]).flatMap(child=>collect(child,predicate))];
@@ -23,7 +25,20 @@ for(const route of offerPriceRoutes) test('Public price comparison '+route,()=>{
   }
   for(const id of collect(doc,n=>attr(n,'id')).map(n=>attr(n,'id'))) assert.equal(collect(doc,n=>attr(n,'id')===id).length,1);
   if(kinds.includes('web')) for(const tier of priceTiers.web) assert.ok(collect(doc,n=>attr(n,'href')==='/demarrer/?service=site&offre='+tier.id).length);
-  if(kinds.includes('mobile')) assert.ok(html.includes('https://apps.apple.com/fr/app/footnation/id6803557829'));
+  if(kinds.includes('mobile')) {
+    assert.ok(html.includes('https://apps.apple.com/fr/app/footnation/id6803557829'));
+    const cards=collect(lists.at(-1),n=>n.tagName==='li');
+    for(const [i,tier] of priceTiers.mobile.entries()) {
+      const [link]=collect(cards[i],n=>n.tagName==='a');
+      assert.equal(attr(link,'href'),'/demarrer/application/?offre='+tier.id);
+      assert.equal(attr(link,'data-conversion-service'),'application');
+      assert.equal(attr(link,'data-conversion-event'),'quote_click');
+      assert.equal(link.childNodes[0].value,lang==='fr'?'Demander un devis':'Request a quote');
+      const name=collect(cards[i],n=>n.tagName==='span')[0];
+      assert.equal(attr(link,'aria-labelledby'),attr(link,'id')+' '+attr(name,'id'));
+      assert.equal(name.childNodes[0].value,tier.name[lang]);
+    }
+  }
   if(pricing) {
     const catalog=collect(doc,n=>n.tagName==='script').map(n=>JSON.parse(n.childNodes[0].value)).find(s=>s['@type']==='OfferCatalog');
     assert.equal(catalog.itemListElement.length,6);
@@ -54,7 +69,7 @@ test('Native build keeps billing catalogue and links the actual intake options',
   const doc=parse(result), schemas=collect(doc,n=>n.tagName==='script').flatMap(n=>{const data=JSON.parse(n.childNodes[0].value);return data['@graph']??[data]});
   assert.deepEqual(schemas.filter(s=>s['@type']==='OfferCatalog'),[old]);
   assert.deepEqual(schemas.filter(s=>s['@type']==='Service').map(s=>s.offers.length),[3,3]);
-  const links=collect(doc,n=>attr(n,'class')==='fw-choose').map(n=>attr(n,'href'));
+  const links=collect(doc,n=>attr(n,'data-conversion-service')==='site').map(n=>attr(n,'href'));
   assert.deepEqual(links,['/demarrer/?service=site&offre=essentielle','/demarrer/?service=site&offre=visibilite','/contact/']);
 });
 test('A native build links only the available case study, contact and app form routes',async t=>{
@@ -78,5 +93,27 @@ test('A native build links only the available case study, contact and app form r
   assert.ok(fr.includes('/realisations/footnation/'));
   assert.ok(en.includes('href="/contact/"'));
   assert.ok(en.includes('href="/demarrer/?lang=en&amp;service=application#brief"'));
+  assert.ok(!en.includes('href="/demarrer/application/'));
+  for(const t of priceTiers.mobile) assert.ok(en.includes('href="/demarrer/?offre='+t.id+'&amp;service=application"'));
   await buildPriceComparisons(dir);assert.equal(await read('/en/pricing/'),en);
+});
+
+test('Archived mobile budgets gain only their three named links, preserving newer edits',async()=>{
+  const dictionary = dir => readFile(new URL('../../../public/language-assets/data/'+dir+'/common.json',import.meta.url),'utf8').then(JSON.parse).then(makeDictionary);
+  const translate=await dictionary('fr-en'),translateBack=await dictionary('en-fr');
+  assert.equal(translate('Demander un devis'),'Request a quote');
+  assert.equal(translateBack('Request a quote'),'Demander un devis');
+  for(const route of mobileBudgetLinkRoutes) {
+    const canonical='<link rel="canonical" href="https://flex-web.fr'+route+'">';
+    const reference=applyOfferPricing(template.replace('</head>',canonical+'</head>'),route)
+      .replace('</main>','<aside data-current="yes">Nouvelle publication.</aside></main>')
+      .replace(/(fw-mobile-name-business">Business<\/span><strong>)[^<]+/,'$1Budget indiqué dans le devis');
+    const old=reference.replace(/ id="fw-mobile-name-[^"]+"/g,'').replace(/<a id="fw-mobile-quote-[^"]+"[^>]+>[^<]+<\/a>/g,'');
+    assert.notEqual(old,reference);
+    assert.equal(applyMobileBudgetLinks(old,route),reference);
+    assert.equal(applyMobileBudgetLinks(reference,route),reference);
+    assert.throws(()=>applyMobileBudgetLinks(old.replace('fw-prices-mobile','other-id').replace('aria-labelledby="fw-prices-mobile"','aria-labelledby="other-id"'),route),/Missing mobile budgets/);
+    assert.throws(()=>applyMobileBudgetLinks(old.replace(canonical,''),route),/Unexpected canonical/);
+  }
+  for(const route of ['/','/creation-site-internet/','/en/websites/','/applications/prix/']) assert.equal(applyMobileBudgetLinks(template,route),template);
 });

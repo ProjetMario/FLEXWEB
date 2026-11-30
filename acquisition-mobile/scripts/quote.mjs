@@ -42,10 +42,17 @@ const mobileBudgetNote = 'Ces budgets sont indicatifs. Le devis précise les fon
 const mobilePriceMarker = '\nconst fwMobileQuotePrices=';
 export const mobileQuoteDictionaryPath = '/language-assets/data/fr-en/page-8165419bdf39dade.json';
 
+function translateMobileOfferNames(translations) {
+  for (const tier of priceTiers.mobile) {
+    if (tier.name.fr !== tier.name.en) translations[tier.name.fr] = tier.name.en;
+  }
+  return translations;
+}
+
 // The reader translates each text node. An option label, its price, and
 // the complete comparison sentence are separate text nodes after hydration.
 export function applyMobileQuoteEnglishDictionary(json) {
-  const translations = JSON.parse(json);
+  const translations = translateMobileOfferNames(JSON.parse(json));
   const summary = lang => priceTiers.mobile.map(t => lang === 'fr'
     ? t.name.fr + ' : ' + t.price.fr : t.name.en + ': ' + t.price.en).join(' · ');
   const englishNote = 'These budgets are indicative. The quote specifies the features, integrations and any additional costs.';
@@ -86,6 +93,33 @@ function withMobilePrices(source) {
   ];
   for (const [original, replacement] of replacements) source = replaceOnce(source, original, replacement);
   return source + priceData;
+}
+
+// Apply the query to the application selector once, in the existing mount effect.
+// F is the same option list used to render the application form. Preserve the
+// archived request identifiers and let subsequent changes use React's normal handler.
+function withMobileQuoteOffer(source) {
+  const original = 'k(m=>({...m,planId:C,source:(t.get("utm_source")||"site").slice(0,160)}))';
+  const selected = 'k(m=>({...m,planId:C,applicationTier:F.find(offer=>offer.tier===t.get("offre"))?.tier??m.applicationTier,source:(t.get("utm_source")||"site").slice(0,160)}))';
+  if (source.includes(selected)) return source;
+  return replaceOnce(source, original, selected);
+}
+
+// HTML before hydration is independent of the query string. Keep its original
+// bytes, including the form markup, except for the content-addressed module URL.
+export async function applyMobileQuoteOffer(path, html, read) {
+  if (path !== mobileFormPath) throw new Error('Unexpected mobile quote route ' + path);
+  const match = html.match(/<astro-island\b[^>]*\bcomponent-url="(\/_astro\/StartApplication\.[\w-]+\.js)"[^>]*>/);
+  if (!match) throw new Error('Missing mobile quote component');
+  const source = withMobileQuoteOffer(String(await read(match[1])));
+  const hash = createHash('sha256').update(source).digest('hex').slice(0, 16);
+  const bundle = '/_astro/StartApplication.' + hash + '.js';
+  const dictionary = translateMobileOfferNames(JSON.parse(String(await read(mobileQuoteDictionaryPath))));
+  return new Map([
+    [path, Buffer.from(replaceOnce(html, match[0], match[0].replace(match[1], bundle)))],
+    [bundle, Buffer.from(source)],
+    [mobileQuoteDictionaryPath, Buffer.from(JSON.stringify(dictionary))],
+  ]);
 }
 
 // Return only the rendered page and its content-addressed client component.
@@ -196,7 +230,7 @@ export async function addQuoteDiscovery(path, html, read) {
   source = replaceOnce(source, originalMessage,
     'message:fwQuoteMessage({summary:d,declaredSource:P.current.elements.declaredSource.value},s.message)');
   source += '\nimport {renderDiscoveryField as fwDiscoveryField,buildQuoteMessage as fwQuoteMessage} from"./' + helperPath.split('/').pop() + '";\n';
-  if (path === mobileFormPath) source = withMobilePrices(source);
+  if (path === mobileFormPath) source = withMobileQuoteOffer(withMobilePrices(source));
   const label = sourcePath.includes('StartApplication.') ? 'StartApplication' : 'StartProject';
   const nextPath = hashed(label, source);
   const markup = await renderForm(source, asset => asset === helperPath ? helper : read(asset), prefix);

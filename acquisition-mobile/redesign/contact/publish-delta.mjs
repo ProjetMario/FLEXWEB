@@ -10,6 +10,8 @@ import {applyGeoDelta,titlePrefix as geoTitle} from '../../geo/release.mjs';
 import {checkGeoPages} from '../../geo/check.mjs';
 import {applyQuoteGrowthDelta,receiptFile as growthReceipt,titlePrefix as growthTitle} from '../../geo/quote-growth-release.mjs';
 import {checkQuoteGrowthPages} from '../../geo/check-quote-growth.mjs';
+import {applyMobileTierDelta,receiptFile as mobileTierReceipt,titlePrefix as mobileTierTitle} from '../../geo/mobile-tier-release.mjs';
+import {checkMobileTierPages} from '../../geo/check-mobile-tier.mjs';
 import {checkReadingPages,checkFormBridge} from '../../language/http-check.mjs';
 import {applyContactDraftDelta,checkContactDraftAsset,receiptFile as draftReceipt,titlePrefix as draftTitle} from '../../language/contact-draft-release.mjs';
 import {checkPages as checkContactPages,checkSitemap} from './check-delta.mjs';
@@ -24,6 +26,7 @@ const scopes=new Map([
   ['--geo-pricing', {file:new URL('../../geo/preview.json',import.meta.url), applyDelta:applyGeoDelta, checkPages:checkGeoPages, titlePrefix:geoTitle}],
   ['--quote-growth', {file:growthReceipt, applyDelta:applyQuoteGrowthDelta, checkPages:checkQuoteGrowthPages, titlePrefix:growthTitle}],
   ['--contact-draft', {file:draftReceipt, applyDelta:applyContactDraftDelta, checkPages:checkContactDraftAsset, titlePrefix:draftTitle}],
+  ['--mobile-tier', {file:mobileTierReceipt, applyDelta:applyMobileTierDelta, checkPages:checkMobileTierPages, titlePrefix:mobileTierTitle}],
 ]);
 const scope=process.argv[3];
 assert.ok(scopes.has(scope),'Unrecognized publication scope');

@@ -6,6 +6,8 @@ export const offerPriceRoutes = [
   '/creation-site-internet/', '/creation-application-mobile/', '/pricing/',
   '/en/websites/', '/en/applications/', '/en/pricing/',
 ];
+export const mobileBudgetLinkRoutes = offerPriceRoutes.filter(route =>
+  route.endsWith('/pricing/') || route.includes('application'));
 
 const copy = {
   fr: {
@@ -58,11 +60,22 @@ function chooseWebsite(tier,lang,legacyQuoteFlow,contactPath) {
   const action = contact ? (lang==='fr'?'Demander un devis ':'Request a quote for ') : (lang==='fr'?'Choisir ':'Choose ');
   return '<a class="fw-choose" href="'+href+'" data-conversion-event="quote_click" data-conversion-service="site">'+action+tier.name[lang]+'</a>';
 }
+const mobileNameId = tier => 'fw-mobile-name-'+tier.id;
+const mobileQuotePath = tier => '/demarrer/application/?offre='+tier.id;
+function chooseMobile(tier,lang,nameId) {
+  const id='fw-mobile-quote-'+tier.id;
+  // Both labels already have reviewed translations in the reading tool.
+  const label=lang==='fr'?'Demander un devis':'Request a quote';
+  return '<a id="'+id+'" class="fw-choose" href="'+mobileQuotePath(tier)+'" aria-labelledby="'+id+' '+escapeHTML(nameId)+'" data-conversion-event="quote_click" data-conversion-service="application">'+label+'</a>';
+}
 function group(kind,lang,{legacyQuoteFlow,caseStudyAvailable,contactPath}) {
   const t = copy[lang];
-  const items = priceTiers[kind].map(tier =>
-    '<li><span>'+tier.name[lang]+'</span><strong>'+tier.price[lang]+'</strong><small>'+escapeHTML(tier.scope[lang])+'</small>'+(kind==='web' ? chooseWebsite(tier,lang,legacyQuoteFlow,contactPath) : '')+'</li>'
-  ).join('');
+  const items = priceTiers[kind].map(tier => {
+    const mobile=kind==='mobile';
+    const nameId=mobileNameId(tier);
+    const link=mobile?chooseMobile(tier,lang,nameId):chooseWebsite(tier,lang,legacyQuoteFlow,contactPath);
+    return '<li><span'+(mobile?' id="'+nameId+'"':'')+'>'+tier.name[lang]+'</span><strong>'+tier.price[lang]+'</strong><small>'+escapeHTML(tier.scope[lang])+'</small>'+link+'</li>';
+  }).join('');
   const casePath=lang==='fr'?'/realisations/footnation/':'/en/case-studies/footnation/';
   const screens=caseStudyAvailable?'<a href="'+casePath+'">'+t.screens+'</a> · ':'';
   const proof = kind === 'mobile' ? '<p class="fw-price-proof">'+t.proof+' '+screens+'<a href="https://apps.apple.com/fr/app/footnation/id6803557829">'+t.store+'</a></p>' : '';
@@ -96,6 +109,43 @@ function nodesOf(node,matches,found=[]) {
 }
 const textOf = node => node.value ?? (node.childNodes??[]).map(textOf).join('');
 const hasClass = (node,name)=>attr(node,'class')?.split(/\s+/).includes(name);
+
+// Apply only the links to an already published comparison; keep archived HTML
+// and later changes to pricing, copy, schema and other calls to action intact.
+export function applyMobileBudgetLinks(html,route) {
+  if(!mobileBudgetLinkRoutes.includes(route)) return html;
+  const doc=parse(html,{sourceCodeLocationInfo:true});
+  const lang=route.startsWith('/en/')?'en':'fr';
+  const canonical=nodesOf(doc,n=>n.tagName==='link' && attr(n,'rel')==='canonical');
+  assert.deepEqual(canonical.map(n=>attr(n,'href')),['https://flex-web.fr'+route],'Unexpected canonical: '+route);
+  const comparisons=nodesOf(doc,n=>attr(n,'data-offer-price-comparison')!==undefined);
+  assert.equal(comparisons.length,1,'Missing or ambiguous comparison: '+route);
+  const sections=nodesOf(comparisons[0],n=>n.tagName==='section' && attr(n,'aria-labelledby')==='fw-prices-mobile');
+  assert.equal(sections.length,1,'Missing mobile budgets: '+route);
+  const cards=nodesOf(sections[0],n=>n.tagName==='li');
+  assert.equal(cards.length,priceTiers.mobile.length,'Unexpected mobile cards: '+route);
+  const insertions=[];
+  for(const tier of priceTiers.mobile) {
+    const names=cards.flatMap(card=>card.childNodes.filter(n=>n.tagName==='span' && textOf(n).trim()===tier.name[lang]));
+    assert.equal(names.length,1,'Missing or ambiguous mobile package: '+tier.id);
+    const name=names[0],card=name.parentNode;
+    const links=nodesOf(card,n=>n.tagName==='a' && attr(n,'href')===mobileQuotePath(tier));
+    if(links.length) {
+      assert.equal(links.length,1,'Duplicate mobile quote link: '+tier.id);
+      continue;
+    }
+    const nameId=attr(name,'id')??mobileNameId(tier);
+    if(!attr(name,'id')) {
+      assert.equal(nodesOf(doc,n=>attr(n,'id')===nameId).length,0,'Duplicate mobile package ID: '+nameId);
+      insertions.push([name.sourceCodeLocation.startTag.endOffset-1,' id="'+nameId+'"']);
+    }
+    insertions.push([card.sourceCodeLocation.endTag.startOffset,chooseMobile(tier,lang,nameId)]);
+  }
+  for(const [at,markup] of insertions.sort(([a],[b])=>b-a)) {
+    html=html.slice(0,at)+markup+html.slice(at);
+  }
+  return html;
+}
 
 export function applyOfferPricing(html, route, {legacyQuoteFlow=false,caseStudyAvailable=true,contactPath} = {}) {
   if(!offerPriceRoutes.includes(route)) return html;

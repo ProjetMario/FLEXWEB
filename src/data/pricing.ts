@@ -1,4 +1,5 @@
 import publicQuotes from "../../apps/saas-platform/lib/automation/public-quotes.json";
+import { pricingLocationFaq } from "./geo/pricing-location.mjs";
 
 // Public quote prices. Existing CRM billing records keep their accepted terms.
 // New requests send an explicit version; legacy billing keeps its snapshot.
@@ -86,8 +87,5 @@ export const pricingFaq: PricingFaqItem[] = [
     question: "Les prix comprennent-ils la TVA ?",
     answer: "Les prix des offres publiques sont toutes taxes comprises (TTC). La TVA applicable est incluse dans les montants affichés. Le devis détaille le total de votre projet avant validation.",
   },
-  {
-    question: "Intervenez-vous en dehors de la Savoie et de la Haute-Savoie ?",
-    answer: "Oui. Flex-Web accompagne les professionnels en Savoie, en Haute-Savoie et à distance dans toute la France pour les sites internet, les automatisations IA et les applications sur mesure.",
-  },
+  pricingLocationFaq.fr,
 ];
