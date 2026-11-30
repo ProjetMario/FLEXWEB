@@ -9,7 +9,7 @@ on:
       scope:
         description: Correctif à publier
         type: choice
-        options: [contact, geo-pricing, quote-growth]
+        options: [contact, geo-pricing, quote-growth, contact-draft]
         default: contact
 permissions:
   contents: read
@@ -36,6 +36,12 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node --test scripts/contact/public-contact.test.mjs acquisition-mobile/redesign/contact/edge.test.mjs
+      - name: Vérifier la conservation des champs avant publication
+        if: inputs.scope == 'contact-draft'
+        run: |
+          node --test acquisition-mobile/language/reading.test.mjs
+          npx playwright install --with-deps chromium
+          node acquisition-mobile/language/contact-draft-check.mjs https://flex-web.fr --local-reader
       - name: Tester les tarifs, les contenus et les sources de devis
         if: inputs.scope == 'geo-pricing' || inputs.scope == 'quote-growth'
         run: |
@@ -48,4 +54,8 @@ jobs:
           args=()
           if [[ "$PATCH_SCOPE" == geo-pricing ]]; then args+=(--geo-pricing); fi
           if [[ "$PATCH_SCOPE" == quote-growth ]]; then args+=(--quote-growth); fi
+          if [[ "$PATCH_SCOPE" == contact-draft ]]; then args+=(--contact-draft); fi
           node acquisition-mobile/redesign/contact/publish-delta.mjs "$APPROVED_PREVIEW" "${args[@]}"
+      - name: Vérifier le formulaire bilingue publié
+        if: inputs.scope == 'contact-draft'
+        run: node acquisition-mobile/language/contact-draft-check.mjs https://flex-web.fr
