@@ -11,22 +11,25 @@ import {checkGeoPages} from '../../geo/check.mjs';
 import {applyQuoteGrowthDelta,receiptFile as growthReceipt,titlePrefix as growthTitle} from '../../geo/quote-growth-release.mjs';
 import {checkQuoteGrowthPages} from '../../geo/check-quote-growth.mjs';
 import {checkReadingPages,checkFormBridge} from '../../language/http-check.mjs';
+import {applyContactDraftDelta,checkContactDraftAsset,receiptFile as draftReceipt,titlePrefix as draftTitle} from '../../language/contact-draft-release.mjs';
 import {checkPages as checkContactPages,checkSitemap} from './check-delta.mjs';
 
 assert.equal(process.env.GITHUB_ACTIONS,'true');
 assert.equal(process.env.GITHUB_EVENT_NAME,'workflow_dispatch');
 assert.equal(process.env.GITHUB_REF,'refs/heads/main');
 assert.equal(process.env.GITHUB_REPOSITORY?.toLowerCase(),'projetmario/flexweb');
-const language=process.argv[3]==='--language';
-const geo=process.argv[3]==='--geo-pricing';
-const growth=process.argv[3]==='--quote-growth';
-assert.ok(process.argv[3]===undefined || growth || geo || language,'Unrecognized publication scope');
-const titlePrefix=growth?growthTitle:geo?geoTitle:language?languageTitle:undefined;
+const scopes=new Map([
+  [undefined, {file:new URL('./delta-receipt.json',import.meta.url), applyDelta:applyPatch, checkPages:checkContactPages}],
+  ['--language', {file:new URL('../../language/preview.json',import.meta.url), applyDelta:applyLanguageDelta, checkPages:checkReadingPages, titlePrefix:languageTitle}],
+  ['--geo-pricing', {file:new URL('../../geo/preview.json',import.meta.url), applyDelta:applyGeoDelta, checkPages:checkGeoPages, titlePrefix:geoTitle}],
+  ['--quote-growth', {file:growthReceipt, applyDelta:applyQuoteGrowthDelta, checkPages:checkQuoteGrowthPages, titlePrefix:growthTitle}],
+  ['--contact-draft', {file:draftReceipt, applyDelta:applyContactDraftDelta, checkPages:checkContactDraftAsset, titlePrefix:draftTitle}],
+]);
+const scope=process.argv[3];
+assert.ok(scopes.has(scope),'Unrecognized publication scope');
+const {file,applyDelta,checkPages,titlePrefix}=scopes.get(scope);
 const deltaOptions=titlePrefix?{baseHasEdge:true,titlePrefix}:{};
-const applyDelta=growth?applyQuoteGrowthDelta:geo?applyGeoDelta:language?applyLanguageDelta:applyPatch;
-const checkPages=growth?checkQuoteGrowthPages:geo?checkGeoPages:language?checkReadingPages:checkContactPages;
-if(language)await checkFormBridge();
-const file=growth?growthReceipt:new URL(geo?'../../geo/preview.json':language?'../../language/preview.json':'./delta-receipt.json',import.meta.url);
+if(scope==='--language')await checkFormBridge();
 const receipt=JSON.parse(await readFile(file,'utf8'));
 assert.equal(process.argv[2],receipt.preview);
 const checkHead=()=>assert.equal(execFileSync('gh',['api','repos/ProjetMario/FLEXWEB/commits/main','--jq','.sha'],{encoding:'utf8'}).trim(),process.env.GITHUB_SHA);

@@ -196,11 +196,14 @@ const originalLang=root.lang;
 async function apply(lang,manual=false) {
   const ticket=++epoch;
   if(!Object.hasOwn(options,lang))return;
-  // Use the same iframe/fields once someone may have started typing.
+  // The cross-origin contact frame accepts input before it can signal edits.
+  // Translate these two routes in place even when focus moves to the language link.
+  const contactFrame=frame();
+  const keepContactFrame=contactFrame && (path==='/contact/' || path==='/en/contact/');
   const active=document.activeElement;
-  const draft=dirty || (frame() && active===frame()) || active?.matches('form input, form textarea, form select') ||
+  const draft=dirty || (contactFrame && active===contactFrame) || active?.matches('form input, form textarea, form select') ||
     Array.from(document.querySelectorAll('form textarea,form input[type=email],form input[type=text],form input:not([type])')).some(f=>f.value && f.value!==f.defaultValue);
-  if(route[lang] && !draft) {
+  if(route[lang] && !keepContactFrame && !draft) {
     navigate(route[lang],manual);return;
   }
   if (!Object.hasOwn(options,source)) {
