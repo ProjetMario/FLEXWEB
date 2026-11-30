@@ -2,6 +2,7 @@
 import {contactFormAssets, renderContactForm} from '../../../acquisition-mobile/redesign/contact/form.mjs';
 import websitePreview from '../../../acquisition-mobile/redesign/home/public/studio-redesign/2savoie-immo.webp?url';
 import { projectFeature } from '../../../acquisition-mobile/redesign/shared/feature.mjs';
+import {quoteEntryRoutes, renderQuoteEntry} from '../../../acquisition-mobile/geo/quote-entry.mjs';
 import ApplicationLinks from '../applications/ApplicationLinks.astro';
 import ResourceLayout from '../seo/national/ResourceLayout.astro';
 import StructuredData from '../seo/StructuredData.astro';
@@ -11,6 +12,7 @@ import { editorialDates } from '../../data/geo/editorial-dates';
 import { projectEmail } from '../../data/geo/service-context';
 interface Props { page: GeoPage }
 const { page } = Astro.props;
+const hasQuoteEntry = quoteEntryRoutes.includes(page.path);
 const en = page.lang === 'en';
 const url = canonicalUrlFor(page.path);
 const home = en ? '/en/' : '/';
@@ -46,9 +48,10 @@ if (page.faq.length) schemas.push({ '@type': 'FAQPage', '@id': `${url}#questions
     <header>
       <p class="eyebrow">Flex-Web · Voglans, Savoie, France</p>
       <h1>{page.title}</h1>
+      {hasQuoteEntry && <Fragment set:html={renderQuoteEntry(page.path)} />}
       <p class="lead">{page.answer}</p>
       <p class="meta">{en ? 'By Flex-Web · Updated' : 'Par Flex-Web · Mis à jour le'} <time datetime={updatedOn}>{dateLabel}</time></p>
-      <a class="action" href={cta.href} data-conversion-event={ctaEvent} data-conversion-service={conversionService}>{cta.label} ↗</a>
+      <a class={hasQuoteEntry ? "underline" : "action"} href={cta.href} data-conversion-event={ctaEvent} data-conversion-service={conversionService}>{cta.label} ↗</a>
       {newProjectPage && <p>{en ? 'Businesses and individuals: email or telephone.' : 'Entreprises et particuliers : échangeons par e-mail ou téléphone.'} <a href={projectEmail(page.title)} data-conversion-event="email_click" data-conversion-service={conversionService}>{business.email}</a> · <a href={`tel:${business.telephone}`} data-conversion-event="phone_click" data-conversion-service={conversionService}>+33 7 57 83 02 62</a></p>}
     </header>
     {page.path === '/en/contact/' && <Fragment set:html={renderContactForm('en')} />}

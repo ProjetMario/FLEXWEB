@@ -3,19 +3,58 @@ import io
 import unittest
 from datetime import date
 
-from measure import FIELDS, PANEL_FIELDS, panel_report, private_report, write_panel
+from measure import FIELDS, PANEL_FIELDS, daily_report, panel_report, private_report, write_panel
 
 
 def report(rows):
+    return private_report(as_csv(rows), date(2026, 11, 22))
+
+
+def as_csv(rows):
     stream = io.StringIO()
     writer = csv.writer(stream)
     writer.writerow(FIELDS)
     writer.writerows(rows)
     stream.seek(0)
-    return private_report(stream, date(2026, 11, 22))
+    return stream
 
 
 class AcquisitionMeasurement(unittest.TestCase):
+    def test_all_offers_daily_goal_uses_projects_days_and_coverage(self):
+        end = date(2026, 11, 29)
+        def row(key, first, status="pending", service="site", source="unknown"):
+            return (key, first, first, "form", service, status, source, "ZZ")
+        rows = [row(f"day1-{i}", "2026-11-02") for i in range(12)]
+        rows += [row("phone-site", "2026-11-03", "unqualified", "unknown"),
+                 row("app1", "2026-11-29", "qualified", "application", "chatgpt"),
+                 row("spam1", "2026-11-02", "spam"), row("test1", "2026-11-02", "test"),
+                 row("old1", "2026-11-01"), row("next", "2026-11-30")]
+        rows += [rows[0], (rows[1][0], "2026-11-02", "2026-11-04", "form", "site",
+                            "qualified", "claude", "FR")]
+        result = daily_report(as_csv(reversed(rows)), end, complete=True)
+        self.assertEqual((result["du"], result["au"]), ("2026-11-02", "2026-11-29"))
+        self.assertEqual(len(result["jours"]), 28)
+        self.assertEqual([r["demandes_recues"] for r in result["jours"]], [12, 1] + [0]*25 + [1])
+        self.assertEqual(result["demandes_uniques_recues"], 14)
+        self.assertEqual(result["moyenne_recue_par_jour"], 0.5)
+        self.assertEqual(result["jours_avec_10_demandes_ou_plus_observees"], 1)
+        self.assertEqual(result["jours_sous_objectif"], 27)
+        self.assertEqual(result["manquantes_pour_atteindre_10_chaque_jour"], 268)
+        self.assertEqual(result["tests_exclus"], 1)
+        self.assertEqual(result["indesirables_exclus"], 1)
+        self.assertEqual(result["par_service_observe"]["unknown"], 1)
+        self.assertEqual(result["par_source_declaree_observee"]["unknown"], 12)
+        self.assertEqual(result["qualifications_observees"]["qualified"], 2)
+        partial = daily_report(as_csv(rows), end)
+        self.assertEqual(partial["demandes_uniques_observees"], 14)
+        self.assertEqual(partial["jours_avec_10_demandes_ou_plus_observees"], 1)
+        for field in ["jours_sous_objectif", "demandes_uniques_recues", "moyenne_recue_par_jour",
+                      "manquantes_pour_atteindre_10_chaque_jour"]:
+            self.assertIsNone(partial[field])
+        self.assertIsNone(partial["jours"][2]["demandes_recues"])
+        self.assertEqual(daily_report(as_csv([]), end, complete=True)["jours_sous_objectif"], 28)
+        self.assertIsNone(daily_report(as_csv([]), end)["demandes_uniques_recues"])
+
     def test_project_first_received_and_status_at_cutoff(self):
         rows = [
             ("old1", "2026-10-23", "2026-11-10", "form", "mobile", "qualified", "bing", "CH"),

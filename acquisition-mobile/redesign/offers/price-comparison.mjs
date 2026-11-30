@@ -125,6 +125,18 @@ export function applyOfferPricing(html, route, {legacyQuoteFlow=false,caseStudyA
   if(existingStyle) at(existingStyle,style);
   else replace(head.sourceCodeLocation.endTag.startOffset,head.sourceCodeLocation.endTag.startOffset,style);
 
+  if(route==='/pricing/') {
+    const premium=priceTiers.web.find(tier=>tier.id==='premium');
+    const fixedPrice=premium.min+' € TTC';
+    const card=all(n=>n.tagName==='article' && nodesOf(n,h=>h.tagName==='h2' && textOf(h).trim()===premium.name.fr).length)[0];
+    const price=card && nodesOf(card,n=>n.tagName==='p' && textOf(n).replace(/\s+/gu,' ').trim()===fixedPrice)[0];
+    if(price) {
+      // The archived card renders TTC in a separate span. Preserve that markup.
+      const position=price.sourceCodeLocation.startTag.endOffset;
+      replace(position,position,'Dès ');
+    }
+  }
+
   if(pricing) {
     const title=en?'Website and mobile app prices | Flex-Web':'Tarifs des sites internet et des applications mobiles | Flex-Web';
     const description=en?'Compare three website packages from €299 and three iOS and Android app budgets from €1,990, including VAT. The quote confirms the features and costs.':'Comparez trois formules de sites internet dès 299 € TTC et trois budgets iOS et Android dès 1 990 € TTC. Le devis précise les fonctions et les frais.';
@@ -166,7 +178,6 @@ export function applyOfferPricing(html, route, {legacyQuoteFlow=false,caseStudyA
           const {startOffset,endOffset}=grid.sourceCodeLocation;
           replace(startOffset,startOffset,'<details><summary>Comparer les prestations web en détail</summary>');
           replace(endOffset,endOffset,'</details>');
-          for(const n of nodesOf(grid,n=>n.nodeName==='#text' && n.value.trim()==='990 € TTC')) at(n,priceTiers.web[2].price.fr);
         }
       }
       const apps=all(n=>attr(n,'id')==='applications')[0];

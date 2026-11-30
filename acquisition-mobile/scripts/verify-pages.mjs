@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {mobilePages} from '../src/data/mobile.mjs';
+import {faqByRoute, swissStore} from '../src/data/mobile-evidence.mjs';
 
 const input = process.argv[2];
 if (!input) throw new Error('Usage: node acquisition-mobile/scripts/verify-pages.mjs https://preview.example');
@@ -36,6 +37,7 @@ async function inspectPage(page, manifest, width) {
       robots:one('meta[name="robots"]')?.content ?? '',
       faq:graph.find(node=>node['@type']==='FAQPage')?.mainEntity.map(item=>[item.name,item.acceptedAnswer.text]),
       visibleFAQ:all('.faqs details').map(el=>[el.querySelector('summary').textContent,el.querySelector('p').textContent]),
+      faqLinks:all('.faqs details a[href]').map(a=>[a.closest('details').querySelector('summary').textContent,a.href]),
       types:graph.map(node=>node['@type']),
       links:all('a[href]').map(a=>a.getAttribute('href')),
       alternates:Object.fromEntries(all('link[hreflang]').map(link=>[link.hreflang,link.href])),
@@ -58,6 +60,13 @@ async function inspectPage(page, manifest, width) {
   } else {
     assert.ok(result.caseMedia?.startsWith('/images/footnation/'),where);
   }
+  const linkedQuestion = faqByRoute.get(manifest.path);
+  if (linkedQuestion) {
+    const expected = [...linkedQuestion.markup.matchAll(/href="([^"]+)"/g)].map(match=>match[1]);
+    const live = result.faqLinks.filter(([question])=>question===linkedQuestion.question).map(([,url])=>url);
+    assert.deepEqual(live,expected,where);
+  }
+  if (manifest.path.endsWith('/footnation/')) assert.ok(result.links.includes(swissStore[manifest.lang]),where);
   if(manifest.alternates) {
     for(const [lang,route] of Object.entries(manifest.alternates)) assert.equal(result.alternates[lang],site + route,where);
   }

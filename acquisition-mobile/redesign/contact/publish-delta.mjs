@@ -8,6 +8,8 @@ import {applyPatch,checkReceiver,deployDelta,project,readSite,edgeFolder,sha256}
 import {applyLanguageDelta,titlePrefix as languageTitle} from '../../language/release.mjs';
 import {applyGeoDelta,titlePrefix as geoTitle} from '../../geo/release.mjs';
 import {checkGeoPages} from '../../geo/check.mjs';
+import {applyQuoteGrowthDelta,receiptFile as growthReceipt,titlePrefix as growthTitle} from '../../geo/quote-growth-release.mjs';
+import {checkQuoteGrowthPages} from '../../geo/check-quote-growth.mjs';
 import {checkReadingPages,checkFormBridge} from '../../language/http-check.mjs';
 import {checkPages as checkContactPages,checkSitemap} from './check-delta.mjs';
 
@@ -17,11 +19,15 @@ assert.equal(process.env.GITHUB_REF,'refs/heads/main');
 assert.equal(process.env.GITHUB_REPOSITORY?.toLowerCase(),'projetmario/flexweb');
 const language=process.argv[3]==='--language';
 const geo=process.argv[3]==='--geo-pricing';
-const deltaOptions=geo?{baseHasEdge:true,titlePrefix:geoTitle}:language?{baseHasEdge:true,titlePrefix:languageTitle}:{};
-const applyDelta=geo?applyGeoDelta:language?applyLanguageDelta:applyPatch;
-const checkPages=geo?checkGeoPages:language?checkReadingPages:checkContactPages;
+const growth=process.argv[3]==='--quote-growth';
+assert.ok(process.argv[3]===undefined || growth || geo || language,'Unrecognized publication scope');
+const titlePrefix=growth?growthTitle:geo?geoTitle:language?languageTitle:undefined;
+const deltaOptions=titlePrefix?{baseHasEdge:true,titlePrefix}:{};
+const applyDelta=growth?applyQuoteGrowthDelta:geo?applyGeoDelta:language?applyLanguageDelta:applyPatch;
+const checkPages=growth?checkQuoteGrowthPages:geo?checkGeoPages:language?checkReadingPages:checkContactPages;
 if(language)await checkFormBridge();
-const receipt=JSON.parse(await readFile(new URL(geo?'../../geo/preview.json':language?'../../language/preview.json':'./delta-receipt.json',import.meta.url)));
+const file=growth?growthReceipt:new URL(geo?'../../geo/preview.json':language?'../../language/preview.json':'./delta-receipt.json',import.meta.url);
+const receipt=JSON.parse(await readFile(file,'utf8'));
 assert.equal(process.argv[2],receipt.preview);
 const checkHead=()=>assert.equal(execFileSync('gh',['api','repos/ProjetMario/FLEXWEB/commits/main','--jq','.sha'],{encoding:'utf8'}).trim(),process.env.GITHUB_SHA);
 checkHead();

@@ -61,7 +61,7 @@ Si plusieurs collaborateurs traitent les demandes, une [automatisation en Savoie
 
 ## Choisir le périmètre avant de payer
 
-Le site vitrine jusqu’à 5 pages à **299 € TTC** présente votre activité. L’offre à **590 € TTC** comprend un site de 5 pages et plus avec référencement SEO et IA pour Google, Bing et les principaux moteurs. L’offre **CRM et automatisation à 990 € TTC** centralise contacts, devis, factures et suivi client avec les tâches répétitives précisées au devis. Ce sont des paiements uniques. La maintenance, les modifications et le suivi du référencement à **49 € TTC/mois** ainsi que l’option CRM, automatisation et référencement avec suivi des dernières technologies (veille et recommandations) à **99 € TTC/mois** sont facultatifs.
+Comparez [les trois formules de site](#tarifs-web) selon le volume de contenu et les outils utilisés pour suivre les demandes. L’offre **CRM et automatisation à 990 € TTC** centralise contacts, devis, factures et suivi client avec les tâches répétitives précisées au devis. Ce sont des paiements uniques. La maintenance, les modifications et le suivi du référencement à **49 € TTC/mois** ainsi que l’option CRM, automatisation et référencement avec suivi des dernières technologies (veille et recommandations) à **99 € TTC/mois** sont facultatifs.
 
 Pour préparer le devis, indiquez vos prestations principales, les communes réellement couvertes, vos contenus disponibles et l'action attendue du visiteur. Le périmètre et le calendrier sont validés avant le paiement. [Comparer les offres](/pricing/) ou [décrire votre projet](/demarrer/).
 

@@ -41,7 +41,7 @@ faq:
   - question: "Un agenda ou un CRM sont-ils compris dans le site vitrine ?"
     answer: "Ils ne sont pas ajoutés automatiquement. Le devis distingue le site de présentation, le lien vers un outil existant et une intégration sur mesure. L’option à 99 € TTC/mois ne remplace pas le chiffrage d’un développement spécifique."
 seoTitle: "Création de site internet à Montmélian — FLEX-WEB"
-seoDescription: "Site à Montmélian : vitrine jusqu’à 5 pages à 299 € TTC, SEO et IA dès 5 pages à 590 € TTC. CRM et automatisation à 990 € TTC. Devis gratuit."
+seoDescription: "Site internet à Montmélian pour présenter vos prestations ou relier les demandes à votre CRM. Comparez les trois formules et préparez votre devis gratuit."
 isDraft: false
 ---
 
@@ -65,7 +65,7 @@ Vous pouvez aussi consulter [les réalisations Flex-Web](/realisations/) avant d
 
 ## Quel périmètre choisir pour votre entreprise ?
 
-Le **site vitrine jusqu’à 5 pages à 299 € TTC** présente votre activité. Le **site de 5 pages et plus à 590 € TTC** ajoute un référencement SEO et IA pour Google, Bing et les principaux moteurs. L’offre distincte **CRM et automatisation à 990 € TTC** organise les contacts, devis, factures, le suivi client et les tâches répétitives retenues au devis. La création est payée une seule fois, après validation du devis. Le délai dépend des contenus et du périmètre convenus.
+Pour choisir entre [les trois formules de création](#tarifs-web), indiquez les services à présenter et le parcours que doit suivre une nouvelle demande. L’offre distincte **CRM et automatisation à 990 € TTC** organise les contacts, devis, factures, le suivi client et les tâches répétitives retenues au devis. La création est payée une seule fois, après validation du devis. Le délai dépend des contenus et du périmètre convenus.
 
 Les options restent facultatives : **49 € TTC/mois** pour la maintenance, les modifications et le suivi du référencement, et **99 € TTC/mois** pour le CRM, l’automatisation, le référencement et le suivi des dernières technologies (veille et recommandations), dans les limites précisées au devis. L’hébergement, le nom de domaine et leurs éventuels frais récurrents y sont également détaillés. Une application ou une automatisation spécifique fait l’objet d’un chiffrage séparé.
 

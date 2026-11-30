@@ -2,6 +2,27 @@
 
 ## Objectif commercial
 
+### Dix demandes de devis par jour, toutes offres confondues
+
+Compter chaque projet à sa première demande reçue par formulaire, téléphone, e-mail ou autre canal. Une relance reprend la même clé de projet. Les visites et clics de contact restent dans l’analytique consentie. Utiliser le registre pseudonymisé décrit plus bas, sans nom, téléphone, e-mail ni texte libre.
+
+```sh
+python3 acquisition-mobile/measurement/measure.py devis-quotidiens \
+  --csv ~/Documents/prive/projets-tous-services.csv
+```
+
+Le bilan couvre les 28 derniers jours civils achevés à Paris. Pour le reproduire à une date passée, ajouter par exemple `--fin 2026-11-29`. Le rapport fournit les projets observés pour chacun des 28 jours, le nombre de jours comptant déjà au moins 10 demandes, les tests et les indésirables identifiés, les statuts de qualification et les sources déclarées. Une demande réelle encore en attente ou commercialement non qualifiée compte à sa date de réception.
+
+Ajouter `--export-complet` lorsque les 28 jours et tous les canaux ont été rapprochés. Le rapport indique alors la moyenne réelle, les jours sous l’objectif et les demandes manquantes pour atteindre dix chaque jour. Douze demandes lundi et huit mardi donnent une moyenne de dix, un jour au seuil et deux demandes manquantes mardi. Si la couverture reste inconnue, les observations constituent un minimum et les totaux réels, moyennes et écarts sont marqués `null`. Les services et sources inconnus restent dans le total.
+
+Pour rapprocher le registre des réceptions du formulaire, un accès PostgreSQL de production en lecture seule permet ce contrôle agrégé.
+
+```sh
+psql -X -v ON_ERROR_STOP=1 -f acquisition-mobile/measurement/devis-formulaires-28j.sql
+```
+
+Cette requête fournit les 28 comptes journaliers bruts des formulaires acceptés. Le CRM protège les tentatives répétées par une clé unique. Le registre permet de retirer les tests et indésirables identifiés et de rapprocher les canaux. L’automatisation existante du premier du mois produit le bilan par source du mois civil précédent. Ce bilan glissant complète ce suivi.
+
 ### Devis reçus dans le CRM par mois civil
 
 Depuis un poste disposant d’un accès PostgreSQL en lecture au CRM, exécuter

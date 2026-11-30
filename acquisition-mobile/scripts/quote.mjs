@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import React from 'react';
 import { renderToString } from 'react-dom/server';
+import { priceTiers } from '../src/data/pricing.mjs';
 
 const require = createRequire(import.meta.url);
 // Netlify query rules match complete sets of parameter names.
@@ -32,6 +33,78 @@ function replaceOnce(text, original, replacement) {
 
 function dataModule(source) {
   return 'data:text/javascript;base64,' + Buffer.from(source).toString('base64');
+}
+
+const mobileFormPath = '/demarrer/application/index.html';
+const mobileTeam = 'Votre interlocuteur est à Voglans, en Savoie.';
+const mobileArea = 'Nous accompagnons les projets en France et en Suisse romande à distance, en français ou en anglais.';
+const mobileBudgetNote = 'Ces budgets sont indicatifs. Le devis précise les fonctionnalités, les intégrations et les coûts éventuels.';
+const mobilePriceMarker = '\nconst fwMobileQuotePrices=';
+export const mobileQuoteDictionaryPath = '/language-assets/data/fr-en/page-8165419bdf39dade.json';
+
+// The reader translates each text node. An option label, its price, and
+// the complete comparison sentence are separate text nodes after hydration.
+export function applyMobileQuoteEnglishDictionary(json) {
+  const translations = JSON.parse(json);
+  const summary = lang => priceTiers.mobile.map(t => lang === 'fr'
+    ? t.name.fr + ' : ' + t.price.fr : t.name.en + ': ' + t.price.en).join(' · ');
+  const englishNote = 'These budgets are indicative. The quote specifies the features, integrations and any additional costs.';
+  translations[mobileTeam] = 'Your contact is based in Voglans, Savoie.';
+  translations[mobileArea] = 'We work remotely with clients in France and French-speaking Switzerland, in French or English.';
+  translations[mobileBudgetNote] = englishNote;
+  translations[summary('fr')+'. '+mobileBudgetNote] = summary('en')+'. '+englishNote;
+  for (const tier of priceTiers.mobile) {
+    translations[tier.price.fr] = tier.price.en;
+    translations[tier.name.fr+' — '+tier.price.fr] = tier.name.en+' — '+tier.price.en;
+  }
+  translations['Trois budgets pour votre application'] = 'Three budget ranges for your app';
+  translations['Depuis Voglans, en Savoie, nous accompagnons les projets en France et en Suisse romande à distance, en français ou en anglais.'] =
+    'From Voglans in Savoie, we work remotely with clients in France and French-speaking Switzerland, in French or English.';
+  return JSON.stringify(translations);
+}
+
+// The archived component also contains the website intake. Replace only its
+// application copy and keep the existing field values, quote contract and hooks.
+function withMobilePrices(source) {
+  const prices = Object.fromEntries(priceTiers.mobile.map(tier => [tier.id, tier.price.fr]));
+  const priceData = mobilePriceMarker + JSON.stringify(prices) + ';\n';
+  if (source.includes(mobilePriceMarker)) {
+    if (!/\nconst fwMobileQuotePrices=\{[^\n]+\};\n$/.test(source)) throw new Error('Unexpected mobile quote price data');
+    return source.replace(/\nconst fwMobileQuotePrices=\{[^\n]+\};\n$/, () => priceData);
+  }
+  const replacements = [
+    ['t.setupCents?`à partir de ${f(t.setupCents)} TTC`:"sur devis"',
+      'i==="application"?fwMobileQuotePrices[t.tier]:t.setupCents?`à partir de ${f(t.setupCents)} TTC`:"sur devis"'],
+    ['i==="application"?`À partir de ${f(o.setupCents)} TTC`',
+      'i==="application"?fwMobileQuotePrices[o.tier]'],
+    ['${o.setupCents?`, à partir de ${f(o.setupCents)} TTC`:""}',
+      '${i==="application" ? ", " + fwMobileQuotePrices[o.tier] : o.setupCents?`, à partir de ${f(o.setupCents)} TTC`:""}'],
+    ['"Essentielle : à partir de 1 990 € TTC · Business : à partir de 4 990 € TTC · Premium : à partir de 9 990 € TTC. Le devis précise le périmètre."',
+      'F.map(t=>t.name+" : "+fwMobileQuotePrices[t.tier]).join(" · ")+". " + ' + JSON.stringify(mobileBudgetNote)],
+    ['"Un interlocuteur en Savoie"', JSON.stringify(mobileTeam)],
+    ['"Un accompagnement partout en France"', JSON.stringify(mobileArea)],
+  ];
+  for (const [original, replacement] of replacements) source = replaceOnce(source, original, replacement);
+  return source + priceData;
+}
+
+// Return only the rendered page and its content-addressed client component.
+// read(path) must read from the very same deployment as html.
+export async function applyMobileQuotePricing(path, html, read) {
+  if (path !== mobileFormPath) throw new Error('Unexpected mobile quote route ' + path);
+  const island = html.match(/(<astro-island\b[^>]*component-url="(\/_astro\/StartApplication\.[\w-]+\.js)"[^>]*>)([\s\S]*?)<!--astro:end--><\/astro-island>/);
+  if (!island) throw new Error('Missing mobile quote component');
+  const prefix = island[1].match(/\bprefix="([^"]+)"/)?.[1];
+  if (!prefix) throw new Error('Missing mobile quote hydration prefix');
+  const source = withMobilePrices(String(await read(island[2])));
+  const digest = createHash('sha256').update(source).digest('hex').slice(0, 16);
+  const nextPath = '/_astro/StartApplication.' + digest + '.js';
+  const opening = replaceOnce(island[1], island[2], nextPath);
+  const markup = await renderForm(source, read, prefix);
+  return new Map([
+    [path, Buffer.from(replaceOnce(html, island[0], opening + markup + '<!--astro:end--></astro-island>'))],
+    [nextPath, Buffer.from(source)],
+  ]);
 }
 
 // Render the exact same component sent to the browser, with the local server React runtime.
@@ -123,6 +196,7 @@ export async function addQuoteDiscovery(path, html, read) {
   source = replaceOnce(source, originalMessage,
     'message:fwQuoteMessage({summary:d,declaredSource:P.current.elements.declaredSource.value},s.message)');
   source += '\nimport {renderDiscoveryField as fwDiscoveryField,buildQuoteMessage as fwQuoteMessage} from"./' + helperPath.split('/').pop() + '";\n';
+  if (path === mobileFormPath) source = withMobilePrices(source);
   const label = sourcePath.includes('StartApplication.') ? 'StartApplication' : 'StartProject';
   const nextPath = hashed(label, source);
   const markup = await renderForm(source, asset => asset === helperPath ? helper : read(asset), prefix);

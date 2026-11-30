@@ -4,6 +4,7 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {parse} from 'parse5';
 import {chromium} from 'playwright';
+import {priceTiers} from '../../src/data/pricing.mjs';
 
 const origin = new URL(process.argv[2]).origin;
 const reference = 'https://6b04a05bc3647bd53a28174f--flex-webb.netlify.app';
@@ -14,7 +15,7 @@ const pages = ['/creation-application-mobile/','/automatisation-ia/','/creation-
 const startingPrices = ['1 990 € TTC', 'sur devis', '299 € TTC'];
 const rootSite = '/demarrer/?service=site';
 const forms = [
-  [pages[0],'/demarrer/application/','applicationTier','essentielle','À partir de 1 990 € TTC'],
+  [pages[0],'/demarrer/application/','applicationTier','essentielle',priceTiers.mobile[0].price.fr],
   [pages[1],'/demarrer/?service=automation','planId','achat','Sur devis'],
   [pages[2],rootSite,'planId','essentielle','299 € TTC'],
   ...[['essentielle','299 € TTC'],['business','590 € TTC'],['premium','990 € TTC']].map(([slug,price])=>[pages[2],rootSite+'&offre='+slug,'planId',slug,price]),
