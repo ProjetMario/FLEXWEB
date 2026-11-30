@@ -21,6 +21,8 @@ Pour rapprocher le registre des dossiers reçus par le CRM, un accès PostgreSQL
 psql -X -v ON_ERROR_STOP=1 -f acquisition-mobile/measurement/devis-formulaires-28j.sql
 ```
 
+La période par défaut se termine hier à Paris. Pour comparer deux fenêtres historiques, fixer la dernière date incluse pour cette connexion, par exemple `PGOPTIONS="-c flexweb.rapport_fin=2026-11-29" psql -X -v ON_ERROR_STOP=1 -f acquisition-mobile/measurement/devis-formulaires-28j.sql`. Une date future est ramenée au dernier jour complet.
+
 Pour chaque jour civil à Paris, la requête renvoie le total brut des nouveaux dossiers CRM et trois colonnes qui s’additionnent à ce total. `plugin_confirme` compte les projets confirmés dans le plugin Flex-Web. `devis_web_contrat_public` compte les projets ayant le format reconnu des devis web, y compris les appels directs à la même API. `autres_indetermines` regroupe les dossiers restants, notamment certaines données historiques. Un deuxième événement sur le même projet compte une seule fois. Le registre permet de retirer les tests et indésirables identifiés et de rapprocher les canaux. L’automatisation existante du premier du mois produit le bilan par source du mois civil précédent. Ce bilan glissant complète ce suivi.
 
 ### Devis reçus dans le CRM par mois civil

@@ -44,17 +44,21 @@ test('les rapports privés conservent les sources déclarées et distinguent les
     const rows = inputs.map(({message,snapshot},i) =>
       '(' + [i,sqlText(message),sqlText(JSON.stringify(snapshot))+'::jsonb',date].join(',') + ')');
     const events = inputs.flatMap(({events},i) => events.map(type => '(' + i + ',' + sqlText(type) + ')'));
+    const aggregate = file => 'SELECT jsonb_agg(to_jsonb(result)) FROM (\n' + report(file) + '\n) AS result;';
     const statements = [
       'CREATE TEMP TABLE "SalesProject" (id integer, message text, "offerSnapshot" jsonb, "createdAt" timestamp);',
       'CREATE TEMP TABLE "AutomationEvent" ("projectId" integer, type text);',
       'INSERT INTO "SalesProject" VALUES ' + rows.join(',') + ';',
       'INSERT INTO "AutomationEvent" VALUES ' + events.join(',') + ';',
-      ...['devis-par-mois.sql','devis-formulaires-28j.sql'].map(file =>
-        'SELECT jsonb_agg(to_jsonb(result)) FROM (\n' + report(file) + '\n) AS result;'),
+      aggregate('devis-par-mois.sql'), aggregate('devis-formulaires-28j.sql'),
+      // On this Paris autumn clock change, both UTC times are on the eve of
+      // different local dates. Only the first project falls on October 25.
+      `INSERT INTO "SalesProject" VALUES (-1,'','{}','2020-10-24 22:30:00'),(-2,'','{}','2020-10-25 23:30:00');`,
+      "SET flexweb.rapport_fin = '2020-10-25';", aggregate('devis-formulaires-28j.sql'),
     ];
     const output = executable('psql', ['-X','-qAt','-v','ON_ERROR_STOP=1','-h',root,'-p','54820','-U','report_test','-d','postgres'],
       {input:statements.join('\n')});
-    const [monthly,daily] = output.trim().split('\n').map(line => JSON.parse(line));
+    const [monthly,daily,past] = output.trim().split('\n').map(line => JSON.parse(line));
     const counts = new Map();
     for (const row of monthly) counts.set(row.source_declaree,(counts.get(row.source_declaree) ?? 0) + row.demandes_recues);
     for (const source of declaredSources)
@@ -62,6 +66,10 @@ test('les rapports privés conservent les sources déclarées et distinguent les
     assert.equal(counts.get('search'),1);
     assert.equal(counts.get('unknown'),3);
     assert.equal(daily.length,28);
+    assert.equal(past.length,28);
+    assert.equal(past.at(-1).jour_paris,'2020-10-25');
+    assert.equal(past.at(-1).autres_indetermines,1);
+    assert.equal(past.reduce((sum,row)=>sum+row.projets_enregistres_bruts,0),1);
     const day = daily.at(-1);
     assert.equal(day.projets_enregistres_bruts,inputs.length);
     assert.equal(day.plugin_confirme,1);

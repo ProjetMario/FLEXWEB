@@ -2,11 +2,17 @@
 -- Les deux parcours inscrivent INTAKE. Le plugin inscrit aussi PLUGIN_CONFIRMED.
 -- Une version web reconnue identifie le contrat du devis public. Un appel direct
 -- à cette même API peut le reproduire. Les tests et les indésirables sont inclus.
-WITH fenetre AS (
+-- flexweb.rapport_fin accepte la dernière date incluse pour une comparaison historique.
+WITH horloge AS (
   SELECT (CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Paris')::date AS aujourd_hui
 ),
+fenetre AS (
+  SELECT least(aujourd_hui,
+               coalesce(nullif(current_setting('flexweb.rapport_fin', true), '')::date + 1, aujourd_hui)) AS fin_exclue
+  FROM horloge
+),
 jours AS (
-  SELECT aujourd_hui - 28 + jour AS reception
+  SELECT fin_exclue - 28 + jour AS reception
   FROM fenetre CROSS JOIN generate_series(0, 27) AS serie(jour)
 ),
 dossiers AS (
@@ -16,8 +22,8 @@ dossiers AS (
          EXISTS (SELECT 1 FROM "AutomationEvent" e WHERE e."projectId" = p.id AND e.type = 'INTAKE') AS intake,
          EXISTS (SELECT 1 FROM "AutomationEvent" e WHERE e."projectId" = p.id AND e.type = 'PLUGIN_CONFIRMED') AS plugin_confirme
   FROM "SalesProject" p CROSS JOIN fenetre
-  WHERE p."createdAt" >= ((aujourd_hui - 28)::timestamp AT TIME ZONE 'Europe/Paris' AT TIME ZONE 'UTC')
-    AND p."createdAt" < (aujourd_hui::timestamp AT TIME ZONE 'Europe/Paris' AT TIME ZONE 'UTC')
+  WHERE p."createdAt" >= ((fin_exclue - 28)::timestamp AT TIME ZONE 'Europe/Paris' AT TIME ZONE 'UTC')
+    AND p."createdAt" < (fin_exclue::timestamp AT TIME ZONE 'Europe/Paris' AT TIME ZONE 'UTC')
 ),
 classes AS (
   SELECT reception,
