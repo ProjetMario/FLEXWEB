@@ -1,5 +1,6 @@
 ---
 import {projectFeature} from '../../redesign/shared/feature.mjs';
+import {evidenceFaqs, faqByRoute, evidenceDate} from '../data/mobile-evidence.mjs';
 import MobileLayout from '../components/MobileLayout.astro';
 import {mobilePages, relatedPages, topicLabels, updated} from '../data/mobile.mjs';
 
@@ -14,6 +15,8 @@ const t = (fr, english) => en ? english : fr;
 const origin = 'https://flex-web.fr';
 const url = origin + path;
 const hub = mobilePages.find(p=>p.lang===lang && p.id==='hub');
+const reviewedOn = faqByRoute.has(path) ? evidenceDate : updated;
+const reviewedLabel = new Intl.DateTimeFormat(en ? 'en-GB' : 'fr-FR', {dateStyle:'long',timeZone:'UTC'}).format(new Date(reviewedOn));
 const casePath = t('/realisations/footnation/','/en/case-studies/footnation/');
 const quote = '/demarrer/application/';
 const quoteLabel = t('Décrire mon projet','Describe my project (form in French)');
@@ -58,9 +61,9 @@ const tiers = [
   {(id==='budget'||id==='hub')&&<section id="budgets" class="budget"><h2>{t('Quels budgets Flex-Web propose-t-il ?','Which budget bands does Flex-Web offer?')}</h2><ul>{tiers.map(([label,range])=><li><strong>{label}</strong><span>{range}</span></li>)}</ul><p>{t('Ces fourchettes TTC dépendent du périmètre convenu. Les frais de boutique, d’hébergement et de services tiers éventuels figurent dans le devis.','These VAT-inclusive ranges depend on the agreed scope. The quote identifies any store, hosting and external service fees.')}</p>{id==='budget'&&<p>{t('Le tarif publié de maintenance facultative démarre à 49 € TTC par mois. L’option CRM, automatisation et SEO est à 99 € TTC par mois.','Optional maintenance starts at €49 per month including VAT. The CRM, automation and SEO option is €99 per month including VAT.')} <a href="/pricing/">{t('Consulter les tarifs Flex-Web','See Flex-Web pricing (French)')}</a></p>}</section>}
   {sections.map(([heading,body])=><section class="chapter"><h2>{heading}</h2><p>{body}</p></section>)}
   <section class="case"><h2>{t('Une application à découvrir : FootNation','Explore a published app: FootNation')}</h2><p>{t('FootNation relie des joueurs, des clubs et des recruteurs. Son profil joueur, sa recherche et sa messagerie illustrent trois parcours que vous pouvez examiner au moment de préparer le vôtre.','FootNation connects players, clubs and recruiters. Explore how player profiles, search and messaging work together before drawing up the user journey for your own app.')}</p><a href={casePath}>{t('Voir les écrans de FootNation et la fiche App Store','See FootNation screenshots and the App Store listing')} →</a></section>
-  <section class="faqs" id="faq"><h2>{t('Questions fréquentes','Frequently asked questions')}</h2>{faq.map(([q,a])=><details><summary>{q}</summary><p>{a}</p></details>)}</section>
+  <section class="faqs" id="faq"><h2>{t('Questions fréquentes','Frequently asked questions')}</h2>{faq.map(([q,a])=><details><summary>{q}</summary><p>{evidenceFaqs.has(q) ? <Fragment set:html={evidenceFaqs.get(q).markup} /> : a}</p></details>)}</section>
   <section class="contact"><h2>{t('Parlons de votre application','Tell us about your app')}</h2><p>{t('Précisez qui utilisera l’application, la première action à tester et les appareils concernés. Flex-Web vous accompagne depuis Voglans, en français ou en anglais.','Tell us who will use your app, the first action to test and the devices involved. Flex-Web supports projects from Voglans, France, in French and English.')}</p><a class="action" href={quote} data-conversion-event="quote_click" data-conversion-service="application">{quoteLabel}</a><div class="contacts"><a href={'mailto:contact@flex-web.fr?subject='+encodeURIComponent(name)} data-conversion-event="email_click" data-conversion-service="application">{t('Écrire à Flex-Web','Email Flex-Web')}</a><a href="tel:+33757830262" data-conversion-event="phone_click" data-conversion-service="application">+33 7 57 83 02 62</a></div></section>
-  <p class="review">{t('Révisé par Flex-Web le','Reviewed by Flex-Web on')} <time datetime={updated}>{t('23 novembre 2026','23 November 2026')}</time>.</p>
+  <p class="review">{t('Révisé par Flex-Web le','Reviewed by Flex-Web on')} <time datetime={reviewedOn}>{reviewedLabel}</time>.</p>
 </div>
 <aside class="related"><h2>{t('Préparer votre projet','Plan your project')}</h2><nav aria-label={t('Ressources complémentaires','Related resources')}>{relatedPages(page).map(p=><a href={p.path}>{topicLabels[lang][p.id]} <span aria-hidden="true">→</span></a>)}{en&&id==='hub'&&<><a href="/applications/suisse-romande/">French-speaking Switzerland (FR) →</a><a href="/applications/belgique-francophone/">French-speaking Belgium (FR) →</a></>}{id!=='hub'&&<a href={hub.path}>{t('Toute l’offre mobile','Explore our mobile services')} →</a>}</nav></aside>
 </div>

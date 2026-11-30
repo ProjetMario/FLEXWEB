@@ -1,5 +1,6 @@
 import { createElement, useEffect, useState, useRef } from "react";
 import { websiteOffers, automationOffers, publicQuoteVersion } from "../../data/pricing.ts";
+import { priceTiers } from "../../../acquisition-mobile/src/data/pricing.mjs";
 import { leadSource } from "../../lib/acquisition.ts";
 import { trackConversionEvent } from "../../lib/analytics.ts";
 import { trackLead } from "../../lib/quote-analytics.ts";
@@ -24,11 +25,12 @@ const bespokeOffers = {
 
 const isTemporaryIntakeFailure = (error) => error?.name === "TimeoutError" || error?.name === "AbortError" || error?.name === "TypeError" || /^(Le parcours en ligne est indisponible\.|Connexion interrompue\.|Le service est momentanément indisponible\.)/.test(error?.message || "");
 
-const applicationBudgets = [
-  { value: "1990-5000", label: "1 990 à 5 000 €" },
-  { value: "5000-10000", label: "5 000 à 10 000 €" },
-  { value: "10000-plus", label: "Plus de 10 000 €" },
-];
+// Preserve the historic form values while showing the current indicative budgets.
+const applicationBudgetValues = { essentielle: "1990-5000", business: "5000-10000", premium: "10000-plus" };
+const applicationBudgets = priceTiers.mobile.map(tier => ({
+  value: applicationBudgetValues[tier.id],
+  label: `${tier.name.fr} — ${tier.price.fr}`,
+}));
 
 export default function StartProject() {
   const [ready, setReady] = useState(false);
@@ -95,7 +97,7 @@ export default function StartProject() {
   const bespoke = !displayedOffer.setupCents;
   const applicationBudget = applicationBudgets.find(option => option.value === budget);
   const quoteSummary = service === "application"
-    ? `Demande de devis : ${displayedOffer.name}. Budget prévu : ${applicationBudget?.label || ""}. À partir de 1 990 €. Le prix dépend de la complexité de l’application, des options choisies et du temps de développement. Aucun forfait site sélectionné.`
+    ? `Demande de devis : ${displayedOffer.name}. Budget indicatif : ${applicationBudget?.label || ""}. Les fonctionnalités et les intégrations sont confirmées au devis. Aucun forfait site sélectionné.`
     : bespoke
     ? `Demande de devis : ${displayedOffer.name}. Budget et périmètre à chiffrer, aucun forfait site sélectionné.`
     : `Demande de devis : ${displayedOffer.name}, ${money(displayedOffer.setupCents)} TTC en paiement unique. Options demandées : aucune mensualité.`;
@@ -192,8 +194,9 @@ export default function StartProject() {
           </div>
           <label>Votre besoin<textarea name="message" value={data.message} onChange={set} required minLength={15} maxLength={maxNeedLength} rows={3} placeholder="Un site, une application, une tâche à automatiser… Dites-nous ce que vous souhaitez." /></label>
           {service === "application" && <div className="quote-application-budget">
-            <p className="quote-budget-price">À partir de 1 990 €</p>
-            <p id="application-price-note" className="quote-budget-note">Le prix dépend de la complexité de l’application, des options choisies et du temps de développement.</p>
+            <p className="quote-budget-price">{applicationBudget?.label || "Trois budgets pour votre application"}</p>
+            <p id="application-price-note" className="quote-budget-note">Ces budgets sont indicatifs. Le devis précise les fonctionnalités, les intégrations et les coûts éventuels.</p>
+            <p className="quote-budget-note">Depuis Voglans, en Savoie, nous accompagnons les projets en France et en Suisse romande à distance, en français ou en anglais.</p>
             <fieldset className="quote-budget" aria-describedby="application-price-note">
               <legend>Votre budget <span className="quote-optional">(obligatoire)</span></legend>
               <div className="quote-budget-choices">

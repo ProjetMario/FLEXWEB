@@ -1,5 +1,17 @@
 {
   "fr-en": {
+    "Votre interlocuteur est à Voglans, en Savoie.": "Your contact is based in Voglans, Savoie.",
+    "Nous accompagnons les projets en France et en Suisse romande à distance, en français ou en anglais.": "We work remotely with clients in France and French-speaking Switzerland, in French or English.",
+    "Ces budgets sont indicatifs. Le devis précise les fonctionnalités, les intégrations et les coûts éventuels.": "These budgets are indicative. The quote specifies the features, integrations and any additional costs.",
+    "Essentielle : 1 990 à 4 990 € TTC · Business : 4 990 à 9 990 € TTC · Premium : Au-delà de 9 990 € TTC. Ces budgets sont indicatifs. Le devis précise les fonctionnalités, les intégrations et les coûts éventuels.": "Essential: €1,990–€4,990 incl. VAT · Business: €4,990–€9,990 incl. VAT · Premium: Above €9,990 incl. VAT. These budgets are indicative. The quote specifies the features, integrations and any additional costs.",
+    "1 990 à 4 990 € TTC": "€1,990–€4,990 incl. VAT",
+    "Essentielle — 1 990 à 4 990 € TTC": "Essential — €1,990–€4,990 incl. VAT",
+    "4 990 à 9 990 € TTC": "€4,990–€9,990 incl. VAT",
+    "Business — 4 990 à 9 990 € TTC": "Business — €4,990–€9,990 incl. VAT",
+    "Au-delà de 9 990 € TTC": "Above €9,990 incl. VAT",
+    "Premium — Au-delà de 9 990 € TTC": "Premium — Above €9,990 incl. VAT",
+    "Trois budgets pour votre application": "Three budget ranges for your app",
+    "Depuis Voglans, en Savoie, nous accompagnons les projets en France et en Suisse romande à distance, en français ou en anglais.": "From Voglans in Savoie, we work remotely with clients in France and French-speaking Switzerland, in French or English.",
     "Comment avez-vous connu Flex-Web ? (facultatif)": "How did you hear about Flex-Web? (optional)",
     "Je préfère ne pas préciser": "Prefer not to say",
     "Une recommandation": "A recommendation",
@@ -179,7 +191,11 @@
     "Le service est momentanément indisponible.": "The service is temporarily unavailable.",
     "La connexion a pris trop de temps. Réessayez : votre demande ne sera pas dupliquée.": "The connection timed out. You can try again without sending a duplicate request.",
     "Le service est momentanément indisponible. Vos saisies sont conservées à l’écran. Si le problème persiste, utilisez le formulaire sur https://flex-web.fr/contact/.": "The service is temporarily unavailable. Your entries are still on screen. If the problem persists, use the form at https://flex-web.fr/contact/.",
-    "Connexion interrompue. Réessayez dans quelques instants. Si le problème persiste, utilisez le formulaire sur https://flex-web.fr/contact/.": "The connection was interrupted. Please try again shortly. If the problem persists, use the form at https://flex-web.fr/contact/."
+    "Connexion interrompue. Réessayez dans quelques instants. Si le problème persiste, utilisez le formulaire sur https://flex-web.fr/contact/.": "The connection was interrupted. Please try again shortly. If the problem persists, use the form at https://flex-web.fr/contact/.",
+    "Avez-vous une application visible sur la boutique suisse ?": "Can I see an app you have published on the Swiss App Store?",
+    "Oui. La": "Yes. The",
+    "fiche suisse de FootNation sur l’App Store": "Swiss App Store listing for FootNation",
+    "présente l’application pour iPhone et iPad et indique FLEX IMMO comme éditeur. Vous pouvez y consulter les captures en complément de l’étude de cas.": "shows the iPhone and iPad app and identifies FLEX IMMO as its publisher. You can view screenshots there alongside the case study."
   },
   "en-fr": {
     "Home": "Accueil",

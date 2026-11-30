@@ -1,3 +1,5 @@
+import {distributionFaq, englishDistributionFaq, swissProofFaq} from './mobile-evidence.mjs';
+
 // Maintain established public routes; a regional page has no English equivalent.
 const routes = {
   hub: {fr: "/creation-application-mobile/", en: "/en/applications/"},
@@ -57,7 +59,7 @@ const fr = {
       ["Comment relier l’application au CRM ou à un portail ?", "Identifiez la source de référence pour chaque donnée, les droits d’accès et la fréquence des échanges. Pour un devis fiable, fournissez la documentation disponible et précisez qui peut ouvrir un environnement de test."],
       ["Comment décider que la livraison est acceptable ?", "Choisissez un parcours complet, les comptes de test et les situations d’erreur. Par exemple, vérifier qu’un salarié retrouve uniquement les interventions qui lui sont affectées et qu’un responsable peut suivre les rapports transmis."],
     ],
-    faq: [["Faut-il remplacer nos logiciels actuels ?", "Un projet peut démarrer par une interface mobile reliée à l’existant. La faisabilité dépend des accès, des formats et des interfaces de votre logiciel."], ["Peut-on commencer avec une seule équipe ?", "Oui. Indiquez le groupe pilote, les droits de chaque rôle et le résultat attendu. Les extensions à d’autres services pourront être chiffrées après cet essai."]],
+    faq: [["Faut-il remplacer nos logiciels actuels ?", "Un projet peut démarrer par une interface mobile reliée à l’existant. La faisabilité dépend des accès, des formats et des interfaces de votre logiciel."], ["Peut-on commencer avec une seule équipe ?", "Oui. Indiquez le groupe pilote, les droits de chaque rôle et le résultat attendu. Les extensions à d’autres services pourront être chiffrées après cet essai."], [distributionFaq.question, distributionFaq.answer]],
   },
   individuals: {
     title: "Faire créer une application mobile quand on est particulier",
@@ -101,7 +103,7 @@ const fr = {
       ["Que prévoir pour un lancement en plusieurs langues ?", "Précisez si la première version vise la Suisse romande uniquement ou si elle doit aussi servir des utilisateurs germanophones ou italophones. Listez les écrans, notifications, textes de boutique et contenus à traduire. L’accompagnement du projet se déroule en français ou en anglais."],
       ["Comment organiser les essais à distance ?", "Choisissez quelques appareils et un groupe pilote représentatif de votre clientèle ou de vos équipes. Nous convenons des ateliers, des démonstrations et des validations. Une distribution sur les boutiques suisses est précisée au devis si elle fait partie du projet."],
     ],
-    faq: [["Puis-je demander une offre à titre privé en Suisse ?", "Oui. Choisissez le profil Particulier et décrivez le besoin principal. Les conditions du projet et de distribution sont précisées avant la commande."], ["Avez-vous une application visible sur la boutique suisse ?", "La fiche Apple suisse de FootNation est accessible depuis l’étude de cas. Vous pouvez y vérifier l’éditeur et les fonctions présentées."]],
+    faq: [["Puis-je demander une offre à titre privé en Suisse ?", "Oui. Choisissez le profil Particulier et décrivez le besoin principal. Les conditions du projet et de distribution sont précisées avant la commande."], [swissProofFaq.question, swissProofFaq.answer]],
   },
   belgique: {
     title: "Création d’applications mobiles pour la Belgique francophone",
@@ -159,7 +161,7 @@ const en = {
       ["How will the app connect to an existing CRM?", "Identify the system of record for each field and who may change it. Provide available integration documentation and access to a test environment. Determine how the team should handle a missing record or an unavailable service."],
       ["How will the business accept delivery?", "Provide representative test accounts and a full workflow. For example, check that a technician sees only assigned jobs, completes a report and makes the result visible to a supervisor. Agree on these checks in the quote."],
     ],
-    faq: [["Can we keep our current software?", "A first mobile interface can connect to existing tools when suitable data access and interfaces are available. We check these dependencies during discovery."], ["Can we start with a pilot team?", "Yes. Identify the group, the decisions its members can make and what a successful pilot looks like. Additional teams or workflows can be quoted separately after testing."]],
+    faq: [["Can we keep our current software?", "A first mobile interface can connect to existing tools when suitable data access and interfaces are available. We check these dependencies during discovery."], ["Can we start with a pilot team?", "Yes. Identify the group, the decisions its members can make and what a successful pilot looks like. Additional teams or workflows can be quoted separately after testing."], [englishDistributionFaq.question, englishDistributionFaq.answer]],
   },
   individuals: {
     title: "Bring your app idea to life as an individual founder",

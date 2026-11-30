@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
+import {priceTiers} from '../src/data/pricing.mjs';
 
 const normalize = text => text.replace(/\s+/g, ' ').trim();
+const budgets = Object.fromEntries(priceTiers.mobile.map(tier => [tier.id, tier.price.fr]));
 
 export async function verifyQuote(baseURL) {
   const origin = new URL(baseURL).origin;
@@ -11,7 +13,10 @@ export async function verifyQuote(baseURL) {
     assert.equal(response.status, 200, route);
     const html = normalize(await response.text());
     assert.match(html, /<h1>Votre application sur mesure\./);
-    assert.match(html, /<p class="flow-price">À partir de 1 990 € TTC<\/p>/);
+    assert.ok(html.includes('<p class="flow-price">'+budgets.essentielle+'</p>'), route);
+    for (const price of Object.values(budgets)) assert.ok(html.includes(price), route+' '+price);
+    assert.match(html, /Voglans, en Savoie/);
+    assert.match(html, /France et en Suisse romande à distance, en français ou en anglais/);
     assert.match(html, /<meta name="robots" content="noindex/);
   }
   const browser = await chromium.launch(process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN } : {});
@@ -29,11 +34,11 @@ export async function verifyQuote(baseURL) {
       if (query.includes('offre=')) assert.equal(await general.locator('select[name=planId]').inputValue(), 'business');
     }
     await general.close();
-    for (const [width, profile, tier, price, consent, path] of [
-      [375, 'particulier', 'essentielle', '1 990', false, '/demarrer/application/?utm_source=qa'],
-      [1440, 'pro', 'business', '4 990', true, '/demarrer/?service=app&utm_source=qa'],
-      [375, 'pro', 'premium', '9 990', true, '/demarrer/?service=application&utm_source=qa&custom_tracking=keep#contact'],
-      [1440, 'particulier', 'business', '4 990', false, '/demarrer/application/?utm_source=qa'],
+    for (const [width, profile, tier, consent, path] of [
+      [375, 'particulier', 'essentielle', false, '/demarrer/application/?utm_source=qa'],
+      [1440, 'pro', 'business', true, '/demarrer/?service=app&utm_source=qa'],
+      [375, 'pro', 'premium', true, '/demarrer/?service=application&utm_source=qa&custom_tracking=keep#contact'],
+      [1440, 'particulier', 'business', false, '/demarrer/application/?utm_source=qa'],
     ]) {
       const context = await browser.newContext({ viewport: { width, height: 900 } });
       try {
@@ -63,7 +68,9 @@ export async function verifyQuote(baseURL) {
         await page.goto(origin + path);
         await page.waitForSelector('astro-island:not([ssr]) select[name="applicationTier"]');
         assert.equal(await page.locator('select[name="applicationTier"]').inputValue(), 'essentielle');
-        assert.equal(normalize(await page.locator('.flow-price').innerText()), 'À partir de 1 990 € TTC');
+        assert.equal(normalize(await page.locator('.flow-price').innerText()), budgets.essentielle);
+        const options = page.locator('select[name="applicationTier"] option');
+        assert.deepEqual((await options.allTextContents()).map(normalize), priceTiers.mobile.map(t => t.name.fr+' — '+t.price.fr));
         if (path.includes('custom_tracking')) {
           const final = new URL(page.url());
           assert.equal(final.searchParams.get('custom_tracking'), 'keep');
@@ -71,7 +78,7 @@ export async function verifyQuote(baseURL) {
         }
         await page.selectOption('[name=clientType]', profile);
         await page.selectOption('[name=applicationTier]', tier);
-        assert.equal(normalize(await page.locator('.flow-price').innerText()), 'À partir de ' + price + ' € TTC');
+        assert.equal(normalize(await page.locator('.flow-price').innerText()), budgets[tier]);
         await page.fill('[name=contactName]', 'Exemple Test');
         await page.fill('[name=email]', 'fixture@example.invalid');
         await page.fill('[name=phone]', '0100000000');
@@ -89,7 +96,7 @@ export async function verifyQuote(baseURL) {
           assert.equal(data.clientType, profile);
           assert.equal(data.professional, profile === 'pro');
           assert.equal(data.source, 'qa');
-          assert.match(normalize(data.message), new RegExp(price + ' € TTC'));
+          assert.ok(normalize(data.message).includes(budgets[tier]), tier);
         }
         assert.equal(submissions[0].requestKey, submissions[1].requestKey);
         assert.equal(await page.evaluate(() => sessionStorage.getItem('qa-lead')), consent ? 'yes' : null);
