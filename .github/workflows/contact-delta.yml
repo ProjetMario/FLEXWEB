@@ -1,4 +1,4 @@
-name: Appliquer le correctif de contact
+name: Publier un correctif ciblé Flex-Web
 on:
   workflow_dispatch:
     inputs:
@@ -6,6 +6,11 @@ on:
         description: Aperçu du correctif différentiel vérifié
         required: true
         type: string
+      scope:
+        description: Correctif à publier
+        type: choice
+        options: [contact, geo-pricing]
+        default: contact
 permissions:
   contents: read
 concurrency:
@@ -31,5 +36,15 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node --test scripts/contact/public-contact.test.mjs acquisition-mobile/redesign/contact/edge.test.mjs
+      - name: Tester les tarifs, les contenus et les sources de devis
+        if: inputs.scope == 'geo-pricing'
+        run: |
+          node --test acquisition-mobile/geo/*.test.mjs acquisition-mobile/redesign/offers/price-comparison.test.mjs tests/geo/declared-source.test.mjs
+          python3 -B -m unittest discover -s acquisition-mobile/measurement -p test_measure.py
       - name: Vérifier les empreintes et publier le correctif seul
-        run: node acquisition-mobile/redesign/contact/publish-delta.mjs "$APPROVED_PREVIEW"
+        env:
+          PATCH_SCOPE: ${{ inputs.scope }}
+        run: |
+          args=()
+          if [[ "$PATCH_SCOPE" == geo-pricing ]]; then args+=(--geo-pricing); fi
+          node acquisition-mobile/redesign/contact/publish-delta.mjs "$APPROVED_PREVIEW" "${args[@]}"

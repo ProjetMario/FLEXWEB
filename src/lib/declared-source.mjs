@@ -7,10 +7,21 @@ export const declaredSources = [
   { value: 'copilot', label: 'Copilot' },
   { value: 'grok', label: 'Grok' },
   { value: 'perplexity', label: 'Perplexity' },
-  { value: 'search', label: 'Google ou Bing' },
+  { value: 'google', label: 'Google' },
+  { value: 'bing', label: 'Bing' },
   { value: 'recommendation', label: 'Une recommandation' },
   { value: 'other', label: 'Autre' },
 ];
+
+export const discoveryQuestion = 'Comment avez-vous connu Flex-Web ? (facultatif)';
+export const emptyDiscovery = 'Je préfère ne pas préciser';
+
+export function renderDiscoveryField(createElement, props = {}) {
+  const options = [{ value: '', label: emptyDiscovery }, ...declaredSources];
+  return createElement('label', null, discoveryQuestion,
+    createElement('select', { name: 'declaredSource', ...props },
+      options.map(({ value, label }) => createElement('option', { key: value, value }, label))));
+}
 
 const messageLimit = 3000;
 export function quoteMessagePrefix({ summary, prospectSlug, declaredSource }) {

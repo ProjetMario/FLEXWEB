@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {mobilePages, updated} from '../src/data/mobile.mjs';
 import {baseline, collect, filePath, get, linkPages, output, put, snapshot} from './baseline.mjs';
+import {updatedGeoResource} from '../geo/public-resources.mjs';
 import {buildQuote} from './quote.mjs';
 
 export const origin = 'https://flex-web.fr';
@@ -70,7 +71,7 @@ export async function assemble() {
     await put(output,path,html.slice(0,pos)+contextBlock(route)+html.slice(pos));
   }
   for (const file of ['/llms.txt','/llms-full.txt','/ai-overview.txt']) {
-    await put(output,file,updateText((await get(baseline,file)).toString(),file));
+    await put(output,file,updatedGeoResource(file,updateText((await get(baseline,file)).toString(),file)));
   }
   const xml = await readFile(baseline+'/sitemap.xml','utf8');
   const result = updateSitemap(xml,new Set([...pages.map(p=>p.path),...linkPages]));

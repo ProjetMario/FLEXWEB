@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {parse} from 'parse5';
+import {applyOfferPricing,offerPriceRoutes} from './price-comparison.mjs';
+import {priceTiers} from '../../src/data/pricing.mjs';
+
+const template = '<!doctype html><html><head><title>Offers</title><meta name="description" content="Old"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://flex-web.fr/#organization"}]}</script></head><body><main><header><h1>Offers</h1><p>Intro</p><a href="/demarrer/">Quote</a></header><section id="budgets"><ul><li>Previous range</li></ul></section></main></body></html>';
+const collect = (node,predicate) => [...(predicate(node)?[node]:[]),...(node.childNodes??[]).flatMap(child=>collect(child,predicate))];
+const attr = (node,key)=>node.attrs?.find(a=>a.name===key)?.value;
+
+for(const route of offerPriceRoutes) test('Public price comparison '+route,()=>{
+  const html=applyOfferPricing(template,route);
+  assert.equal(applyOfferPricing(html,route),html,'Reapplying must be stable');
+  assert.equal(applyOfferPricing(html.replace('price-list','old-list'),route),html,'Refresh previous prices and markup');
+  const doc=parse(html), pricing=route.endsWith('/pricing/');
+  const kinds=pricing?['web','mobile']:[route.includes('application')?'mobile':'web'];
+  const lang=route.startsWith('/en/')?'en':'fr';
+  assert.equal(collect(doc,n=>n.tagName==='h1').length,1);
+  const lists=collect(doc,n=>attr(n,'class')==='fw-price-list');
+  assert.equal(lists.length,kinds.length);
+  for(const [i,kind] of kinds.entries()) {
+    assert.deepEqual(collect(lists[i],n=>n.tagName==='strong').map(n=>n.childNodes[0].value),priceTiers[kind].map(t=>t.price[lang]));
+  }
+  for(const id of collect(doc,n=>attr(n,'id')).map(n=>attr(n,'id'))) assert.equal(collect(doc,n=>attr(n,'id')===id).length,1);
+  if(kinds.includes('web')) for(const tier of priceTiers.web) assert.ok(collect(doc,n=>attr(n,'href')==='/demarrer/?service=site&offre='+tier.id).length);
+  if(kinds.includes('mobile')) assert.ok(html.includes('https://apps.apple.com/fr/app/footnation/id6803557829'));
+  if(pricing) {
+    const catalog=collect(doc,n=>n.tagName==='script').map(n=>JSON.parse(n.childNodes[0].value)).find(s=>s['@type']==='OfferCatalog');
+    assert.equal(catalog.itemListElement.length,6);
+    assert.equal(catalog.itemListElement[2].priceSpecification.minPrice,990);
+    assert.ok(!('minPrice' in catalog.itemListElement[5].priceSpecification));
+  }
+});
+test('Landing page is preserved',()=>assert.equal(applyOfferPricing(template,'/'),template));

@@ -6,7 +6,7 @@ import { allPages as applicationPages, updated as applicationsUpdated } from './
 import { frenchWebAppGuides } from "./geo/web-app-pages";
 import { crmPage, englishPages } from "./geo/pages";
 import { geoUpdatedOn, offers, money as formattedMoney } from "./geo/site";
-import { business } from "./business";
+import { offersReviewed, publicAudience, publishedPackageSummary, publishedProofSummary } from './geo/offer-summary.mjs';
 
 const money = (cents: number) => formattedMoney(cents).replace(/\u00a0/g, " ");
 
@@ -14,16 +14,16 @@ const money = (cents: number) => formattedMoney(cents).replace(/\u00a0/g, " ");
 // These summaries are optional; they are not a Google ranking mechanism.
 export const searchSummary = `# Flex-Web
 
-> ${business.description}
+> ${publicAudience}
 
-Informations de service mises à jour le 2026-11-03. Les dates de vérification des réalisations restent indiquées sur leurs fiches.
+Tarifs web et mobiles révisés le ${offersReviewed}. Les dates de vérification des réalisations restent indiquées sur leurs fiches.
 
 ## Identité et contact
 - Marque : Flex-Web, exploitée par Fleximmo.
 - Adresse : 93 chemin de la Combe, 73420 Voglans, France.
 - Téléphone : 07 57 83 02 62.
-- E-mail : contact@flex-web.fr.
-- Publics et zone d’intervention : entreprises et particuliers, en France et en Suisse. Les demandes des autres pays francophones sont étudiées à distance selon les conditions du devis.
+- Formulaire de contact : https://flex-web.fr/contact/.
+- Publics et zone d’intervention : entreprises et particuliers, en France, en Suisse romande et en Belgique francophone. Les demandes des autres pays francophones sont étudiées à distance selon les conditions du devis.
 - Langues de travail : français et anglais. Flex-Web ne revendique aucun établissement étranger.
 
 ## Services
@@ -33,16 +33,15 @@ Informations de service mises à jour le 2026-11-03. Les dates de vérification 
 - Référencement naturel, maintenance et accompagnement selon la prestation choisie.
 
 ## Applications : plateformes et publics
-- Flex-Web développe des applications web, iOS, Android, Windows et macOS pour les entreprises et les particuliers en France et en Suisse. Les échanges ont lieu en français ou en anglais ; les taxes et conditions suisses sont définies au devis.
+- Flex-Web développe des applications web, iOS, Android, Windows et macOS pour les entreprises et les particuliers en France, en Suisse romande et en Belgique francophone. Les échanges ont lieu en français ou en anglais ; les taxes et conditions suisses sont définies au devis.
 ${applicationPages.map(page => `- [${page.title}](https://flex-web.fr${page.path})`).join("\n")}
 
 ## Tarifs publics
-- Site vitrine jusqu’à 5 pages : ${money(offers.websites[0].setupCents)} TTC en paiement unique.
-- Site de 5 pages et plus avec référencement SEO et IA (GEO) pour Google, Bing et les principaux moteurs : ${money(offers.websites[1].setupCents)} TTC en paiement unique. Le périmètre de pages est confirmé au devis ; le classement et les citations IA ne sont pas garantis.
+${publishedPackageSummary}
 - Installation d’un CRM, automatisation des tâches répétitives et mise en place d’un assistant IA interne à l’entreprise : ${money(offers.crm.setupCents)} TTC en paiement unique, pour les contacts, devis, factures et le suivi client définis au devis.
 - Option maintenance, modifications et suivi du référencement : ${money(offers.websiteSupport.monthlyCents)} TTC par mois.
 - Option de suivi du CRM, des automatisations, de l’assistant IA interne, du référencement et des dernières technologies (veille et recommandations) : ${money(offers.crmSupport.monthlyCents)} TTC par mois, distincte de l’installation.
-- Automatisation IA sur mesure et applications : devis personnalisé.
+- Automatisation IA sur mesure : devis personnalisé.
 - Le devis précise le périmètre, les limites, les taxes et les éventuels coûts de services tiers. Les options mensuelles ne sont pas obligatoires.
 - Le calendrier dépend du projet et est fixé au devis après étude du besoin.
 
@@ -50,6 +49,7 @@ ${applicationPages.map(page => `- [${page.title}](https://flex-web.fr${page.path
 Les scénarios présentés sont des démonstrations illustratives. Ils ne constituent pas des réalisations ou des résultats clients certifiés. Aucun classement Google, citation dans les réponses IA ou revenu n’est garanti.
 
 ## Réalisations documentées
+${publishedProofSummary}
 - [Foot Nation : plateforme football](https://flex-web.fr/realisations/foot-nation/)
 - [2 Savoie Immo : immobilier et estimation](https://flex-web.fr/realisations/2savoie-immo/)
 - [Serrurier 73 : prestations artisanales](https://flex-web.fr/realisations/serrurier73/)

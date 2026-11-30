@@ -4,6 +4,7 @@ import {draftEntries,additionalEntries,draftData,draftContent,draftPath,draftHub
 import {franceData,franceNewEntries,franceHub} from '../../../lib/seo/france-communes.mjs';
 import StructuredData from '../../../components/seo/StructuredData.astro';
 import {enrichedTerritory,enrichmentData,localInsights,localQuestions} from '../../../lib/seo/territorial-insights.mjs';
+import {localMobileProjects, renderLocalMobileProject} from '../../../data/geo/local-mobile-projects.mjs';
 import ProjectGuides from '../../../components/seo/national/ProjectGuides.astro';
 import TerritoryPlanner from '../../../components/seo/national/TerritoryPlanner.astro';
 import TerritorialDossier from '../../../components/seo/national/TerritorialDossier.astro';
@@ -15,6 +16,7 @@ export function getStaticPaths(){return [...draftEntries(),...additionalEntries(
 const {axis,commune:c,national=false}=Astro.props;
 const content=draftContent(axis,c),data=national?franceData():draftData();
 const editorial=territorialDossier(axis,c.code);
+const mobileBrief=localMobileProjects[draftPath(axis,c)];
 const historicalZone=['applications','crm'].includes(axis)&&franceData().excludedNonCommuneRecords.some(record=>record.code===c.code);
 const enrichment=national?c.enrichment:enrichedTerritory(c.code),source=national?franceData():enrichmentData(),insights=localInsights(axis,c,enrichment),questions=localQuestions(axis,c,enrichment);
 const otherAxis={sites:'automatisation',automatisation:'sites',applications:'crm',crm:'applications'}[axis];
@@ -46,7 +48,8 @@ const money=(n:number)=>new Intl.NumberFormat('fr-FR',{style:'currency',currency
  </section>
  <TerritoryPlanner commune={c} enrichment={enrichment}/>
  {['sites','automatisation'].includes(axis)&&<><TerritorialDossier axis={axis} commune={c} enrichment={enrichment}/><TerritorialBrief axis={axis} commune={c}/></>}
- {['applications','crm'].includes(axis)&&<><section><h2>Définir votre projet</h2>{content.sections.map(([heading,text])=><article><h3>{heading}</h3><p>{text}</p></article>)}</section><section><h2>Préparer le devis</h2><ul>{content.checklist.map(item=><li>{item}</li>)}</ul><p>Le délai et les responsabilités sont définis selon le périmètre, les accès et les validations nécessaires.</p></section></>}
+ {mobileBrief&&<Fragment set:html={renderLocalMobileProject(mobileBrief)}/>}
+ {(!mobileBrief&&['applications','crm'].includes(axis))&&<><section><h2>Définir votre projet</h2>{content.sections.map(([heading,text])=><article><h3>{heading}</h3><p>{text}</p></article>)}</section><section><h2>Préparer le devis</h2><ul>{content.checklist.map(item=><li>{item}</li>)}</ul><p>Le délai et les responsabilités sont définis selon le périmètre, les accès et les validations nécessaires.</p></section></>}
  {localGuides.length>0&&<section class="note"><h2>Un guide développé pour ce contexte local</h2><ul>{localGuides.map(guide=><li><a href={'/ressources/'+guide.axis+'/'+guide.slug+'/'}>{guide.title}</a></li>)}</ul></section>}
  <ProjectGuides axis={axis==='sites'?'sites':'automatisation'}/>
 

@@ -1,0 +1,200 @@
+import assert from 'node:assert/strict';
+import {parse} from 'parse5';
+import {priceTiers} from '../../src/data/pricing.mjs';
+
+export const offerPriceRoutes = [
+  '/creation-site-internet/', '/creation-application-mobile/', '/pricing/',
+  '/en/websites/', '/en/applications/', '/en/pricing/',
+];
+
+const copy = {
+  fr: {
+    web: 'Sites internet', mobile: 'Applications mobiles iOS et Android',
+    proof: 'FootNation, notre application publiée par FLEX IMMO pour iPhone et iPad.',
+    screens: 'Voir les écrans', store: 'Voir sur l’App Store',
+    mobileNote: 'Les budgets couvrent iOS et Android. Le devis fixe les fonctions, les tests, le calendrier et les éventuels frais de boutique ou d’hébergement.',
+    webNote: 'Paiement unique. Le devis précise les pages, l’hébergement et les éventuelles options de suivi.',
+  },
+  en: {
+    web: 'Websites', mobile: 'iOS and Android mobile apps',
+    proof: 'FootNation is our iPhone and iPad app, published by FLEX IMMO.',
+    screens: 'Explore the app screens', store: 'View on the App Store',
+    mobileNote: 'The budget bands cover both iOS and Android. Your quote sets out features, testing, timing and any store or hosting fees.',
+    webNote: 'One-time setup. Your quote details the pages, hosting and any optional support.',
+  },
+};
+
+const style = `<style data-price-comparison-style>
+.fw-prices{color:#1d1d1f;text-align:start;margin:1.25rem 0;max-width:68rem}
+.fw-prices section{background:transparent;padding:0;margin:0}
+.fw-prices section+section{margin-top:1.35rem}
+.fw-prices .fw-price-heading{font:650 1.07rem/1.4 system-ui,sans-serif;letter-spacing:-.015em;color:#1d1d1f;margin:0 0 .55rem}
+.fw-prices .fw-price-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.fw-prices .fw-price-list li{display:block;min-width:0;border:1px solid #d2d2d7;border-radius:.8rem;background:#fff;padding:.65rem .7rem;line-height:1.35}
+.fw-prices .fw-price-list strong,.fw-prices .fw-price-list span{display:block}
+.fw-prices .fw-price-list strong{font:650 clamp(1rem,1.45vw,1.4rem)/1.15 system-ui,sans-serif;letter-spacing:-.035em;margin:.12rem 0 .35rem;text-wrap:balance}
+.fw-prices .fw-price-list span{font:550 .85rem/1.35 system-ui,sans-serif;color:#444449}
+.fw-prices .fw-price-list small{display:block;font:.81rem/1.4 system-ui,sans-serif;color:#45454a}
+.fw-prices .fw-price-note,.fw-prices .fw-price-proof{max-width:74ch;font:.88rem/1.5 system-ui,sans-serif;color:#444449;margin:.6rem 0 0}
+.fw-prices .fw-choose{display:inline-block;margin-top:.25rem;padding-block:.22rem;font:600 .82rem/1.4 system-ui,sans-serif;color:#005ba6;text-decoration:underline;text-underline-offset:.15em}.fw-prices .fw-price-proof a{color:#005ba6;text-decoration:underline;text-underline-offset:.15em;display:inline-block}
+@media(max-width:600px){.fw-prices .fw-price-list{grid-template-columns:1fr;gap:0}.fw-prices .fw-price-list li{border:0;border-top:1px solid #d2d2d7;border-radius:0;background:transparent;padding:.45rem 0;display:grid;grid-template-columns:minmax(4.5rem,.75fr) minmax(0,1.55fr);gap:.12rem .6rem;align-items:baseline}.fw-prices .fw-price-list strong{margin:0;text-wrap:initial}.fw-prices .fw-price-list small,.fw-prices .fw-choose{grid-column:2}.fw-prices .fw-price-list li:last-child{border-bottom:1px solid #d2d2d7}}
+@media(max-width:365px){
+  html:lang(en) body:has(.fw-prices#budgets) .site-bar{padding-inline:.45rem;gap:.25rem}
+  html:lang(en) body:has(.fw-prices#budgets) .site-bar .brand{gap:.3rem;font-size:.9rem}
+  html:lang(en) body:has(.fw-prices#budgets) .site-bar .brand img{width:28px;height:28px}
+  html:lang(en) body:has(.fw-prices#budgets) .site-bar :is(.quote,.menu summary){min-height:44px;font-size:.82rem}
+  html:lang(en) body:has(.fw-prices#budgets) .site-bar .quote{padding-inline:.58rem}
+  html:lang(en) body:has(.fw-prices#budgets) .site-bar .menu summary{padding-inline:0}
+}
+</style>`;
+
+const escapeHTML = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function group(kind,lang) {
+  const t = copy[lang];
+  const items = priceTiers[kind].map(tier =>
+    '<li><span>'+tier.name[lang]+'</span><strong>'+tier.price[lang]+'</strong><small>'+escapeHTML(tier.scope[lang])+'</small>'+(kind==='web' ? '<a class="fw-choose" href="/demarrer/?service=site&amp;offre='+tier.id+'" data-conversion-event="quote_click" data-conversion-service="site">'+(lang==='fr'?'Choisir ':'Choose ')+tier.name[lang]+'</a>' : '')+'</li>'
+  ).join('');
+  const proof = kind === 'mobile' ? '<p class="fw-price-proof">'+t.proof+' <a href="'+(lang === 'fr' ? '/realisations/footnation/' : '/en/case-studies/footnation/')+'">'+t.screens+'</a> · <a href="https://apps.apple.com/fr/app/footnation/id6803557829">'+t.store+'</a></p>' : '';
+  return '<section aria-labelledby="fw-prices-'+kind+'"><h2 class="fw-price-heading" id="fw-prices-'+kind+'">'+t[kind]+'</h2><ul class="fw-price-list">'+items+'</ul><p class="fw-price-note">'+t[kind+'Note']+'</p>'+proof+'</section>';
+}
+
+function offersMarkup(kinds,lang,route) {
+  const target = route.endsWith('/pricing/') ? '' : kinds[0]==='mobile' ? 'budgets' : 'offres';
+  return '<div class="fw-prices" data-offer-price-comparison'+(target?' id="'+target+'"':'')+'>' +kinds.map(kind=>group(kind,lang)).join('')+'</div>';
+}
+
+function offerSchema(kind,lang) {
+  return priceTiers[kind].map(tier=>{
+    const unit = {'@type':'PriceSpecification',priceCurrency:'EUR',valueAddedTaxIncluded:true};
+    if(tier.amount) unit.price=tier.amount;
+    if(tier.min) unit.minPrice=tier.min;
+    if(tier.max) unit.maxPrice=tier.max;
+    // Above €9,990 is an open interval; do not publish an inclusive minimum here.
+    if(tier.above) unit.description=tier.price[lang];
+    const family=kind==='mobile' ? (lang==='fr'?'/creation-application-mobile/':'/en/applications/') : (lang==='fr'?'/creation-site-internet/':'/en/websites/');
+    return {'@type':'Offer',name:copy[lang][kind]+' · '+tier.name[lang],description:tier.price[lang]+'. '+tier.scope[lang],priceSpecification:unit,
+      url:'https://flex-web.fr'+family,seller:{'@id':'https://flex-web.fr/#organization'}};
+  });
+}
+
+function attr(node,name){return node.attrs?.find(a=>a.name===name)?.value;}
+function nodesOf(node,matches,found=[]) {
+  if(matches(node)) found.push(node);
+  for(const child of node.childNodes??[]) nodesOf(child,matches,found);
+  return found;
+}
+const textOf = node => node.value ?? (node.childNodes??[]).map(textOf).join('');
+const hasClass = (node,name)=>attr(node,'class')?.split(/\s+/).includes(name);
+
+export function applyOfferPricing(html, route) {
+  if(!offerPriceRoutes.includes(route)) return html;
+  const en=route.startsWith('/en/'), lang=en?'en':'fr', pricing=route.endsWith('/pricing/');
+  const kinds=pricing?['web','mobile']:[route.includes('application')?'mobile':'web'];
+  const doc=parse(html,{sourceCodeLocationInfo:true});
+  const edits=[];
+  const replace=(start,end,markup)=>edits.push({start,end,markup});
+  const all=predicate=>nodesOf(doc,predicate);
+  const head=all(n=>n.tagName==='head')[0];
+  const h1=all(n=>n.tagName==='h1');
+  assert.equal(h1.length,1,'Unexpected headline on '+route);
+  // Keep the primary CTA immediately accessible, then display prices before any long project content.
+  let hero=h1[0].parentNode;
+  while(hero && !hasClass(hero,'offer-intro') && !hasClass(hero,'hero-grid') && !['header','main'].includes(hero.tagName)) hero=hero.parentNode;
+  const introduction=hero && hero.tagName!=='main' ? (hasClass(hero,'hero-grid') ? h1[0].parentNode : hero) : null;
+  const siblings=h1[0].parentNode.childNodes;
+  const firstParagraph=siblings.slice(siblings.indexOf(h1[0])+1).find(n=>n.tagName==='p');
+  const heroEnd=introduction?.sourceCodeLocation.endTag.startOffset ?? (firstParagraph??h1[0]).sourceCodeLocation.endOffset;
+  const at = (node,markup) => replace(node.sourceCodeLocation.startOffset,node.sourceCodeLocation.endOffset,markup);
+  const contents = (node,markup) => replace(node.sourceCodeLocation.startTag.endOffset,node.sourceCodeLocation.endTag.startOffset,markup);
+  const summary = all(n=>attr(n,'data-offer-price-comparison')!==undefined)[0];
+  const offers = offersMarkup(kinds,lang,route);
+  if(summary) at(summary,offers);
+  else replace(heroEnd,heroEnd,offers);
+  const existingStyle=all(n=>attr(n,'data-price-comparison-style')!==undefined)[0];
+  if(existingStyle) at(existingStyle,style);
+  else replace(head.sourceCodeLocation.endTag.startOffset,head.sourceCodeLocation.endTag.startOffset,style);
+
+  if(pricing) {
+    const title=en?'Website and mobile app prices | Flex-Web':'Tarifs des sites internet et des applications mobiles | Flex-Web';
+    const description=en?'Compare three website packages from €299 and three iOS and Android app budgets from €1,990, including VAT. The quote confirms the features and costs.':'Comparez trois formules de sites internet dès 299 € TTC et trois budgets iOS et Android dès 1 990 € TTC. Le devis précise les fonctions et les frais.';
+    contents(h1[0],en?'Website and mobile app prices':'Tarifs des sites internet et des applications mobiles');
+    const titleNode=all(n=>n.tagName==='title')[0];
+    if(titleNode) contents(titleNode,title);
+    for(const node of all(n=>n.tagName==='meta')) {
+      const field=attr(node,'property')||attr(node,'name');
+      const range=node.sourceCodeLocation.attrs?.content;
+      if(range && ['description','og:description','twitter:description','og:title','twitter:title'].includes(field)){
+        replace(range.startOffset,range.endOffset,'content="'+escapeHTML(field.endsWith('title')?title:description)+'"');
+      }
+    }
+  }
+  // Keep richer inclusions and existing quote links in the detailed pricing section.
+  // On service pages the comparison supersedes the previous short price-only list.
+  if(!summary) {
+    if(!pricing) {
+      const anchor=kinds[0]==='mobile'?'budgets':'offres';
+      const oldTarget=all(n=>attr(n,'id')===anchor)[0]?.sourceCodeLocation.attrs.id;
+      if(oldTarget) replace(oldTarget.startOffset,oldTarget.endOffset,'id="offer-details"');
+    }
+    const oldCards=all(n=>hasClass(n,'mobile-budgets')||hasClass(n,'web-plans'))[0];
+    if(oldCards) at(oldCards,'');
+    if(route==='/en/websites/') {
+      const table=all(n=>n.tagName==='table' && textOf(n).includes('A concise presentation'))[0];
+      if(table) at(table,'');
+    }
+    if(route==='/en/applications/') {
+      const budget=all(n=>attr(n,'id')==='budgets')[0];
+      const list=budget && nodesOf(budget,n=>n.tagName==='ul')[0];
+      if(list) at(list,'');
+    }
+    if(route==='/pricing/') {
+      const web=all(n=>attr(n,'id')==='devis')[0];
+      if(web) {
+        const grid=nodesOf(web,n=>hasClass(n,'grid'))[0];
+        if(grid){
+          const {startOffset,endOffset}=grid.sourceCodeLocation;
+          replace(startOffset,startOffset,'<details><summary>Comparer les prestations web en détail</summary>');
+          replace(endOffset,endOffset,'</details>');
+          for(const n of nodesOf(grid,n=>n.nodeName==='#text' && n.value.trim()==='990 € TTC')) at(n,priceTiers.web[2].price.fr);
+        }
+      }
+      const apps=all(n=>attr(n,'id')==='applications')[0];
+      const grid=apps && nodesOf(apps,n=>hasClass(n,'grid') && nodesOf(n,c=>c.tagName==='article').length===3)[0];
+      if(grid) at(grid,'');
+    }
+    if(route==='/en/pricing/') {
+      // Leave CRM setup and custom automation in their existing table.
+      for(const row of all(n=>n.tagName==='tr' && /Website up to 5 pages|Website with SEO and AI search optimisation/.test(textOf(n)))) at(row,'');
+    }
+    const oldHeading=!pricing && all(n=>n.tagName==='h2' && ['Quel budget prévoir ?','Quelle formule choisir ?','Which budget bands does Flex-Web offer?','Which package fits your needs?'].includes(textOf(n)))[0];
+    if(oldHeading) contents(oldHeading,en?'What does the quote cover?':'Que précise votre devis ?');
+    if(route==='/creation-site-internet/') {
+      const compare=all(n=>n.tagName==='a'&&attr(n,'href')==='#offres'&&textOf(n).includes('Comparer'))[0];
+      const anchor=compare?.sourceCodeLocation.attrs.href;
+      if(anchor) replace(anchor.startOffset,anchor.endOffset,'href="#fw-prices-web"');
+    }
+  }
+  let hasCatalog=false;
+  for(const script of all(n=>n.tagName==='script' && attr(n,'type')==='application/ld+json')) {
+    const data=JSON.parse(textOf(script)), graph=data['@graph']??(Array.isArray(data)?data:[data]);
+    let changed=false;
+    for(const entry of graph){
+      if(!pricing && entry['@type']==='Service' && entry['@id']?.startsWith('https://flex-web.fr'+route+'#')) {
+        entry.offers=offerSchema(kinds[0],lang); changed=true;
+      }
+      if(pricing && entry['@type']==='OfferCatalog') {
+        const options=(entry.itemListElement??[]).filter(o=>o.priceSpecification?.unitText || o.url?.includes('#options') || o.url?.includes('service=automation'));
+        entry.name=en?'Website and mobile application prices':'Tarifs des sites internet et des applications mobiles';
+        entry.itemListElement=[...kinds.flatMap(k=>offerSchema(k,lang)),...options];
+        hasCatalog=true;changed=true;
+      }
+    }
+    if(changed) replace(script.sourceCodeLocation.startTag.endOffset,script.sourceCodeLocation.endTag.startOffset,JSON.stringify(data).replaceAll('<','\\u003c'));
+  }
+  if(pricing && !hasCatalog) {
+    const catalog={'@context':'https://schema.org','@type':'OfferCatalog','@id':'https://flex-web.fr'+route+'#offers',name:lang==='en'?'Website and mobile application prices':'Tarifs des sites internet et des applications mobiles',itemListElement:kinds.flatMap(k=>offerSchema(k,lang))};
+    replace(head.sourceCodeLocation.endTag.startOffset,head.sourceCodeLocation.endTag.startOffset,'<script type="application/ld+json">'+JSON.stringify(catalog)+'</script>');
+  }
+  for(const {start,end,markup} of edits.sort((a,b)=>b.start-a.start)) html=html.slice(0,start)+markup+html.slice(end);
+  return html;
+}

@@ -99,7 +99,7 @@ export async function deployDelta({base,files,receipt,draft,getBytes,locked=true
     assert.deepEqual(ready.server,base.server);
     const rules=d=>d.summary.messages.filter(m=>/redirect rules|header rule/i.test(m.title)).map(m=>[m.title,m.type]).sort();
     assert.deepEqual(rules(ready),rules(base));
-    console.log('Objets transférés',sent.size,'dont 0 page de catalogue');
+    console.log('Objets modifiés transférés',sent.size);
     return ready;
   } finally {
     const actual=await readSite();
