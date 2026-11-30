@@ -47,3 +47,26 @@ test('Native build keeps billing catalogue and links the actual intake options',
   const links=collect(doc,n=>attr(n,'class')==='fw-choose').map(n=>attr(n,'href'));
   assert.deepEqual(links,['/demarrer/?service=site&offre=essentielle','/demarrer/?service=site&offre=visibilite','/contact/']);
 });
+test('A native build links only the available case study, contact and app form routes',async t=>{
+  const {mkdtemp,mkdir,readFile,rm,writeFile}=await import('node:fs/promises');
+  const {tmpdir}=await import('node:os');
+  const {join}=await import('node:path');
+  const {buildPriceComparisons}=await import('./build-price-comparison.mjs');
+  const dir=await mkdtemp(join(tmpdir(),'fw-price-test-'));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  const put=async(route,html)=>{await mkdir(join(dir,route),{recursive:true});await writeFile(join(dir,route,'index.html'),html);};
+  const read=route=>readFile(join(dir,route,'index.html'),'utf8');
+  const quote='<a href="/demarrer/application/?lang=en&amp;service=unused#brief">App quote</a>';
+  for(const route of offerPriceRoutes) await put(route,template.replace('</main>',quote+'</main>'));
+  await put('/demarrer/','<select><option value="visibilite">Business</option></select>');
+  await put('/contact/','Contact');
+  await put('/realisations/footnation/','Exemple');
+  await buildPriceComparisons(dir);
+  const en=await read('/en/pricing/'),fr=await read('/pricing/');
+  assert.ok(!en.includes('/en/case-studies/footnation/'));
+  assert.ok(en.includes('https://apps.apple.com/fr/app/footnation/id6803557829'));
+  assert.ok(fr.includes('/realisations/footnation/'));
+  assert.ok(en.includes('href="/contact/"'));
+  assert.ok(en.includes('href="/demarrer/?lang=en&amp;service=application#brief"'));
+  await buildPriceComparisons(dir);assert.equal(await read('/en/pricing/'),en);
+});

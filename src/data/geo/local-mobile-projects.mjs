@@ -58,11 +58,14 @@ for (const [slug, translation] of Object.entries({
 
 const escape = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 
-export function renderLocalMobileProject(project) {
+export function renderLocalMobileProject(project, {archived = false} = {}) {
   const en = project.lang === 'en';
+  const store = 'https://apps.apple.com/fr/app/footnation/id6803557829';
+  const caseStudy = archived ? (en ? '/en/case-studies/footnation/' : '/realisations/footnation/') : store;
+  const form = archived ? '/demarrer/application/' : '/demarrer/?service=application';
   const resources = en
-    ? '<a href="/en/applications/cost/">Compare mobile app budgets for iOS and Android</a> · <a href="/en/case-studies/footnation/">See the published FootNation app</a> · <a href="/en/contact/">Request a project quote</a>'
-    : '<a href="/creation-application-mobile/#budgets">Comparer les trois budgets iOS et Android</a> · <a href="/realisations/footnation/">Voir les écrans de FootNation, une application publiée</a> · <a href="/demarrer/application/">Demander un devis pour votre application</a>';
+    ? `<a href="/en/applications/cost/">Compare mobile app budgets for iOS and Android</a> · <a href="${caseStudy}">See the published FootNation app</a> · <a href="/en/contact/">Request a project quote</a>`
+    : `<a href="/creation-application-mobile/#budgets">Comparer les trois budgets iOS et Android</a> · <a href="${caseStudy}">Voir les écrans de FootNation, une application publiée</a> · <a href="${form}">Demander un devis pour votre application</a>`;
   return `<section aria-labelledby="local-application-brief"><h2 id="local-application-brief">${escape(project.heading)}</h2>
 <p>${escape(project.sourceText)} <a href="${escape(project.source)}">${escape(project.sourceLabel)}</a>.</p>
 <p>${escape(project.example)}</p>

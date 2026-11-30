@@ -5,6 +5,9 @@ on:
     paths:
       - 'scripts/cms/**'
       - 'acquisition-mobile/catalogue/**'
+      - 'acquisition-mobile/geo/**'
+      - 'acquisition-mobile/redesign/offers/**'
+      - 'acquisition-mobile/src/data/pricing.mjs'
       - 'cms/**'
       - '.github/workflows/emdash*'
       - 'apps/content-cms/**'
@@ -21,6 +24,9 @@ on:
     paths:
       - 'scripts/cms/**'
       - 'acquisition-mobile/catalogue/**'
+      - 'acquisition-mobile/geo/**'
+      - 'acquisition-mobile/redesign/offers/**'
+      - 'acquisition-mobile/src/data/pricing.mjs'
       - 'cms/**'
       - '.github/workflows/emdash*'
       - 'apps/content-cms/**'

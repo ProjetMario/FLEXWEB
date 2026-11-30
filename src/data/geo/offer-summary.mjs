@@ -24,5 +24,4 @@ Ces budgets indicatifs couvrent les deux plateformes. Le devis fixe les écrans,
 ### Autres prestations et options`;
 
 export const publishedProofSummary = `${publicProof}
-- [Voir la réalisation FootNation](https://flex-web.fr/realisations/footnation/)
-- [Consulter la fiche App Store](${proofStore})`;
+- [Voir les écrans de FootNation sur l’App Store](${proofStore})`;

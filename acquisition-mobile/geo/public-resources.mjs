@@ -46,7 +46,7 @@ function projectSection(html, project) {
     for (const child of node.childNodes ?? []) visit(child);
   }
   visit(parse(html,{sourceCodeLocationInfo:true}));
-  const newSection = renderLocalMobileProject(project);
+  const newSection = renderLocalMobileProject(project,{archived:true});
   const previous = nodes.find(n => n.attrs.some(a => a.name === 'aria-labelledby' && a.value === 'local-application-brief'));
   const heading = n => n.childNodes.find(child => child.tagName === 'h2')?.childNodes[0]?.value;
   if (project.lang === 'en' && !previous) {
