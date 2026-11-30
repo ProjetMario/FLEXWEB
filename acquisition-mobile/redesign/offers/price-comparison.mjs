@@ -49,27 +49,29 @@ const style = `<style data-price-comparison-style>
 </style>`;
 
 const escapeHTML = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-function chooseWebsite(tier,lang,legacyQuoteFlow) {
+function chooseWebsite(tier,lang,legacyQuoteFlow,contactPath) {
   // The older form offers two website SKUs. Route the custom Premium brief to
   // the existing contact form rather than preselecting a different paid product.
   const contact = legacyQuoteFlow && tier.id==='premium';
   const plan = legacyQuoteFlow && tier.id==='business' ? 'visibilite' : tier.id;
-  const href = contact ? (lang==='fr'?'/contact/':'/en/contact/') : '/demarrer/?service=site&amp;offre='+plan;
+  const href = contact ? contactPath : '/demarrer/?service=site&amp;offre='+plan;
   const action = contact ? (lang==='fr'?'Demander un devis ':'Request a quote for ') : (lang==='fr'?'Choisir ':'Choose ');
   return '<a class="fw-choose" href="'+href+'" data-conversion-event="quote_click" data-conversion-service="site">'+action+tier.name[lang]+'</a>';
 }
-function group(kind,lang,legacyQuoteFlow) {
+function group(kind,lang,{legacyQuoteFlow,caseStudyAvailable,contactPath}) {
   const t = copy[lang];
   const items = priceTiers[kind].map(tier =>
-    '<li><span>'+tier.name[lang]+'</span><strong>'+tier.price[lang]+'</strong><small>'+escapeHTML(tier.scope[lang])+'</small>'+(kind==='web' ? chooseWebsite(tier,lang,legacyQuoteFlow) : '')+'</li>'
+    '<li><span>'+tier.name[lang]+'</span><strong>'+tier.price[lang]+'</strong><small>'+escapeHTML(tier.scope[lang])+'</small>'+(kind==='web' ? chooseWebsite(tier,lang,legacyQuoteFlow,contactPath) : '')+'</li>'
   ).join('');
-  const proof = kind === 'mobile' ? '<p class="fw-price-proof">'+t.proof+' <a href="'+(lang === 'fr' ? '/realisations/footnation/' : '/en/case-studies/footnation/')+'">'+t.screens+'</a> · <a href="https://apps.apple.com/fr/app/footnation/id6803557829">'+t.store+'</a></p>' : '';
+  const casePath=lang==='fr'?'/realisations/footnation/':'/en/case-studies/footnation/';
+  const screens=caseStudyAvailable?'<a href="'+casePath+'">'+t.screens+'</a> · ':'';
+  const proof = kind === 'mobile' ? '<p class="fw-price-proof">'+t.proof+' '+screens+'<a href="https://apps.apple.com/fr/app/footnation/id6803557829">'+t.store+'</a></p>' : '';
   return '<section aria-labelledby="fw-prices-'+kind+'"><h2 class="fw-price-heading" id="fw-prices-'+kind+'">'+t[kind]+'</h2><ul class="fw-price-list">'+items+'</ul><p class="fw-price-note">'+t[kind+'Note']+'</p>'+proof+'</section>';
 }
 
-function offersMarkup(kinds,lang,route,legacyQuoteFlow) {
+function offersMarkup(kinds,lang,route,options) {
   const target = route.endsWith('/pricing/') ? '' : kinds[0]==='mobile' ? 'budgets' : 'offres';
-  return '<div class="fw-prices" data-offer-price-comparison'+(target?' id="'+target+'"':'')+'>' +kinds.map(kind=>group(kind,lang,legacyQuoteFlow)).join('')+'</div>';
+  return '<div class="fw-prices" data-offer-price-comparison'+(target?' id="'+target+'"':'')+'>' +kinds.map(kind=>group(kind,lang,options)).join('')+'</div>';
 }
 
 function offerSchema(kind,lang) {
@@ -95,7 +97,7 @@ function nodesOf(node,matches,found=[]) {
 const textOf = node => node.value ?? (node.childNodes??[]).map(textOf).join('');
 const hasClass = (node,name)=>attr(node,'class')?.split(/\s+/).includes(name);
 
-export function applyOfferPricing(html, route, {legacyQuoteFlow=false} = {}) {
+export function applyOfferPricing(html, route, {legacyQuoteFlow=false,caseStudyAvailable=true,contactPath} = {}) {
   if(!offerPriceRoutes.includes(route)) return html;
   const en=route.startsWith('/en/'), lang=en?'en':'fr', pricing=route.endsWith('/pricing/');
   const kinds=pricing?['web','mobile']:[route.includes('application')?'mobile':'web'];
@@ -116,7 +118,7 @@ export function applyOfferPricing(html, route, {legacyQuoteFlow=false} = {}) {
   const at = (node,markup) => replace(node.sourceCodeLocation.startOffset,node.sourceCodeLocation.endOffset,markup);
   const contents = (node,markup) => replace(node.sourceCodeLocation.startTag.endOffset,node.sourceCodeLocation.endTag.startOffset,markup);
   const summary = all(n=>attr(n,'data-offer-price-comparison')!==undefined)[0];
-  const offers = offersMarkup(kinds,lang,route,legacyQuoteFlow);
+  const offers = offersMarkup(kinds,lang,route,{legacyQuoteFlow,caseStudyAvailable,contactPath:contactPath??(en?'/en/contact/':'/contact/')});
   if(summary) at(summary,offers);
   else replace(heroEnd,heroEnd,offers);
   const existingStyle=all(n=>attr(n,'data-price-comparison-style')!==undefined)[0];
