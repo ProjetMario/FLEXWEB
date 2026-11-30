@@ -1,0 +1,26 @@
+name: Vérifier les rapports privés de devis
+on:
+  pull_request:
+    paths:
+      - 'acquisition-mobile/measurement/**'
+      - 'acquisition-mobile/assistant-offre/brief.mjs'
+      - 'src/lib/declared-source.mjs'
+      - '.github/workflows/mesure-devis.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rapports:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Vérifier les agrégats avec une base PostgreSQL temporaire
+        run: node --test acquisition-mobile/measurement/test-rapports-postgres.mjs
+      - name: Vérifier le rapprochement des demandes
+        run: python3 -B -m unittest discover -s acquisition-mobile/measurement -p test_measure.py

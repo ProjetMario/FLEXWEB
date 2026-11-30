@@ -15,13 +15,15 @@ Le bilan couvre les 28 derniers jours civils achevés à Paris. Pour le reprodui
 
 Ajouter `--export-complet` lorsque les 28 jours et tous les canaux ont été rapprochés. Le rapport indique alors la moyenne réelle, les jours sous l’objectif et les demandes manquantes pour atteindre dix chaque jour. Douze demandes lundi et huit mardi donnent une moyenne de dix, un jour au seuil et deux demandes manquantes mardi. Si la couverture reste inconnue, les observations constituent un minimum et les totaux réels, moyennes et écarts sont marqués `null`. Les services et sources inconnus restent dans le total.
 
-Pour rapprocher le registre des réceptions du formulaire, un accès PostgreSQL de production en lecture seule permet ce contrôle agrégé.
+Pour rapprocher le registre des dossiers reçus par le CRM, un accès PostgreSQL de production en lecture seule permet ce contrôle agrégé.
 
 ```sh
 psql -X -v ON_ERROR_STOP=1 -f acquisition-mobile/measurement/devis-formulaires-28j.sql
 ```
 
-Cette requête fournit les 28 comptes journaliers bruts des formulaires acceptés. Le CRM protège les tentatives répétées par une clé unique. Le registre permet de retirer les tests et indésirables identifiés et de rapprocher les canaux. L’automatisation existante du premier du mois produit le bilan par source du mois civil précédent. Ce bilan glissant complète ce suivi.
+La période par défaut se termine hier à Paris. Pour comparer deux fenêtres historiques, fixer la dernière date incluse pour cette connexion, par exemple `PGOPTIONS="-c flexweb.rapport_fin=2026-11-29" psql -X -v ON_ERROR_STOP=1 -f acquisition-mobile/measurement/devis-formulaires-28j.sql`. Une date future est ramenée au dernier jour complet.
+
+Pour chaque jour civil à Paris, la requête renvoie le total brut des nouveaux dossiers CRM et trois colonnes qui s’additionnent à ce total. `plugin_confirme` compte les projets confirmés dans le plugin Flex-Web. `devis_web_contrat_public` compte les projets ayant le format reconnu des devis web, y compris les appels directs à la même API. `autres_indetermines` regroupe les dossiers restants, notamment certaines données historiques. Un deuxième événement sur le même projet compte une seule fois. Le registre permet de retirer les tests et indésirables identifiés et de rapprocher les canaux. L’automatisation existante du premier du mois produit le bilan par source du mois civil précédent. Ce bilan glissant complète ce suivi.
 
 ### Devis reçus dans le CRM par mois civil
 
@@ -31,7 +33,7 @@ Utiliser le profil de connexion privé habituel. La sortie donne uniquement le m
 de réception à Paris, le service, la source déclarée et le nombre de demandes enregistrées.
 Le mois en cours est partiel. Les deux formulaires de devis proposent la question
 facultative « Comment avez-vous connu Flex-Web ? ». Le CRM conserve cette réponse avec
-le projet. Une demande rejetée ou un clic sur un bouton de contact ne crée aucune ligne.
+le projet. Le rapport reconnaît la réponse dans les demandes directes et dans les devis accompagnés du récapitulatif de l’assistant. Le texte saisi librement par le client et le canal technique de réception ne servent jamais à déduire la source déclarée. Une demande rejetée ou un clic sur un bouton de contact ne crée aucune ligne.
 Les réponses manquantes et les demandes plus anciennes sans source déclarée figurent
 sous `unknown`. Un service `application` peut être mobile ou web.
 
@@ -64,7 +66,7 @@ project_key,first_received,updated,channel,service,status,source,country
 |---|---|
 | project_key | Identifiant aléatoire de 4 à 64 caractères. Utiliser le même entre formulaire, téléphone, e-mail et CRM pour un même projet. |
 | first_received, updated | Dates AAAA-MM-JJ en heure de Paris. Garder la première réception réelle, même antérieure à la fenêtre. Exporter les états datés disponibles jusqu’à la fin de chaque période. |
-| channel | Premier canal de réception du projet parmi form, email, phone, other. Un clic sur le bouton de contact reste dans l’analytique. |
+| channel | Premier canal de réception du projet parmi form, plugin, email, phone, other. La valeur plugin correspond à une demande confirmée depuis le plugin Flex-Web. Un clic sur le bouton de contact reste dans l’analytique. |
 | service | mobile, site, application, automation, other ou unknown. Employer mobile si l’usage mobile est confirmé et application si le type d’application reste à préciser. |
 | status | qualified, pending, unqualified, spam, test. Conserver un état consolidé par projet et par jour. |
 | source | Source déclarée parmi chatgpt, gemini, claude, copilot, perplexity, grok, google, bing, referral, partner, direct, other, unknown. La valeur historique search correspond à Google ou Bing sans précision. |

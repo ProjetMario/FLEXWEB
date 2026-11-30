@@ -20,6 +20,13 @@ def as_csv(rows):
 
 
 class AcquisitionMeasurement(unittest.TestCase):
+    def test_plugin_reception_does_not_infer_a_discovery_source(self):
+        row = ("plugin-001", "2026-11-20", "2026-11-20", "plugin", "site", "pending", "unknown", "ZZ")
+        result = daily_report(as_csv([row, row]), date(2026, 11, 29))
+        self.assertEqual(result["par_canal_initial_observe"], {"plugin": 1})
+        self.assertEqual(result["par_source_declaree_observee"], {"unknown": 1})
+        self.assertEqual(result["demandes_uniques_observees"], 1)
+
     def test_all_offers_daily_goal_uses_projects_days_and_coverage(self):
         end = date(2026, 11, 29)
         def row(key, first, status="pending", service="site", source="unknown"):
