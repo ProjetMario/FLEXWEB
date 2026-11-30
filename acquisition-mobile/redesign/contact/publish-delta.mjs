@@ -12,7 +12,7 @@ import {applyQuoteGrowthDelta,receiptFile as growthReceipt,titlePrefix as growth
 import {checkQuoteGrowthPages} from '../../geo/check-quote-growth.mjs';
 import {applyMobileTierDelta,receiptFile as mobileTierReceipt,titlePrefix as mobileTierTitle} from '../../geo/mobile-tier-release.mjs';
 import {checkMobileTierPages} from '../../geo/check-mobile-tier.mjs';
-import {applyAssistantDelta,checkAssistantNavigationCookies,receiptFile as assistantReceipt,titlePrefix as assistantTitle} from '../../assistant-offre/release.mjs';
+import {applyAssistantDelta,verifyEditorialSitemaps,checkAssistantNavigationCookies,receiptFile as assistantReceipt,titlePrefix as assistantTitle} from '../../assistant-offre/release.mjs';
 import {checkAssistantPages,protectedResponses} from '../../assistant-offre/check.mjs';
 import {checkReadingPages,checkFormBridge} from '../../language/http-check.mjs';
 import {applyContactDraftDelta,checkContactDraftAsset,receiptFile as draftReceipt,titlePrefix as draftTitle} from '../../language/contact-draft-release.mjs';
@@ -53,6 +53,9 @@ const source=await filesOf(base.id);
 const files=applyDelta(source,receipt);
 const actualDraft=await filesOf(draft.id);
 assert.equal(digestOf(actualDraft),receipt.after);
+if (scope === '--assistant-offre') {
+  await verifyEditorialSitemaps({receipt,readBase:path=>rawFile(base.id,path),readPreview:path=>rawFile(draft.id,path)});
+}
 const url=id=>'https://'+id+'--flex-webb.netlify.app';
 await checkPages(url(draft.id),files,receipt);
 await checkReceiver();

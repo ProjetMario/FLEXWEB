@@ -11,6 +11,8 @@ import {assertFunctions, digestOf} from '../scripts/deploys.mjs';
 import {buildEdge, publicPageRules} from '../redesign/contact/bundle.mjs';
 import {checkReceiver, deployDelta, edgeFolder, project, readSite, sha256} from '../redesign/contact/delta.mjs';
 import {assistantRoutes, ASSET_PATH, assetBytes, applyOfferAssistant} from './ui.mjs';
+import {offerSitemapPath, updateOfferSitemaps} from './sitemap.mjs';
+import {ORIGIN, pageFingerprint} from '../../scripts/seo/indexnow-submit.mjs';
 
 export const titlePrefix = 'Assistant de devis sur les offres — ';
 export const receiptFile = new URL('./preview.json',import.meta.url);
@@ -19,6 +21,8 @@ const handler = 'offer-intake-brief', intake = '/api/automation/intake';
 const key = '/indexnow-flexweb-20261001.txt';
 const keyBytes = readFileSync(join(root,'public',key));
 const manifestPath = edgeFolder+'manifest.json';
+const sitemapIndex = '/sitemap.xml';
+const frenchCalendar = new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric', month:'2-digit',day:'2-digit'});
 const oldSources = ['acquisition-mobile/redesign/contact/edge/public-contact.js','acquisition-mobile/redesign/contact/edge/language-country.js',
   'acquisition-mobile/language/markup.mjs','acquisition-mobile/language/policy.mjs','scripts/contact/public-contact.mjs'];
 const historic = JSON.parse(readFileSync(new URL('../language/preview.json',import.meta.url))).edge;
@@ -85,6 +89,58 @@ export async function buildAssistantEdge() {
   }
 }
 
+function editorialScope(receipt) {
+  if (receipt.routes.length !== 1) {
+    assert.equal(receipt.singlePage,undefined);
+    assert.equal(receipt.sitemapDate,undefined);
+    return;
+  }
+  const route = receipt.routes[0];
+  assert.equal(receipt.singlePage,route,'A one-page patch requires editorial verification');
+  assert.match(receipt.sitemapDate,/^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(new Date(receipt.sitemapDate+'T00:00:00Z').toISOString().slice(0,10),receipt.sitemapDate);
+  assert.ok(receipt.sitemapDate<=frenchCalendar.format(new Date()),'Future editorial date');
+  const page = filePath(route);
+  const child = offerSitemapPath(route);
+  assert.equal(receipt.edge,receipt.previousEdge,'A one-page edit must preserve all handlers');
+  assert.ok(receipt.changes[page], 'The content must change before its sitemap date');
+  const allowed = new Set([page,child,sitemapIndex]);
+  for (const path of Object.keys(receipt.changes)) assert.ok(allowed.has(path),'Unexpected editorial file: '+path);
+  return {page,child,allowed};
+}
+
+function assertEditorialChange(route,before,after) {
+  const url = ORIGIN+route;
+  assert.notEqual(pageFingerprint(Buffer.from(before).toString(),url),pageFingerprint(Buffer.from(after).toString(),url),
+    'The rendered offer must contain a material change to update its sitemap');
+}
+
+async function editorialXML(route,date,readBase) {
+  const child = offerSitemapPath(route);
+  const [childBase,indexBase] = (await Promise.all([readBase(child),readBase(sitemapIndex)])).map(value=>Buffer.from(value));
+  const next = updateOfferSitemaps({route,date,childXML:childBase.toString(),indexXML:indexBase.toString()});
+  return [
+    {path:child,before:childBase,after:Buffer.from(next.childXML)},
+    {path:sitemapIndex,before:indexBase,after:Buffer.from(next.indexXML)},
+  ];
+}
+
+export async function verifyEditorialSitemaps({receipt,readBase,readPreview}) {
+  const scope = editorialScope(receipt);
+  if (!scope) return;
+  const {singlePage:route,sitemapDate:date,changes} = receipt;
+  const [before,after,xml] = await Promise.all([
+    readBase(scope.page),readPreview(scope.page),editorialXML(route,date,readBase),
+  ]);
+  assert.deepEqual(changes[scope.page],{from:sha(before),to:sha(after)},'Editorial HTML differs from its receipt');
+  assertEditorialChange(route,before,after);
+  for (const entry of xml) {
+    const expected = entry.before.equals(entry.after) ? undefined : {from:sha(entry.before),to:sha(entry.after)};
+    assert.deepEqual(changes[entry.path],expected,'Unexpected XML delta: '+entry.path);
+    assert.ok(Buffer.from(await readPreview(entry.path)).equals(entry.after),'Unexpected XML bytes: '+entry.path);
+  }
+}
+
 export function applyAssistantDelta(source,receipt) {
   assert.equal(receipt.site,site);
   assert.match(receipt.base,/^[a-f0-9]{24}$/);
@@ -100,11 +156,9 @@ export function applyAssistantDelta(source,receipt) {
   if (receipt.previousEdge===historic) assert.deepEqual(new Set(receipt.routes),new Set(assistantRoutes),'The initial release must install all six offer pages');
   for (const route of receipt.routes) assert.ok(assistantRoutes.includes(route),route);
   const pages = receipt.routes.map(filePath);
-  if(receipt.singlePage) {
-    assert.deepEqual(receipt.routes,[receipt.singlePage],'Unexpected single-page route');
-    assert.deepEqual(Object.keys(receipt.changes),[filePath(receipt.singlePage)],'The single-page release must touch only its HTML');
-  }
-  const allowed = new Set([...pages,key,asset]);
+  const editorial = editorialScope(receipt);
+  if (editorial) assert.ok(source[editorial.child] && source[sitemapIndex],'Missing existing sitemap');
+  const allowed = editorial?.allowed ?? new Set([...pages,key,asset]);
   if (receipt.edge!==receipt.previousEdge) {
     allowed.add(manifestPath); allowed.add(eszipPath(receipt.edge));
     assert.ok(receipt.changes[manifestPath]);
@@ -116,7 +170,7 @@ export function applyAssistantDelta(source,receipt) {
     assert.ok(allowed.has(path),path);
     assert.equal(source[path]??null,from,path);
     assert.match(to,hash); assert.notEqual(to,from,path);
-    if (pages.includes(path) || path===manifestPath) assert.match(from,hash);
+    if (editorial || pages.includes(path) || path===manifestPath) assert.match(from,hash);
     else assert.equal(from,null,'Content-addressed assets and the public verification key are added only: '+path);
     files[path]=to;
   }
@@ -151,13 +205,26 @@ async function compose(base,source,requested) {
     return true;
   };
   const routes = [];
+  const originals = new Map();
   for(const route of requested) {
     const path=filePath(route), original=(await read(path)).toString();
     const next=applyOfferAssistant(original,route);
     assert.equal(applyOfferAssistant(next,route),next,route+' is not idempotent');
-    if (stage(path,Buffer.from(next))) routes.push(route);
+    if (stage(path,Buffer.from(next))) {
+      routes.push(route);
+      originals.set(path,original);
+    }
   }
+  assert.ok(routes.length,'Aucun contenu modifié sur les offres sélectionnées. Aucun aperçu à publier.');
   if (previousEdge===historic) assert.equal(routes.length,assistantRoutes.length);
+  const singlePage = routes.length===1 ? routes[0] : undefined;
+  let sitemapDate;
+  if (singlePage) {
+    const path = filePath(singlePage);
+    assertEditorialChange(singlePage,originals.get(path),blobs.get(path));
+    sitemapDate = frenchCalendar.format(new Date());
+    for (const entry of await editorialXML(singlePage,sitemapDate,read)) stage(entry.path,entry.after);
+  }
   stage(ASSET_PATH,assetBytes);
   stage(key,keyBytes);
   if (built.edge!==previousEdge) {
@@ -168,7 +235,7 @@ async function compose(base,source,requested) {
   const output={...source,...Object.fromEntries(Object.entries(changes).map(([p,c])=>[p,c.to]))};
   const receipt={site,base:base.id,routes,before:digestOf(source),after:digestOf(output),edge:built.edge,previousEdge,clientAsset:ASSET_PATH,
     clientSha256:sha256(assetBytes),changes};
-  if(requested.length===1) receipt.singlePage=requested[0];
+  if (singlePage) Object.assign(receipt,{singlePage,sitemapDate});
   const files=applyAssistantDelta(source,receipt);
   return {receipt,files,getBytes:async path=>blobs.get(path)??await read(path)};
 }
@@ -282,6 +349,7 @@ async function run(mode,id,requested) {
   assert.equal(digestOf(await filesOf(preview.id)),receipt.after,'Preview manifest differs');
   assert.equal(sha256(await rawFile(preview.id,eszipPath(receipt.edge))),receipt.edge);
   receipt.preview=preview.id;
+  await verifyEditorialSitemaps({receipt,readBase:path=>rawFile(base.id,path),readPreview:path=>rawFile(preview.id,path)});
   await checkAssistantEdgeParity(receipt.baselinePreview,preview.id);
   const url='https://'+preview.id+'--flex-webb.netlify.app';
   await checkAssistantNavigationCookies(url);

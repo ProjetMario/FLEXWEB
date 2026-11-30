@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {parse} from 'parse5';
+import {offerSitemapPath} from './sitemap.mjs';
+import {sha} from '../scripts/baseline.mjs';
 import {assistantRoutes, ASSET_PATH} from './ui.mjs';
 import {DEFAULT_KEY, pageFingerprint} from '../../scripts/seo/indexnow-submit.mjs';
 
@@ -33,6 +35,12 @@ export async function checkAssistantPages(host, files, receipt) {
     const base = 'https://' + receipt.baselinePreview + '--flex-webb.netlify.app';
     const [before, after] = await Promise.all([protectedResponses(base), protectedResponses(host)]);
     assert.deepEqual(after, before, 'Les réponses de l’accueil et des formulaires doivent rester identiques');
+  }
+  if (receipt.singlePage) {
+    await Promise.all(['/sitemap.xml',offerSitemapPath(receipt.singlePage)].map(async path => {
+      const response = await get(host,path);
+      assert.equal(sha(Buffer.from(await response.arrayBuffer())),files[path],path + ' doit correspondre au XML certifié');
+    }));
   }
   await Promise.all([...assistantRoutes].map(async route => {
     const response = await get(host, route);
