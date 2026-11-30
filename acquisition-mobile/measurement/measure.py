@@ -6,8 +6,9 @@ import json
 import re
 import sys
 from collections import Counter
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from urllib.parse import urlsplit
+from zoneinfo import ZoneInfo
 
 FIELDS = ("project_key", "first_received", "updated", "channel", "service", "status", "source", "country")
 VALUES = {
@@ -36,7 +37,7 @@ def day(value):
     return date.fromisoformat(value)
 
 
-def private_report(stream, end):
+def latest_projects(stream, end):
     rows = csv.DictReader(stream)
     if tuple(rows.fieldnames or ()) != FIELDS:
         raise ValueError("colonnes incompatibles, reprendre l’en-tête du guide")
@@ -67,8 +68,12 @@ def private_report(stream, end):
             raise ValueError(f"ligne {line}, consolider les états contradictoires du même jour dans le CRM")
         if previous is None or previous["updated"] < row["updated"]:
             latest[key] = row
+    return latest.values()
+
+
+def private_report(stream, end):
     start = end - timedelta(days=29)
-    projects = [r for r in latest.values() if day(r["first_received"]) >= start
+    projects = [r for r in latest_projects(stream, end) if day(r["first_received"]) >= start
                 and r["status"] not in {"spam", "test"}]
     received = [r for r in projects if r["service"] == "mobile"]
     qualified = [r for r in received if r["status"] == "qualified"]
@@ -87,6 +92,40 @@ def private_report(stream, end):
         "qualifies_par_source_declaree": dict(Counter(r["source"] for r in qualified)),
         "qualifies_par_pays": dict(Counter(r["country"] for r in qualified)),
         "qualifies_par_canal_initial": dict(Counter(r["channel"] for r in qualified)),
+    }
+
+
+def daily_report(stream, end, complete=False):
+    """Count all offers by their first received date; partial exports give lower bounds."""
+    start = end - timedelta(days=27)
+    projects = [r for r in latest_projects(stream, end) if day(r["first_received"]) >= start]
+    excluded = Counter(r["status"] for r in projects if r["status"] in {"test", "spam"})
+    received = [r for r in projects if r["status"] not in {"test", "spam"}]
+    counts = Counter(r["first_received"] for r in received)
+    daily = []
+    daily_goal = 10
+    for offset in range(28):
+        label = (start + timedelta(days=offset)).isoformat()
+        count = counts[label]
+        daily.append({"date": label, "demandes_observees": count,
+                      "demandes_recues": count if complete else None,
+                      "manquantes_pour_10": max(0, daily_goal - count) if complete else None})
+    reached = sum(row["demandes_observees"] >= daily_goal for row in daily)
+    return {
+        "du": str(start), "au": str(end), "fuseau": "Europe/Paris",
+        "couverture": "complete" if complete else "non_confirmee",
+        "objectif_par_jour": daily_goal,
+        "demandes_uniques_observees": len(received),
+        "demandes_uniques_recues": len(received) if complete else None,
+        "moyenne_recue_par_jour": round(len(received) / 28, 2) if complete else None,
+        "jours_avec_10_demandes_ou_plus_observees": reached,
+        "jours_sous_objectif": 28 - reached if complete else None,
+        "manquantes_pour_atteindre_10_chaque_jour": sum(r["manquantes_pour_10"] for r in daily) if complete else None,
+        "qualifications_observees": dict(Counter(r["status"] for r in received)),
+        "par_service_observe": dict(Counter(r["service"] for r in received)),
+        "par_source_declaree_observee": dict(Counter(r["source"] for r in received)),
+        "tests_exclus": excluded["test"], "indesirables_exclus": excluded["spam"],
+        "jours": daily,
     }
 
 
@@ -173,6 +212,11 @@ def main():
     leads = commands.add_parser("devis", help="agrégats sur 30 jours calendaires complets")
     leads.add_argument("--fin", required=True, type=day)
     leads.add_argument("--csv", required=True, help="export CRM pseudonymisé, hors dépôt")
+    average = commands.add_parser("devis-quotidiens", help="objectif de dix demandes par jour, tous services")
+    yesterday = datetime.now(ZoneInfo("Europe/Paris")).date() - timedelta(days=1)
+    average.add_argument("--fin", type=day, default=yesterday, help="dernier jour complet inclus, hier par défaut (Paris)")
+    average.add_argument("--csv", required=True, help="registre consolidé sans coordonnées")
+    average.add_argument("--export-complet", action="store_true", help="tous les canaux sont rapprochés sur chacun des 28 jours")
     panel = commands.add_parser("panel", help="120 observations vierges, questions versionnées")
     panel.add_argument("--date", required=True, type=day)
     results = commands.add_parser("observations", help="agrégats d’une campagne du panel IA")
@@ -184,7 +228,14 @@ def main():
     else:
         try:
             with open(args.csv, encoding="utf-8-sig", newline="") as stream:
-                result = private_report(stream, args.fin) if args.command == "devis" else panel_report(stream, args.date)
+                if args.command == "devis-quotidiens":
+                    if args.fin > yesterday:
+                        raise ValueError("la fenêtre doit se terminer un jour civil déjà achevé à Paris")
+                    result = daily_report(stream, args.fin, args.export_complet)
+                elif args.command == "devis":
+                    result = private_report(stream, args.fin)
+                else:
+                    result = panel_report(stream, args.date)
         except (OSError, UnicodeError, csv.Error, ValueError) as error:
             parser.exit(2, f"Mesure indisponible — {error}\n")
         print(json.dumps(result, indent=2, sort_keys=True, ensure_ascii=False))
