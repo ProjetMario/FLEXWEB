@@ -1,9 +1,10 @@
 // Preserve the offer comparison with the routes available in each version of the site.
-import {readFile,stat,writeFile} from 'node:fs/promises';
-import {join,resolve} from 'node:path';
+import {mkdir,readFile,stat,writeFile} from 'node:fs/promises';
+import {dirname,join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {parse} from 'parse5';
 import {applyOfferPricing,offerPriceRoutes} from './price-comparison.mjs';
+import {applyOfferAssistant,ASSET_PATH,assetBytes} from '../../assistant-offre/ui.mjs';
 
 async function hasPage(directory,route) {
   try { return (await stat(join(directory,route,'index.html'))).isFile(); }
@@ -40,12 +41,17 @@ export async function buildPriceComparisons(directory) {
     const file=join(directory,route,'index.html');
     const source=await readFile(file,'utf8');
     const en=route.startsWith('/en/');
-    const comparison=applyOfferPricing(source,route,{
+    const options={
       legacyQuoteFlow,caseStudyAvailable:en?enProof:frProof,contactPath:en&&enContact?'/en/contact/':'/contact/',
-    });
-    const result=mobileForm?comparison:useGeneralAppForm(comparison);
+      mobileFormAvailable:mobileForm,
+    };
+    const comparison=applyOfferPricing(source,route,options);
+    const result=applyOfferAssistant(mobileForm?comparison:useGeneralAppForm(comparison),route,options);
     if(source!==result) await writeFile(file,result);
   }
+  const guideFile=join(directory,ASSET_PATH);
+  await mkdir(dirname(guideFile),{recursive:true});
+  await writeFile(guideFile,assetBytes);
 }
 
 if(process.argv[1] && pathToFileURL(resolve(process.argv[1])).href===import.meta.url) {

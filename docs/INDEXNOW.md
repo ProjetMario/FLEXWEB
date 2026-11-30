@@ -25,6 +25,10 @@ Une erreur de notification fait échouer cette étape du workflow après la publ
 
 `INDEXNOW_URLS` sélectionne un lot explicite à la place de la sélection automatique, mais ne contourne aucun contrôle (périmètre, publication réelle, comparaison, clé, empreinte, limite). `INDEXNOW_REPORT_PATH` et `INDEXNOW_STATE_PATH` permettent de conserver les rapports ailleurs en maintenance. La clé standard est publique dans le fichier `public/indexnow-flexweb-20261001.txt` ; `INDEXNOW_KEY` exige qu'un fichier correspondant soit déjà publié.
 
+## Publication ciblée des offres
+
+Le mode `assistant-offre` de `contact-delta.yml` utilise le reçu de l’aperçu et vérifie auprès de Netlify que la version correspondante est active sur flex-web.fr. Après les essais publics, il compare le contenu des offres françaises et anglaises modifiées à la version précédente. Il signale les changements à IndexNow et conserve le rapport dans les artefacts GitHub Actions. Les deux circuits de publication partagent le registre de notifications.
+
 ## Vérification reproductible
 
 ```sh

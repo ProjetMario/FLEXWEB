@@ -13,16 +13,16 @@ export const publicPageRules = [{
   function:'public-contact', path:'/*',
   excludedPath:['/.netlify/*','/_astro/*','/_next/*','/images/*','/sitemaps/*','/studio-redesign/*','/contact-assets/*'],
 }];
-export async function buildEdge(declarations = catalogueRules) {
+export async function buildEdge(declarations = catalogueRules, {sourceDirectory, outputDirectory = bundleDirectory} = {}) {
   // Use the same official bundler as the installed Netlify CLI.
   const executable = execFileSync('which', ['netlify'], {encoding:'utf8'}).trim();
   const cliRequire = createRequire(await realpath(executable));
   const {bundle} = await import(pathToFileURL(cliRequire.resolve('@netlify/edge-bundler')));
-  const source = fileURLToPath(new URL('./edge/', import.meta.url));
+  const source = sourceDirectory ?? fileURLToPath(new URL('./edge/', import.meta.url));
   const root = resolve(source, '../../../..');
-  await rm(bundleDirectory, {recursive:true, force:true});
-  await mkdir(bundleDirectory, {recursive:true});
-  const {manifest} = await bundle([source], bundleDirectory, declarations, {basePath:root, rootPath:root});
+  await rm(outputDirectory, {recursive:true, force:true});
+  await mkdir(outputDirectory, {recursive:true});
+  const {manifest} = await bundle([source], outputDirectory, declarations, {basePath:root, rootPath:root});
   assert.ok(manifest?.bundles?.length && manifest.routes.length === declarations.length);
   return manifest;
 }
