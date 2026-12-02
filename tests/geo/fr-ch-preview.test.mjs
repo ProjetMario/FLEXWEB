@@ -1,19 +1,21 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {chromium} from 'playwright';
+import {individualQuoteCopy} from '../../acquisition-mobile/geo/individual-quote-copy.mjs';
 import {mkdir} from 'node:fs/promises';
 const origin=new URL(process.env.FLEXWEB_TEST_URL || 'http://127.0.0.1:4321');
 if(!['127.0.0.1','localhost'].includes(origin.hostname))throw Error('Local preview required');
 const cases=[
- ['/projets-sites/particuliers/paris-fr-75056/','/contact/'],
+ ['/projets-sites/particuliers/paris-fr-75056/','/demarrer/?service=site'],
+ ['/projets-sites/particuliers/saint-marcellin-fr-38416/','/demarrer/?service=site'],
  ['/projets-sites/entreprises/paris-fr-75056/','/demarrer/?service=site'],
- ['/projets-sites/particuliers/geneve-ch-6621/','/contact/'],
+ ['/projets-sites/particuliers/geneve-ch-6621/','/demarrer/?service=site'],
  ['/projets-sites/entreprises/geneve-ch-6621/','/contact/'],
  ['/projets-sites/entreprises/montalieu-vercieu-fr-38247/','/demarrer/?service=site'],
- ['/projets-sites/particuliers/zurich-ch-261/','/en/contact/','de'],
+ ['/projets-sites/particuliers/zurich-ch-261/','/demarrer/?service=site','de'],
  ['/projets-sites/entreprises/lugano-ch-5192/','/en/contact/','it'],
- ['/projets-sites/suisse/fr/particuliers/zurich-ch-261/','/contact/','fr'],
- ['/projets-sites/suisse/it/particuliers/zurich-ch-261/','/en/contact/','it'],
+ ['/projets-sites/suisse/fr/particuliers/zurich-ch-261/','/demarrer/?service=site','fr'],
+ ['/projets-sites/suisse/it/particuliers/zurich-ch-261/','/demarrer/?service=site','it'],
  ['/projets-sites/suisse/de/entreprises/geneve-ch-6621/','/en/contact/','de'],
 ];
 test('France and Switzerland project drafts are readable and use the correct request path', {skip:process.env.FLEXWEB_FR_CH_EXPANSION!=='1'}, async()=>{
@@ -32,6 +34,17 @@ test('France and Switzerland project drafts are readable and use the correct req
     const robots=await page.locator('meta[name="robots"]').getAttribute('content');
     if(route.startsWith('/projets-sites/suisse/'))assert.match(robots,/noindex/);else assert.doesNotMatch(robots,/noindex/);
     const cta=page.locator('main a.action').first();assert((await cta.getAttribute('href')).startsWith(expected),route);
+    if(route.includes('/particuliers/')){
+      const copy=individualQuoteCopy[language];
+      const actions=page.locator('main article a.action');
+      const destinations = await actions.evaluateAll(links => links.map(link => link.getAttribute('href')));
+      const labels = (await actions.allTextContents()).map(label => label.trim().replace(/\s*→$/, ''));
+      assert.deepEqual(destinations,[expected,expected],route);
+      assert.deepEqual(labels,[copy.primary,copy.secondary],route);
+      assert.equal(await page.getByText(copy.instructions,{exact:true}).isVisible(),true,route);
+      const contact=page.getByRole('link',{name:copy.contactLabel,exact:true});
+      assert.equal(await contact.getAttribute('href'),language==='fr'?'/contact/':'/en/contact/',route);
+    }
     await cta.focus();assert.equal(await cta.evaluate(e=>e===document.activeElement),true,route);
     if(route.includes('montalieu')){assert.match(await page.locator('main').innerText(),/38390 correspond à 7 communes/);assert(await page.locator('a[href="/territoires/sites/montalieu-vercieu-38247/"]').count());}
     if(route.includes('-ch-')){
@@ -60,11 +73,11 @@ test('France and Switzerland project drafts are readable and use the correct req
  } finally {await browser.close();}
 });
 
-test('consented AI attribution stores only territory code and contact form navigation stays distinct from a confirmed lead', {skip:process.env.FLEXWEB_FR_CH_EXPANSION!=='1'}, async()=>{
+test('consented AI attribution stores only territory code and quote navigation stays distinct from a confirmed lead', {skip:process.env.FLEXWEB_FR_CH_EXPANSION!=='1'}, async()=>{
  const browser=await chromium.launch({headless:true});const context=await browser.newContext();
  try{
   await context.route('**/*',r=>new URL(r.request().url()).origin===origin.origin?r.continue():r.abort());
-  await context.addInitScript(()=>document.addEventListener('click',event=>{if(event.target instanceof Element&&event.target.closest('a[href="/en/contact/"]'))event.preventDefault();},true));
+  await context.addInitScript(()=>document.addEventListener('click',event=>{if(event.target instanceof Element&&event.target.closest('main a.action[data-conversion-event="quote_click"]'))event.preventDefault();},true));
   const page=await context.newPage();
   await page.goto(new URL('/projets-sites/particuliers/zurich-ch-261/?utm_source=chatgpt&secret=do-not-store',origin).href);
   assert.equal(await page.evaluate(()=>sessionStorage.getItem('flexweb-acquisition-v1')),null);

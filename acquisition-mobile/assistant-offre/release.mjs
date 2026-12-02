@@ -183,10 +183,14 @@ export function applyAssistantDelta(source,receipt) {
 
 // Offer edits can reuse a later reviewed wrapper as long as it contains the same
 // assistant implementation and every method-specific route is preserved.
-export function offerPublicationEdge(live, compiled, approvedAssistant, approvedLocal) {
+export function offerPublicationEdge(live, compiled, approvedAssistant, approvedLocal, approvedIndividual) {
   const active = bundleHash(live);
   assertAssistantEdgeRoutes(live, compiled.manifest);
-  if (active === approvedLocal.edge) {
+  if (approvedIndividual && active === approvedIndividual.edge) {
+    assert.equal(approvedIndividual.site, site);
+    assert.equal(approvedIndividual.previousEdge, approvedLocal.edge, 'Individual enquiries must retain the English enquiry handler');
+  }
+  if (active === approvedLocal.edge || active === approvedIndividual?.edge) {
     assert.equal(approvedLocal.site, site);
     assert.equal(approvedLocal.previousEdge, compiled.edge, 'The assistant must be updated together with the local enquiry handler');
     const bundles = compiled.manifest.bundles.map(bundle => ({...bundle, asset:active + '.eszip'}));
@@ -213,7 +217,10 @@ async function compose(base,source,requested) {
   assert.deepEqual(await read(eszipPath(historic)),built.previousBytes,'Existing source graph differs from its deployed artifact');
   const approved = JSON.parse(await readFile(receiptFile));
   const localEnquiries = JSON.parse(await readFile(new URL('../geo/english-local-enquiries-preview.json',import.meta.url)));
-  const targetEdge = offerPublicationEdge(live,built,approved,localEnquiries);
+  const individualReceipt = await readFile(new URL('../geo/individual-quote-preview.json', import.meta.url), 'utf8')
+    .catch(error => { if (error.code === 'ENOENT') return null; throw error; });
+  const individual = individualReceipt && JSON.parse(individualReceipt);
+  const targetEdge = offerPublicationEdge(live,built,approved,localEnquiries,individual);
   if (previousEdge===historic) assert.deepEqual(new Set(requested),new Set(assistantRoutes),'Initial assistant must be available on all offer pages');
   const stage=(path,bytes) => {
     if (sha(bytes)===source[path]) return false;

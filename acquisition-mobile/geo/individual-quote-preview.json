@@ -1,0 +1,24 @@
+{
+  "site": "5f0ec4e5-fe16-4ef3-8380-9b8aff26edbb",
+  "base": "6b104c32cab6d6bcde989f9a",
+  "previousEdge": "636cfdc5652b03ceeb4bf3e9cb79b4724f81e93382df8ed52181af770741df9b",
+  "edge": "bb376fd1be34abb615056f5e3067dbd8c96794f7d33666fdd6f42ea39a75f838",
+  "sources": "bd54c85acb3348a1907db591c78527a1c2e33e6093dc51712d746ad56fcf987f",
+  "changes": {
+    "/.netlify/internal/edge-functions/manifest.json": {
+      "from": "13d47892b8b274150bf4541063bd9f5be702f24f",
+      "to": "0c27fb4768af3dfe3b5c78c4d9125bc51ffe1409"
+    },
+    "/.netlify/internal/edge-functions/bb376fd1be34abb615056f5e3067dbd8c96794f7d33666fdd6f42ea39a75f838.eszip": {
+      "from": null,
+      "to": "4a793e90b50167182a31d7fd7fdd53308c7009f8"
+    },
+    "/language-assets/data/fr-en/locations-particuliers.json": {
+      "from": "14a56870ba23e6c91637548318862c6b65a24fbf",
+      "to": "acb9141957ba3643444f82470d337a33c0155e36"
+    }
+  },
+  "before": "58931aa7aa241d8897adabf804ed57e9328ce3a6",
+  "after": "d9aad82769ac129ed4f3165e4ec1f24663db06a3",
+  "preview": "6b1058def5fa09f4ff1a994c"
+}

@@ -18,6 +18,7 @@ import {checkAssistantPages,protectedResponses} from '../../assistant-offre/chec
 import {checkReadingPages,checkFormBridge} from '../../language/http-check.mjs';
 import {applyOfferAlternatesDelta, checkOfferAlternatesPages, receiptFile as alternatesReceipt, titlePrefix as alternatesTitle} from '../../geo/offer-alternates-release.mjs';
 import {applyEnglishLocalEnquiriesDelta, checkEnglishLocalEnquiriesPages, receiptFile as localEnquiriesReceipt, titlePrefix as localEnquiriesTitle} from '../../geo/english-local-enquiries-release.mjs';
+import {applyIndividualQuoteDelta, checkIndividualQuotePages, receiptFile as individualQuoteReceipt, titlePrefix as individualQuoteTitle} from '../../geo/individual-quote-release.mjs';
 import {applyContactDraftDelta,checkContactDraftAsset,receiptFile as draftReceipt,titlePrefix as draftTitle} from '../../language/contact-draft-release.mjs';
 import {checkPages as checkContactPages,checkSitemap} from './check-delta.mjs';
 
@@ -35,6 +36,7 @@ const scopes=new Map([
   ['--offer-alternates', {file:alternatesReceipt, applyDelta:applyOfferAlternatesDelta, checkPages:checkOfferAlternatesPages, titlePrefix:alternatesTitle}],
   ['--english-local-enquiries', {file:localEnquiriesReceipt, applyDelta:applyEnglishLocalEnquiriesDelta, checkPages:checkEnglishLocalEnquiriesPages, titlePrefix:localEnquiriesTitle}],
   ['--savoie-guides', {file:savoieReceipt, applyDelta:applySavoieDelta, checkPages:checkSavoiePages, titlePrefix:savoieTitle}],
+  ['--individual-quote', {file:individualQuoteReceipt, applyDelta:applyIndividualQuoteDelta, checkPages:checkIndividualQuotePages, titlePrefix:individualQuoteTitle}],
   ['--mobile-tier', {file:mobileTierReceipt, applyDelta:applyMobileTierDelta, checkPages:checkMobileTierPages, titlePrefix:mobileTierTitle}],
 ]);
 const scope=process.argv[3];
@@ -67,7 +69,7 @@ await checkPages(url(draft.id),files,receipt);
 await checkReceiver();
 checkHead();
 const old=live.id===base.id;
-const verifyProtected = ['--assistant-offre', '--offer-alternates', '--english-local-enquiries', '--savoie-guides'].includes(scope);
+const verifyProtected = ['--assistant-offre', '--offer-alternates', '--english-local-enquiries', '--savoie-guides', '--individual-quote'].includes(scope);
 const protectedBefore = verifyProtected && old ? await protectedResponses('https://flex-web.fr') : null;
 let candidate;
 const update=async path=>{const r=await request(path,{method:'POST'});await r.arrayBuffer();};
