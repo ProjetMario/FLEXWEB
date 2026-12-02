@@ -9,7 +9,7 @@ on:
       scope:
         description: Correctif à publier
         type: choice
-        options: [contact, geo-pricing, quote-growth, contact-draft, mobile-tier, assistant-offre]
+        options: [contact, geo-pricing, quote-growth, contact-draft, mobile-tier, assistant-offre, offer-alternates]
         default: contact
 permissions:
   contents: read
@@ -59,6 +59,14 @@ jobs:
           node --test acquisition-mobile/assistant-offre/*.test.mjs scripts/seo/indexnow-submit.test.mjs
           npx playwright install --with-deps chromium
           node acquisition-mobile/assistant-offre/journey.mjs "https://${APPROVED_PREVIEW}--flex-webb.netlify.app"
+      - name: Vérifier les langues et le consentement sur les offres
+        if: inputs.scope == 'offer-alternates'
+        env:
+          OFFER_PREVIEW: ${{ inputs.preview }}
+        run: |
+          node --test acquisition-mobile/geo/offer-alternates*.test.mjs acquisition-mobile/geo/offer-referrals.test.mjs
+          npx playwright install --with-deps chromium
+          node acquisition-mobile/geo/check-offer-referrals.mjs "https://${OFFER_PREVIEW}--flex-webb.netlify.app"
       - name: Vérifier les empreintes et publier le correctif seul
         env:
           PATCH_SCOPE: ${{ inputs.scope }}
@@ -69,7 +77,11 @@ jobs:
           if [[ "$PATCH_SCOPE" == contact-draft ]]; then args+=(--contact-draft); fi
           if [[ "$PATCH_SCOPE" == assistant-offre ]]; then args+=(--assistant-offre); fi
           if [[ "$PATCH_SCOPE" == mobile-tier ]]; then args+=(--mobile-tier); fi
+          if [[ "$PATCH_SCOPE" == offer-alternates ]]; then args+=(--offer-alternates); fi
           node acquisition-mobile/redesign/contact/publish-delta.mjs "$APPROVED_PREVIEW" "${args[@]}"
+      - name: Vérifier le consentement des offres publiées
+        if: inputs.scope == 'offer-alternates'
+        run: node acquisition-mobile/geo/check-offer-referrals.mjs https://flex-web.fr
       - name: Vérifier le formulaire bilingue publié
         if: inputs.scope == 'contact-draft'
         run: node acquisition-mobile/language/contact-draft-check.mjs https://flex-web.fr

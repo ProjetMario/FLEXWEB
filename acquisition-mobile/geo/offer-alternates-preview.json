@@ -1,0 +1,22 @@
+{
+  "site": "5f0ec4e5-fe16-4ef3-8380-9b8aff26edbb",
+  "base": "6b0fe6da7cff9113fbf6ed5c",
+  "edge": "dd84b8cdf594f0d20db38d9b4d040cc11d970a992713e1d044adca737b0746f0",
+  "before": "bbcd6dfc65f75ea7202237ff288bfa3ebe7c8ef3",
+  "after": "5a5ced38fcbacb48ec7c9f801bece4ce8e6605e9",
+  "changes": {
+    "/creation-site-internet/index.html": {
+      "from": "6064b2ff2fce34efb10d36c74e3f7d4b3b413a98",
+      "to": "43e3c4eb5eb73e31a1423218e6fd232b78250b3d"
+    },
+    "/automatisation-ia/index.html": {
+      "from": "ea2dec46eac85f11618e67b088eaa474f8f590f9",
+      "to": "507c32aedb7e859100d481ddd60bfc7eda46d405"
+    },
+    "/pricing/index.html": {
+      "from": "ff422ed0a43360cdcbe1fcac74b224f65d8fa66f",
+      "to": "ee2f98289783f838943f9f5ac6183910ab1ca6f5"
+    }
+  },
+  "preview": "6b0ff0234bc5207a368e0f45"
+}

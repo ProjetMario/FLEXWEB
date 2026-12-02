@@ -1,3 +1,4 @@
+import { websiteLanguagePair, automationLanguagePair, pricingLanguagePair } from './offer-language-pairs.mjs';
 import { topics } from '../applications/content.mjs';
 import { automationOffers, websiteOffers, pricingOptions } from '../pricing';
 
@@ -12,14 +13,14 @@ export const offers = { websites: websiteOffers, crm: crmOffer, crmSupport, webs
 export const languagePairs = [
   { fr: '/', en: '/en/' },
   { fr: '/about/', en: '/en/about/' },
-  { fr: '/creation-site-internet/', en: '/en/websites/' },
+  websiteLanguagePair,
   { fr: '/creation-application-mobile/', en: '/en/applications/', de: '/de/anwendungen/', it: '/it/applicazioni/' },
   ...topics.map(topic => topic.paths),
   { fr: '/guides/preparer-projet-site-internet/', en: '/en/guides/website-project-brief/' },
   { fr: '/guides/preparer-projet-application-mobile/', en: '/en/guides/application-project-brief/' },
-  { fr: '/automatisation-ia/', en: '/en/ai-automation/' },
+  automationLanguagePair,
   { fr: '/crm-automatisation-entreprise/', en: '/en/crm/' },
-  { fr: '/pricing/', en: '/en/pricing/' },
+  pricingLanguagePair,
   { fr: '/contact/', en: '/en/contact/' },
   { fr: '/creation-site-internet-pas-cher/', en: '/en/affordable-websites/' },
   { fr: '/francophonie/', en: '/en/french-speaking-clients/' },
