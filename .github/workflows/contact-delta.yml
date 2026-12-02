@@ -64,9 +64,9 @@ jobs:
         env:
           OFFER_PREVIEW: ${{ inputs.preview }}
         run: |
-          node --test acquisition-mobile/language/offer-alternates*.test.mjs acquisition-mobile/language/offer-referrals.test.mjs
+          node --test acquisition-mobile/geo/offer-alternates*.test.mjs acquisition-mobile/geo/offer-referrals.test.mjs
           npx playwright install --with-deps chromium
-          node acquisition-mobile/language/check-offer-referrals.mjs "https://${OFFER_PREVIEW}--flex-webb.netlify.app"
+          node acquisition-mobile/geo/check-offer-referrals.mjs "https://${OFFER_PREVIEW}--flex-webb.netlify.app"
       - name: Vérifier les empreintes et publier le correctif seul
         env:
           PATCH_SCOPE: ${{ inputs.scope }}
@@ -81,7 +81,7 @@ jobs:
           node acquisition-mobile/redesign/contact/publish-delta.mjs "$APPROVED_PREVIEW" "${args[@]}"
       - name: Vérifier le consentement des offres publiées
         if: inputs.scope == 'offer-alternates'
-        run: node acquisition-mobile/language/check-offer-referrals.mjs https://flex-web.fr
+        run: node acquisition-mobile/geo/check-offer-referrals.mjs https://flex-web.fr
       - name: Vérifier le formulaire bilingue publié
         if: inputs.scope == 'contact-draft'
         run: node acquisition-mobile/language/contact-draft-check.mjs https://flex-web.fr

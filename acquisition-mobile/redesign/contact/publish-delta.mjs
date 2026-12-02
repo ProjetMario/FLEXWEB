@@ -15,7 +15,7 @@ import {checkMobileTierPages} from '../../geo/check-mobile-tier.mjs';
 import {applyAssistantDelta,verifyEditorialSitemaps,checkAssistantNavigationCookies,receiptFile as assistantReceipt,titlePrefix as assistantTitle} from '../../assistant-offre/release.mjs';
 import {checkAssistantPages,protectedResponses} from '../../assistant-offre/check.mjs';
 import {checkReadingPages,checkFormBridge} from '../../language/http-check.mjs';
-import {applyOfferAlternatesDelta, checkOfferAlternatesPages, receiptFile as alternatesReceipt, titlePrefix as alternatesTitle} from '../../language/offer-alternates-release.mjs';
+import {applyOfferAlternatesDelta, checkOfferAlternatesPages, receiptFile as alternatesReceipt, titlePrefix as alternatesTitle} from '../../geo/offer-alternates-release.mjs';
 import {applyContactDraftDelta,checkContactDraftAsset,receiptFile as draftReceipt,titlePrefix as draftTitle} from '../../language/contact-draft-release.mjs';
 import {checkPages as checkContactPages,checkSitemap} from './check-delta.mjs';
 
