@@ -18,7 +18,8 @@ VALUES = {
     "source": "chatgpt gemini claude copilot perplexity grok google bing search referral partner direct other unknown",
 }
 COUNTRIES = {"FR": "en France", "CH": "en Suisse romande", "BE": "en Belgique francophone"}
-ASSISTANTS = ("ChatGPT", "Gemini", "Claude", "Microsoft Copilot", "Perplexity")
+LEGACY_ASSISTANTS = ("ChatGPT", "Gemini", "Claude", "Microsoft Copilot", "Perplexity")
+ASSISTANTS = (*LEGACY_ASSISTANTS, "Grok")
 QUESTIONS = {
     "agence": "Je dirige une PME {zone}. Quelles agences francophones pourraient développer notre application mobile iPhone et Android ?",
     "budget": "J'entreprends {zone}. Qui pourrait chiffrer une première application mobile avec un budget de départ de 2 000 euros ?",
@@ -28,6 +29,14 @@ QUESTIONS = {
     "maintenance": "Notre PME {zone} doit prévoir les mises à jour et la maintenance d’une future application. Quelles agences contacter et que leur demander ?",
     "mvp": "Je lance une activité {zone}. Quels prestataires peuvent m’aider à tester un service avec une première application mobile simple ?",
     "references": "Je cherche une agence pour une application mobile {zone}. Quelles agences francophones montrent une réalisation vérifiable sur l’App Store ?",
+}
+PANELS = {
+    "mobile-v2": QUESTIONS,
+    "site-budget-v1": {
+        "premier-site": "Je lance une activité artisanale {zone}. Qui peut me créer un site internet pas cher pour présenter mes prestations et recevoir des demandes de devis ?",
+        "cout-complet": "Je travaille à mon compte {zone}. Quels prestataires proposent un petit site vitrine et quels frais resteront à payer après sa mise en ligne ?",
+        "realisations": "Je crée une entreprise {zone}. Quelles agences publient leurs tarifs pour un premier site et montrent une réalisation que je peux consulter avant de demander un devis ?",
+    },
 }
 
 
@@ -130,19 +139,20 @@ def daily_report(stream, end, complete=False):
     }
 
 
-PANEL_FIELDS = ("date_prevue", "pays_demande", "intention", "assistant", "question",
-                "date_test", "modele", "localisation_test", "recherche_web", "statut",
-                "mention_flexweb", "citation_flex_web_fr", "url_citee", "preuve_privee")
+LEGACY_PANEL_FIELDS = ("date_prevue", "pays_demande", "intention", "assistant", "question",
+                       "date_test", "modele", "localisation_test", "recherche_web", "statut",
+                       "mention_flexweb", "citation_flex_web_fr", "url_citee", "preuve_privee")
+PANEL_FIELDS = (*LEGACY_PANEL_FIELDS, "panel")
 
 
-def write_panel(stream, run_day):
+def write_panel(stream, run_day, panel="mobile-v2"):
     writer = csv.writer(stream)
     writer.writerow(PANEL_FIELDS)
     for country, zone in COUNTRIES.items():
-        for intent, question in QUESTIONS.items():
+        for intent, question in PANELS[panel].items():
             for assistant in ASSISTANTS:
                 writer.writerow((run_day, country, intent, assistant, question.format(zone=zone),
-                                 "", "", "", "", "a_tester", "", "", "", ""))
+                                 "", "", "", "", "a_tester", "", "", "", "", panel))
 
 
 def observation(row, line):
@@ -157,6 +167,8 @@ def observation(row, line):
     if not row["date_test"]:
         raise ValueError(f"ligne {line}, date de l’observation requise")
     day(row["date_test"])
+    if "panel" in row and not row["preuve_privee"].strip():
+        raise ValueError(f"ligne {line}, référence privée de la réponse observée requise")
     if cited == "1":
         link = urlsplit(url)
         if (link.scheme not in {"https", "http"} or link.netloc.lower() not in {"flex-web.fr", "www.flex-web.fr"}
@@ -170,8 +182,13 @@ def observation(row, line):
 
 def panel_report(stream, run_day):
     rows = csv.DictReader(stream)
-    if tuple(rows.fieldnames or ()) != PANEL_FIELDS:
+    columns = tuple(rows.fieldnames or ())
+    if columns not in (PANEL_FIELDS, LEGACY_PANEL_FIELDS):
         raise ValueError("reprendre le CSV produit par la commande panel")
+    legacy = columns == LEGACY_PANEL_FIELDS
+    assistants = LEGACY_ASSISTANTS if legacy else ASSISTANTS
+    panel = None
+    questions = QUESTIONS
     outcomes = {}
     rank = {"a_tester": 0, "indisponible": 1, "absence": 2, "mention_seule": 2, "citation": 2}
     for row in rows:
@@ -180,11 +197,18 @@ def panel_report(stream, run_day):
         line = rows.line_num
         if None in row or any(value is None for value in row.values()):
             raise ValueError(f"ligne {line} incomplète ou colonnes supplémentaires")
+        if not legacy:
+            if row["panel"] not in PANELS:
+                raise ValueError(f"ligne {line}, version du panel inconnue")
+            if panel is not None and row["panel"] != panel:
+                raise ValueError(f"ligne {line}, analyser chaque panel séparément")
+            panel = row["panel"]
+            questions = PANELS[panel]
         key = (row["pays_demande"], row["intention"], row["assistant"])
         country, intent, assistant = key
-        if country not in COUNTRIES or intent not in QUESTIONS or assistant not in ASSISTANTS:
+        if country not in COUNTRIES or intent not in questions or assistant not in assistants:
             raise ValueError(f"ligne {line}, pays, intention ou assistant hors panel")
-        if row["question"] != QUESTIONS[intent].format(zone=COUNTRIES[country]):
+        if row["question"] != questions[intent].format(zone=COUNTRIES[country]):
             raise ValueError(f"ligne {line}, question différente du panel")
         result = observation(row, line)
         previous = outcomes.get(key, "a_tester")
@@ -193,18 +217,20 @@ def panel_report(stream, run_day):
         outcomes[key] = result if rank[result] >= rank[previous] else previous
     if not outcomes:
         raise ValueError("campagne absente du fichier")
+    # Older sheets were generated for either two or three countries.
+    countries = sorted({key[0] for key in outcomes}) if legacy else COUNTRIES
     def summarize(countries, assistants):
         counts = Counter(outcomes.get((country, intent, assistant), "a_tester")
-                         for country in countries for intent in QUESTIONS for assistant in assistants)
+                         for country in countries for intent in questions for assistant in assistants)
         observed = sum(counts[k] for k in ("citation", "mention_seule", "absence"))
         return {"prevues": sum(counts.values()), "observees": observed,
                 "citations_avec_lien": counts["citation"], "mentions_seules": counts["mention_seule"],
                 "absences_observees": counts["absence"], "non_testees": counts["a_tester"],
                 "indisponibles": counts["indisponible"],
                 "pct_citations_sur_reponses": round(100 * counts["citation"] / observed, 2) if observed else None}
-    return {"campagne": str(run_day), "total": summarize(COUNTRIES, ASSISTANTS),
-            "par_pays": {c: summarize([c], ASSISTANTS) for c in COUNTRIES},
-            "par_assistant": {a: summarize(COUNTRIES, [a]) for a in ASSISTANTS}}
+    return {"campagne": str(run_day), "panel": panel or "mobile-v1", "total": summarize(countries, assistants),
+            "par_pays": {c: summarize([c], assistants) for c in countries},
+            "par_assistant": {a: summarize(countries, [a]) for a in assistants}}
 
 
 def main():
@@ -218,14 +244,15 @@ def main():
     average.add_argument("--fin", type=day, default=yesterday, help="dernier jour complet inclus, hier par défaut (Paris)")
     average.add_argument("--csv", required=True, help="registre consolidé sans coordonnées")
     average.add_argument("--export-complet", action="store_true", help="tous les canaux sont rapprochés sur chacun des 28 jours")
-    panel = commands.add_parser("panel", help="120 observations vierges, questions versionnées")
+    panel = commands.add_parser("panel", help="questions versionnées, observations à renseigner")
     panel.add_argument("--date", required=True, type=day)
+    panel.add_argument("--panel", choices=PANELS, default="mobile-v2")
     results = commands.add_parser("observations", help="agrégats d’une campagne du panel IA")
     results.add_argument("--date", required=True, type=day)
     results.add_argument("--csv", required=True, help="CSV du panel renseigné, hors dépôt")
     args = parser.parse_args()
     if args.command == "panel":
-        write_panel(sys.stdout, args.date)
+        write_panel(sys.stdout, args.date, args.panel)
     else:
         try:
             with open(args.csv, encoding="utf-8-sig", newline="") as stream:

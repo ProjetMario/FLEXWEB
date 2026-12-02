@@ -37,6 +37,24 @@ test('A reversible enhancement of exactly six native offer pages',()=>{
   }
   for(const route of ['/','/en/','/contact/','/demarrer/','/demarrer/application/']) assert.equal(applyOfferAssistant(example(route),route),example(route));
 });
+test('The French website comparison links the illustrated first-site budget to its detailed guide in the static page',()=>{
+  for(const route of assistantRoutes) {
+    const html = applyOfferAssistant(example(route),route);
+    const doc = parse(html);
+    const blocks = all(doc,n=>attr(n,'data-website-budget-example')!==undefined);
+    if(route!=='/creation-site-internet/') {
+      assert.equal(blocks.length,0);
+      continue;
+    }
+    const comparison = all(doc,n=>attr(n,'data-offer-price-comparison')!==undefined)[0];
+    assert.equal(blocks.length,1);
+    assert.equal(blocks[0].parentNode,comparison);
+    const heading = all(blocks[0],n=>n.tagName==='h3')[0];
+    assert.equal(attr(heading,'id'),attr(blocks[0],'aria-labelledby'));
+    assert.ok(heading.childNodes[0].value.includes(priceTiers.web.find(t=>t.id==='essentielle').price.fr));
+    assert.deepEqual(all(blocks[0],n=>n.tagName==='a').map(n=>attr(n,'href')),['/creation-site-internet-pas-cher/','/realisations/serrurier73/']);
+  }
+});
 test('Feature scope determines a published tier for both audiences and services',()=>{
   for(const service of choices.service)for(const audience of choices.audience)for(const [i,scope] of choices.scope.entries()){
     const result=recommendation({service,audience,scope});

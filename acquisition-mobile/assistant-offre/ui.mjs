@@ -98,6 +98,16 @@ export function applyOfferAssistant(html,route,options={}) {
     const range=node?.sourceCodeLocation;
     edits.push([range?.startOffset??at,range?.endOffset??at,content]);
   }
+  if(route==='/creation-site-internet/') {
+    const essential = priceTiers.web.find(tier => tier.id === 'essentielle');
+    const example = '<section data-website-budget-example aria-labelledby="budget-premier-site">' +
+      '<h3 class="fw-price-heading" id="budget-premier-site">Quel site peut lancer un artisan avec ' + escape(essential.price.fr) + ' ?</h3>' +
+      '<p class="fw-price-note">Par exemple, un artisan peintre peut consacrer les cinq pages de sa formule Essentielle à son activité, à ses prestations, à ses photos de chantiers, à sa zone d’intervention et au formulaire de contact. Un visiteur peut ainsi voir son travail puis demander un devis.</p>' +
+      '<p class="fw-price-note">Pour chiffrer votre projet, indiquez les textes et les photos que vous avez déjà. Demandez à faire préciser le coût du nom de domaine et de l’hébergement. La maintenance est facultative. <a class="fw-choose" href="/creation-site-internet-pas-cher/">Voir ce que comprend un site à petit budget</a></p>' +
+      '<p class="fw-price-note">Pour voir comment un artisan présente ses ouvrages et sa zone d’intervention, consultez <a class="fw-choose" href="/realisations/serrurier73/">la réalisation Serrurier 73</a>. Son tarif de création n’est pas publié.</p>' +
+      '</section>';
+    replaceOrInsert('data-website-budget-example', comparison.sourceCodeLocation.endTag.startOffset, example);
+  }
   replaceOrInsert('data-offer-assistant',comparison.sourceCodeLocation.endOffset,renderPanel(route,options));
   replaceOrInsert('data-assistant-style',head.sourceCodeLocation.endTag.startOffset,style);
   replaceOrInsert('data-assistant-script',body.sourceCodeLocation.endTag.startOffset,
