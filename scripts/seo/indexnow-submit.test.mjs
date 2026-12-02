@@ -69,6 +69,10 @@ test('current editorial collections are eligible and dynamic source edits select
 });
 
 test('shared regional brief and guide dependencies select their bounded page sets', () => {
+  const mobile = candidateURLs(['acquisition-mobile/geo/regional-mobile-offers.mjs']);
+  assert.equal(mobile.length, 7);
+  assert.ok(mobile.includes(ORIGIN + '/creation-application-mobile-annecy/'));
+  assert.throws(() => normalizedURL('/creation-application-mobile-ville-inconnue/'), /OUT_OF_SCOPE/);
   const regional = ['/creation-application-mobile-savoie/', '/creation-application-mobile-haute-savoie/'].map(route => ORIGIN + route).sort();
   for (const source of ['src/data/regional-application-briefs.ts', 'src/components/marketing/ApplicationRegionalBrief.astro']) assert.deepEqual(candidateURLs([source]), regional);
   for (const source of ['src/data/journalArticles.json', 'src/components/JournalListing.jsx']) assert.deepEqual(candidateURLs([source]), [ORIGIN + '/journal/']);

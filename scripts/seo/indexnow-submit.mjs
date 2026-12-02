@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import { parse } from 'parse5';
 import { editorialRoutes, editorialDependencies } from './indexnow-priority-routes.mjs';
+import { regionalMobileLocations } from '../../src/data/regional-mobile-locations.mjs';
 
 const exec = promisify(execFile);
 export const ORIGIN = 'https://flex-web.fr';
@@ -20,8 +21,10 @@ const regionalApplications = commercial.filter(route => /^\/creation-application
 const automationGuides = ['assistant-ia-interne-entreprise', 'connecter-demandes-crm', 'automatisation-ou-application-sur-mesure', 'taches-automatiser-pme'].map(slug => `/journal/${slug}/`);
 // Explicitly reviewed territory set; a template edit must never notify all 20k leaves.
 const reviewedTerritories = ['/territoires/', '/territoires/departements/38/', '/territoires/sites/montalieu-vercieu-38247/'];
-export const priorityRoutes = new Set(['/', '/about/', '/contact/', '/pricing/', '/journal/', '/realisations/', '/application-metier-sur-mesure/', ...commercial, '/en/pricing/', '/en/websites/', '/en/applications/', ...realizations, ...reviewedTerritories, ...editorialRoutes]);
+const localMobileOffers = Object.keys(regionalMobileLocations).map(slug => '/creation-application-mobile-' + slug + '/');
+export const priorityRoutes = new Set(['/', '/about/', '/contact/', '/pricing/', '/journal/', '/realisations/', '/application-metier-sur-mesure/', ...commercial, '/en/pricing/', '/en/websites/', '/en/applications/', ...realizations, ...reviewedTerritories, ...editorialRoutes, ...localMobileOffers]);
 const dependencies = new Map([
+  ['acquisition-mobile/geo/regional-mobile-offers.mjs', localMobileOffers],
   ...editorialDependencies,
   ['src/components/seo/national/TerritorySearch.astro', [reviewedTerritories[0]]],
   ['src/lib/seo/territorial-directory.mjs', [reviewedTerritories[0]]],
