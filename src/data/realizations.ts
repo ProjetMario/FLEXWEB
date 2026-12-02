@@ -1,7 +1,8 @@
 /** Descriptions limitées aux parcours observables ; aucun résultat commercial inventé. */
+import { mobileFaq, portfolioDate } from './geo/footnation-proof.mjs';
 export const realizations = [
   { slug: 'foot-nation', name: 'Foot Nation', category: 'Communauté football', href: 'https://www.foot-nation.com/', domain: 'foot-nation.com', image: 'foot-nation.jpg',
-    publishedOn: '2026-09-30', updatedOn: '2026-11-03', verifiedAt: '2026-11-03',
+    publishedOn: '2026-09-30', updatedOn: portfolioDate, verifiedAt: portfolioDate,
     title: 'Foot Nation : une plateforme autour du football',
     intro: 'Une plateforme qui rassemble plusieurs publics du football autour de profils et d’espaces dédiés. Ce projet illustre la différence entre présenter une activité et proposer un service en ligne.',
     need: 'Permettre à plusieurs publics de trouver leur place dans une même plateforme. Le besoin que le parcours public permet de comprendre : identifier son profil, s’inscrire puis accéder aux espaces adaptés.',
@@ -15,7 +16,7 @@ export const realizations = [
       { label: 'Parcours pour trouver un club', href: 'https://www.foot-nation.com/trouver-un-club-de-football', detail: 'Cette page explique le parcours de recherche et propose des liens vers les clubs et la création d’un profil.' },
     ],
     faq: [
-      { question: 'Cette réalisation prouve-t-elle une publication sur iOS ou Android ?', answer: 'Cette fiche porte sur une plateforme web et ses pages publiques. Elle ne revendique pas une publication sur l’App Store ou Google Play. Un projet mobile natif fait l’objet d’un périmètre et de tests distincts.' },
+      mobileFaq,
       { question: 'Puis-je demander une plateforme pour un autre domaine ?', answer: 'Oui. Entreprise ou particulier, décrivez les utilisateurs, leur première action et les informations à partager. Flex-Web étudie les écrans, les droits et les connexions nécessaires, puis établit un devis sur mesure.' },
     ],
     takeaway: 'Lorsqu’un projet comporte plusieurs types d’utilisateurs, le cadrage doit préciser leurs droits, leurs parcours et les informations visibles. Ces décisions précèdent le choix des écrans.',

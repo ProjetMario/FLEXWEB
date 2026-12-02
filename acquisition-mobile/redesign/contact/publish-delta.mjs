@@ -15,6 +15,7 @@ import {checkMobileTierPages} from '../../geo/check-mobile-tier.mjs';
 import {applyAssistantDelta,verifyEditorialSitemaps,checkAssistantNavigationCookies,receiptFile as assistantReceipt,titlePrefix as assistantTitle} from '../../assistant-offre/release.mjs';
 import {checkAssistantPages,protectedResponses} from '../../assistant-offre/check.mjs';
 import {checkReadingPages,checkFormBridge} from '../../language/http-check.mjs';
+import {applyPortfolioDelta, checkPortfolioPages, receiptFile as portfolioReceipt, titlePrefix as portfolioTitle} from '../../geo/portfolio-evidence-release.mjs';
 import {applyOfferAlternatesDelta, checkOfferAlternatesPages, receiptFile as alternatesReceipt, titlePrefix as alternatesTitle} from '../../geo/offer-alternates-release.mjs';
 import {applyContactDraftDelta,checkContactDraftAsset,receiptFile as draftReceipt,titlePrefix as draftTitle} from '../../language/contact-draft-release.mjs';
 import {checkPages as checkContactPages,checkSitemap} from './check-delta.mjs';
@@ -30,6 +31,7 @@ const scopes=new Map([
   ['--quote-growth', {file:growthReceipt, applyDelta:applyQuoteGrowthDelta, checkPages:checkQuoteGrowthPages, titlePrefix:growthTitle}],
   ['--contact-draft', {file:draftReceipt, applyDelta:applyContactDraftDelta, checkPages:checkContactDraftAsset, titlePrefix:draftTitle}],
   ['--assistant-offre', {file:assistantReceipt, applyDelta:applyAssistantDelta, checkPages:checkAssistantPages, titlePrefix:assistantTitle}],
+  ['--portfolio-evidence', {file:portfolioReceipt, applyDelta:applyPortfolioDelta, checkPages:checkPortfolioPages, titlePrefix:portfolioTitle}],
   ['--offer-alternates', {file:alternatesReceipt, applyDelta:applyOfferAlternatesDelta, checkPages:checkOfferAlternatesPages, titlePrefix:alternatesTitle}],
   ['--mobile-tier', {file:mobileTierReceipt, applyDelta:applyMobileTierDelta, checkPages:checkMobileTierPages, titlePrefix:mobileTierTitle}],
 ]);
@@ -63,7 +65,7 @@ await checkPages(url(draft.id),files,receipt);
 await checkReceiver();
 checkHead();
 const old=live.id===base.id;
-const verifyProtected = ['--assistant-offre', '--offer-alternates'].includes(scope);
+const verifyProtected = ['--assistant-offre', '--offer-alternates', '--portfolio-evidence'].includes(scope);
 const protectedBefore = verifyProtected && old ? await protectedResponses('https://flex-web.fr') : null;
 let candidate;
 const update=async path=>{const r=await request(path,{method:'POST'});await r.arrayBuffer();};

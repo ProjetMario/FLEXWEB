@@ -1,0 +1,7 @@
+---
+import FootNationCase from '../../../../acquisition-mobile/src/components/FootNationCase.astro';
+import profileImage from '../../../../acquisition-mobile/public/images/footnation/en-iphone-2.jpg?url';
+import searchImage from '../../../../acquisition-mobile/public/images/footnation/en-iphone-1.jpg?url';
+import { commercialQuoteHref } from '../../../data/commercialConversion';
+---
+<FootNationCase lang="en" images={[profileImage, searchImage]} quoteHref={commercialQuoteHref('application')} />

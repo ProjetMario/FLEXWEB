@@ -1,5 +1,6 @@
 // Public evidence shared by the Astro pages and the targeted update of an archived deployment.
 export const evidenceDate = '2026-11-30';
+export const footNationPaths = {fr: '/realisations/footnation/', en: '/en/case-studies/footnation/'};
 export const swissStore = {
   fr: 'https://apps.apple.com/ch/app/footnation-football-clubs/id6803557829?l=fr-FR',
   en: 'https://apps.apple.com/ch/app/footnation-soccer-football/id6803557829?l=en-GB',

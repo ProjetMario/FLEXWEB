@@ -73,11 +73,10 @@ function updateDate(xml, entry, date, index) {
   return result;
 }
 
-export function updateOfferSitemaps({route, date, childXML, indexXML}) {
+export function updatePageSitemaps({route, childPath, date, childXML, indexXML}) {
   assert.match(date, /^\d{4}-\d{2}-\d{2}$/);
   const day = new Date(date + 'T00:00:00Z');
   assert.ok(Number.isFinite(day.getTime()) && day.toISOString().slice(0, 10) === date, 'Date de publication invalide');
-  const childPath = offerSitemapPath(route);
   const offer = entryFor(childXML, route, false);
   const child = entryFor(indexXML, childPath, true);
   const updatedChild = updateDate(childXML, offer, date, false);
@@ -85,4 +84,8 @@ export function updateOfferSitemaps({route, date, childXML, indexXML}) {
     childXML: updatedChild,
     indexXML: updatedChild === childXML ? indexXML : updateDate(indexXML, child, date, true),
   };
+}
+
+export function updateOfferSitemaps(input) {
+  return updatePageSitemaps({...input, childPath:offerSitemapPath(input.route)});
 }
