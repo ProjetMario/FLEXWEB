@@ -1,26 +1,24 @@
-import { websiteOffers, pricingOptions } from '../pricing';
+import { websiteSupportDate, websiteSupportFr, websiteSupportEn } from './website-support.mjs';
+import { websiteOffers } from '../pricing';
 import { business } from '../business';
 import type { GeoPage } from './site';
 
 type AcquisitionPage = GeoPage & { updatedOn: string; breadcrumbLabel: string };
 const essential = websiteOffers.find(offer => offer.id === 'essentielle')!;
 const visibility = websiteOffers.find(offer => offer.id === 'visibilite')!;
-const maintenance = pricingOptions.find(option => option.id === 'maintenance')!;
 const price = (cents: number, lang: 'fr' | 'en') => new Intl.NumberFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', {
   style: 'currency', currency: 'EUR', maximumFractionDigits: 0,
 }).format(cents / 100);
 const basicFr = `${price(essential.setupCents, 'fr')} TTC`;
 const visibilityFr = `${price(visibility.setupCents, 'fr')} TTC`;
-const supportFr = `${price(maintenance.monthlyCents, 'fr')} TTC/mois`;
 const basicEn = `${price(essential.setupCents, 'en')} including French taxes`;
 const visibilityEn = `${price(visibility.setupCents, 'en')} including French taxes`;
-const supportEn = `${price(maintenance.monthlyCents, 'en')}/month including French taxes`;
 const email = (subject: string) => `mailto:${business.email}?subject=${encodeURIComponent(subject)}`;
 const updatedOn = '2026-11-03';
 
 export const frenchAcquisitionPages: AcquisitionPage[] = [
   {
-    path: '/creation-site-internet-pas-cher/', lang: 'fr', kind: 'service', service: 'site', updatedOn,
+    path: '/creation-site-internet-pas-cher/', lang: 'fr', kind: 'service', service: 'site', updatedOn: websiteSupportDate,
     breadcrumbLabel: 'Site internet à petit budget',
     title: `Site internet pas cher : un site vitrine à ${basicFr}`,
     description: `Un site vitrine jusqu’à 5 pages à ${basicFr} avec Flex-Web. Découvrez les fonctions incluses, les frais à prévoir et les limites avant de demander un devis.`,
@@ -47,7 +45,7 @@ export const frenchAcquisitionPages: AcquisitionPage[] = [
             ['Création du site vitrine', `${basicFr}, paiement unique`, 'Jusqu’à 5 pages et fonctions prévues au devis.'],
             ['Nom de domaine et hébergement', 'Précisés séparément au devis', 'Coût initial, renouvellement, titulaire du domaine et accès.'],
             ['Textes, photos et fonctions supplémentaires', 'Périmètre et éventuel coût à confirmer', 'Ce que vous fournissez et ce que Flex-Web doit produire.'],
-            ['Maintenance et modifications', `${supportFr}, option facultative`, 'Interventions, limites et conditions du suivi choisi.'],
+            ...websiteSupportFr.rows,
             ['Licences ou services tiers', 'Selon les outils retenus', 'Abonnements ou consommations à prévoir avant accord.'],
           ],
         },
@@ -87,7 +85,7 @@ export const frenchAcquisitionPages: AcquisitionPage[] = [
     faq: [
       { question: 'Un site internet pas cher peut-il être adapté aux téléphones ?', answer: `Oui. L’offre de site vitrine à ${basicFr} comprend l’affichage adapté aux téléphones et aux ordinateurs. Les pages et le parcours de contact sont vérifiés avant la publication prévue au devis.` },
       { question: `Le nom de domaine et l’hébergement sont-ils compris dans les ${price(essential.setupCents, 'fr')} ?`, answer: 'Ils sont précisés séparément au devis, avec leurs éventuels coûts récurrents. Le devis doit permettre de distinguer le prix de création, les renouvellements et les options retenues.' },
-      { question: 'Faut-il payer un abonnement tous les mois ?', answer: `Les options Flex-Web sont facultatives. La maintenance, les modifications et le suivi du référencement à ${supportFr} sont distincts du prix de création. Le domaine, l’hébergement ou des outils tiers peuvent néanmoins avoir des frais récurrents indiqués au devis.` },
+      { question: 'Faut-il payer un abonnement tous les mois ?', answer: websiteSupportFr.faq },
       { question: 'Puis-je commander comme particulier ?', answer: 'Oui. Décrivez votre projet par e-mail ou téléphone. Le besoin, le pays, les fonctions et les conditions sont étudiés avant de proposer un devis. Le formulaire professionnel reste une autre possibilité pour les entreprises.' },
       { question: 'Quel délai prévoir pour créer le site ?', answer: 'Le délai dépend du périmètre validé et de la disponibilité des textes, images et accès. Il est confirmé au devis. Une échéance souhaitée peut être indiquée dès le premier échange, sans constituer une date de livraison acceptée.' },
       { question: 'Le site apparaîtra-t-il dans les réponses des moteurs IA ?', answer: 'La structure et les informations publiques peuvent aider les moteurs à comprendre le site. Chaque moteur décide de son exploration, de son indexation et des sources qu’il cite. Aucune présence ou position n’est garantie.' },
@@ -172,7 +170,7 @@ export const frenchAcquisitionPages: AcquisitionPage[] = [
 
 export const englishAcquisitionPages: AcquisitionPage[] = [
   {
-    path: '/en/affordable-websites/', lang: 'en', kind: 'service', service: 'site', updatedOn,
+    path: '/en/affordable-websites/', lang: 'en', kind: 'service', service: 'site', updatedOn: websiteSupportDate,
     breadcrumbLabel: 'Affordable websites',
     title: `Affordable website creation: a brochure site for ${price(essential.setupCents, 'en')}`,
     description: `A brochure website of up to 5 pages for ${basicEn}. Compare included features, separate running costs and scope before requesting a quote.`,
@@ -199,7 +197,7 @@ export const englishAcquisitionPages: AcquisitionPage[] = [
             ['Brochure website creation', `${basicEn}, one-time payment`, 'Up to 5 pages and the functions agreed in the quote.'],
             ['Domain name and hosting', 'Specified separately in the quote', 'Initial cost, renewal, domain ownership and account access.'],
             ['Text, images and additional functions', 'Scope and any extra cost to confirm', 'What you supply and what Flex-Web will produce.'],
-            ['Maintenance and changes', `${supportEn}, optional`, 'Included work, limits and support terms.'],
+            ...websiteSupportEn.rows,
             ['Licences and third-party services', 'Depends on the tools selected', 'Subscriptions or usage charges to identify before agreement.'],
           ],
         },
@@ -239,7 +237,7 @@ export const englishAcquisitionPages: AcquisitionPage[] = [
     faq: [
       { question: 'Can an affordable website work well on phones?', answer: `Yes. The ${basicEn} brochure website includes a layout adapted to phones and computers. The agreed pages and contact journey are checked before publication.` },
       { question: `Are a domain name and hosting included in the ${price(essential.setupCents, 'en')} price?`, answer: 'They are specified separately in the quote, including any recurring costs. The quote should distinguish creation, renewals and the options you choose.' },
-      { question: 'Do I have to pay a monthly subscription?', answer: `Flex-Web options are optional. Maintenance, content changes and search visibility follow-up at ${supportEn} are separate from creation. A domain, hosting or third-party tools may still have recurring fees listed in the quote.` },
+      { question: 'Do I have to pay a monthly subscription?', answer: websiteSupportEn.faq },
       { question: 'Can I request a website as an individual?', answer: 'Yes. Describe your project by email or telephone. The need, country, functions and terms are reviewed before a quote is proposed. The professional enquiry form remains an alternative for businesses.' },
       { question: 'How long does website creation take?', answer: 'Timing depends on the agreed scope and the availability of content, images and access. It is confirmed in the quote. A preferred deadline can be shared in the first conversation, but is not an accepted delivery date.' },
       { question: 'Will AI search engines recommend my website?', answer: 'The structure and public information can help search systems understand the site. Each system decides what it crawls, indexes and cites. No appearance or position is guaranteed.' },

@@ -1,0 +1,38 @@
+{
+  "site": "5f0ec4e5-fe16-4ef3-8380-9b8aff26edbb",
+  "base": "6b109a91857119456854be61",
+  "edge": "636cfdc5652b03ceeb4bf3e9cb79b4724f81e93382df8ed52181af770741df9b",
+  "before": "f349fe421c5910b17c5a272ac962962f88511208",
+  "after": "37329064efd32673a223b3ffc21d7c3b6ca81344",
+  "changes": {
+    "/creation-site-internet-pas-cher/index.html": {
+      "from": "8e13a87e823a5b6b234f2cf942709d8f29b89f0d",
+      "to": "812fc7647ab11f4d4a872abe11baacfea811956e"
+    },
+    "/sitemaps/territoires-1.xml": {
+      "from": "c52eccdf7999529f321798e77b2194511e09ad94",
+      "to": "df0d7a66da5789224287a85b1a557634f8a44783"
+    },
+    "/en/affordable-websites/index.html": {
+      "from": "6b7b79a64e9ebdd5099eed761c75713288167888",
+      "to": "da2d6dedc532ef4e0250be53324929d5d124ecdc"
+    },
+    "/en/pricing/index.html": {
+      "from": "3a8f27440e56a0441ba526c932680f1e02244e14",
+      "to": "047e7695a367e9bdf843d87db8456480dfc54291"
+    },
+    "/sitemaps/english-1.xml": {
+      "from": "5466941bcb7f3ab6e4e6694f7334b055aed3a12d",
+      "to": "4d381103d5c4eff19e98348c611a0ad219cc2ac9"
+    },
+    "/guides/preparer-projet-site-internet/index.html": {
+      "from": "91885b532a287df57bb5179c409727ea7620249b",
+      "to": "165c74614e59825aef412cf00ddab0a19a5a9138"
+    },
+    "/sitemaps/principal-1.xml": {
+      "from": "9d7f85e24aba5e07e4ab33b0157c67cbec046db3",
+      "to": "c7e5866193c53026a585ce9a491b504d66d2a6d6"
+    }
+  },
+  "preview": "6b10a01e3775dd46dad0a810"
+}

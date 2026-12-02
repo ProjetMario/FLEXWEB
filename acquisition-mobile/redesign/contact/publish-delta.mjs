@@ -1,3 +1,4 @@
+import * as websiteSupport from '../../geo/website-support-release.mjs';
 import * as countryMenus from '../../language/country-menus-release.mjs';
 import {receiptFile as androidProofReceipt, applyAndroidProofDelta, checkAndroidProofPages, titlePrefix as androidProofTitle} from '../../geo/android-proof-release.mjs';
 import {receiptFile as metricsReceipt, applyMetricsDelta, checkMetricsPages, titlePrefix as metricsTitle} from '../../geo/regional-mobile-metrics-release.mjs';
@@ -39,6 +40,7 @@ const scopes=new Map([
   ['--offer-alternates', {file:alternatesReceipt, applyDelta:applyOfferAlternatesDelta, checkPages:checkOfferAlternatesPages, titlePrefix:alternatesTitle}],
   ['--english-local-enquiries', {file:localEnquiriesReceipt, applyDelta:applyEnglishLocalEnquiriesDelta, checkPages:checkEnglishLocalEnquiriesPages, titlePrefix:localEnquiriesTitle}],
   ['--savoie-guides', {file:savoieReceipt, applyDelta:applySavoieDelta, checkPages:checkSavoiePages, titlePrefix:savoieTitle}],
+  ['--website-support', {file:websiteSupport.receiptFile, applyDelta:websiteSupport.applyDelta, checkPages:websiteSupport.checkPages, titlePrefix:websiteSupport.titlePrefix}],
   ['--country-menus', {file:countryMenus.receiptFile, applyDelta:countryMenus.applyDelta, checkPages:countryMenus.checkPages, titlePrefix:countryMenus.titlePrefix}],
   ['--android-proof', {file:androidProofReceipt, applyDelta:applyAndroidProofDelta, checkPages:checkAndroidProofPages, titlePrefix:androidProofTitle}],
   ['--regional-mobile-metrics', {file:metricsReceipt, applyDelta:applyMetricsDelta, checkPages:checkMetricsPages, titlePrefix:metricsTitle}],
