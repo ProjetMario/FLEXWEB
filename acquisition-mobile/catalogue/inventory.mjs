@@ -170,8 +170,14 @@ function sameEntry(old,next){
 export function addCommuneAlternates(entries, pairs) {
   let changed = false;
   for (const entry of entries) {
-    const pair = pairs.get(entry.loc.slice(origin.length));
-    if (!pair) continue;
+    const path = entry.loc.slice(origin.length);
+    const pair = pairs.get(path);
+    if (!pair) {
+      if (entry.alternates && /^\/(?:territoires\/(?:sites|automatisation|applications|crm)|en\/locations\/(?:websites|ai-automation|applications|crm))\/[a-z0-9-]+-(?:\d{5}|2[ab]\d{3})\/$/.test(path)) {
+        throw new Error('Unmatched commune has existing alternates: ' + path);
+      }
+      continue;
+    }
     if (entry.alternates) {
       assert.deepEqual(entry.alternates, pair, 'Conflicting alternates: ' + entry.loc);
     } else {

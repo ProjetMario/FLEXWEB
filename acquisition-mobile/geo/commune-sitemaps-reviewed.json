@@ -1,0 +1,140 @@
+{
+  "sourceDeploy": "6b0ffb1e43151ef5051ac93d",
+  "pairs": 29980,
+  "counts": {
+    "sites": 4999,
+    "automatisation": 4999,
+    "applications": 9991,
+    "crm": 9991
+  },
+  "changes": {
+    "/sitemaps/english-ai-automation-1.xml": {
+      "from": "e898384c4644f60027ed924b8ed86891892f1757",
+      "to": "2edc575f4fe4e8c2096b49a08f8601431d690fb3"
+    },
+    "/sitemaps/english-ai-automation-2.xml": {
+      "from": "57e1046408d4bec4b77a5b8983c1327f4f1fc54b",
+      "to": "002f8801339f5af71437104f1e4eb18816c36c3b"
+    },
+    "/sitemaps/english-ai-automation-3.xml": {
+      "from": "2b3cdb919502e9032ca04cef82ef1e38ed4757c3",
+      "to": "b0eb117dbd5b7a5e2b4f1ae9539641cb6b449c71"
+    },
+    "/sitemaps/english-applications-1.xml": {
+      "from": "9f39e76979e81489970a59d28fe5784327879eb0",
+      "to": "760b8ef80c34537c466ae4d2e0897527dbe46c9d"
+    },
+    "/sitemaps/english-applications-2.xml": {
+      "from": "03a7907c2450bb7858464153bfbda7a04e661cbf",
+      "to": "3b5bc680e7f627d2cdbe5e0d087c1473f6a50efa"
+    },
+    "/sitemaps/english-applications-3.xml": {
+      "from": "ce70c9a6ea987d95609c91f9cdc1b14562b3e25f",
+      "to": "d686a8d3fcb35e9c72afeae79ed013d66babe7d7"
+    },
+    "/sitemaps/english-applications-4.xml": {
+      "from": "911e94a3aca8ed3afbc8df402b5e38e4ea1904ff",
+      "to": "92acc3624dbf623a2a2a2550f43d59aaf33e0511"
+    },
+    "/sitemaps/english-applications-5.xml": {
+      "from": "708a4421810823d714f7204ca5957f2715156c35",
+      "to": "0028abfc979b1a6f4da82eea5bb29a891a13432c"
+    },
+    "/sitemaps/english-crm-1.xml": {
+      "from": "47a9d6b6d2280202ced9ce8e7a91b7adb8a13143",
+      "to": "bc89b987bcc40bc0c8cdd52041d6710fe846155a"
+    },
+    "/sitemaps/english-crm-2.xml": {
+      "from": "8f38d0ea5c3d7a492b11bcf99ea4e1dade2e5dc6",
+      "to": "bcb5583e2933b7dab7bc2c635eb59e62d71070fc"
+    },
+    "/sitemaps/english-crm-3.xml": {
+      "from": "24e57964dff4a864be7156064a1106b381d93b34",
+      "to": "cc2eb636b6586a2f86eb1d150abb5f672835c080"
+    },
+    "/sitemaps/english-crm-4.xml": {
+      "from": "34e84b6b403ab8fb1ac073c90b828488ff096b19",
+      "to": "d58b2e5fa0d5364ded61dbfe48b8efa91d2fa23e"
+    },
+    "/sitemaps/english-crm-5.xml": {
+      "from": "448abe1f850c5d975c379887b5202695f03f7807",
+      "to": "80a6864270109e1d022c7bbaa00ee51469156177"
+    },
+    "/sitemaps/english-websites-1.xml": {
+      "from": "594a0d6db32aa1154298d44c9a6d14212e9a23e1",
+      "to": "fefc018d28e51f8c966dcbaf901668b39adb89bd"
+    },
+    "/sitemaps/english-websites-2.xml": {
+      "from": "2bc14972cc382275c1afaecbfca95cc57fd69832",
+      "to": "81fb5b6e0772eca3e7ef95aaf9601bb0460248da"
+    },
+    "/sitemaps/english-websites-3.xml": {
+      "from": "3a1120697ff6285bd315516b3b3bfc2980155094",
+      "to": "c0881e41989d4d8497db1c8a880f2ead8cc406f5"
+    },
+    "/sitemaps/fiches-applications-1.xml": {
+      "from": "248773c0e9a35f42a337dda4e2e2bf95816d177a",
+      "to": "0720e078521625e3070f5fb1f5cd4d33489d8b6d"
+    },
+    "/sitemaps/fiches-applications-2.xml": {
+      "from": "9f4712e1f14874385cf4efa8861761a8ee02b618",
+      "to": "79d90a5eec083417c5219dbb0c56c963a9b67a48"
+    },
+    "/sitemaps/fiches-applications-3.xml": {
+      "from": "6add8daaea77c0395521367ad78d35648e370a78",
+      "to": "f2cae18036e71283a2315ce6de7b8822afb55165"
+    },
+    "/sitemaps/fiches-applications-4.xml": {
+      "from": "ba43e3a3f0f634e53ea96240cac472a35b7b327d",
+      "to": "e4a61979a384bea9ebaeace49a217d7d0215a70e"
+    },
+    "/sitemaps/fiches-applications-5.xml": {
+      "from": "844e6fb5404fb75ea97975a502ed448b6f50667b",
+      "to": "101dbc93942e552f1b411bd6164470bd9280b375"
+    },
+    "/sitemaps/fiches-automatisation-1.xml": {
+      "from": "d8dd5f937591321b5ae9303a0526c02f73860464",
+      "to": "d2af6841b96b443ceadbb50acc1d4bd4dafade28"
+    },
+    "/sitemaps/fiches-automatisation-2.xml": {
+      "from": "2df9f296e7b9932179e467d9f862878502202ae2",
+      "to": "2804118fd81927ac2f2bd50627c985ac9a1ac806"
+    },
+    "/sitemaps/fiches-automatisation-3.xml": {
+      "from": "db88f9a99c6866cfc59a59099715539167207a67",
+      "to": "628346f7bbadfcfb84302e6dda8c6e79d04b3876"
+    },
+    "/sitemaps/fiches-crm-1.xml": {
+      "from": "ead10839bf8db09835834ac6880813d38d036cc1",
+      "to": "318998106a52346df19f851c0fa7fba59a436d6f"
+    },
+    "/sitemaps/fiches-crm-2.xml": {
+      "from": "25500674e5572db741bdd4fb8eb75afedb9da063",
+      "to": "cce88c344d284e665f99189a35893f2acb045d0c"
+    },
+    "/sitemaps/fiches-crm-3.xml": {
+      "from": "dc4248b99c9011d772f364149047b46a0d2f1136",
+      "to": "dd8cabc5ae7a0cf95a6ec892d74a37bf764a962c"
+    },
+    "/sitemaps/fiches-crm-4.xml": {
+      "from": "26f7c71dfed9bf112bc26b97b8581ce475edeac4",
+      "to": "0316fafa70fb3d9a29fac1439e9104bb5c927cb6"
+    },
+    "/sitemaps/fiches-crm-5.xml": {
+      "from": "145e92e47288056579c8a600d488bf26b09dcca2",
+      "to": "4652de539bd3a5d94b21cd54c3e255129a45d2f7"
+    },
+    "/sitemaps/fiches-sites-1.xml": {
+      "from": "49438a8ad4b62c0c2fcaaf03baaccd52cdad68a6",
+      "to": "7abde3848bcead5df49cfa20c441ace6a6166d46"
+    },
+    "/sitemaps/fiches-sites-2.xml": {
+      "from": "bbc176c36b57ec3ce27f5c91ba5c88fc67db4395",
+      "to": "530f746704c1124b12068c1eb3d51197eb83c5d5"
+    },
+    "/sitemaps/fiches-sites-3.xml": {
+      "from": "af4769ec1fde0f1dd3ad0d40db84bc02ebc878f4",
+      "to": "d5f145454684975e25d98cef681694eda8f101d2"
+    }
+  }
+}

@@ -19,16 +19,22 @@ export function buildCommuneSitemapDelta(documents) {
 
   const pairs = publishedCommunePairs(paths);
   const counts = Object.fromEntries(Object.keys(englishAxes).map(axis => [axis, 0]));
-  for (const [path, pair] of pairs) {
-    if (path === pair.fr) counts[path.split('/')[2]]++;
-  }
   const changes = new Map();
+  const actual = new Map();
   for (const [file, entries] of shards) {
     if (addCommuneAlternates(entries, pairs)) {
       const xml = serializeSitemap(entries);
       assert.deepEqual(parseSitemap(xml), entries, 'Sitemap metadata changed: ' + file);
       changes.set(file, xml);
     }
+    for (const entry of entries) {
+      const path = entry.loc.slice(origin.length);
+      if (pairs.has(path)) actual.set(path, entry.alternates);
+    }
   }
-  return {changes, pairs: pairs.size / 2, counts};
+  assert.deepEqual(actual, pairs, 'Incomplete or asymmetric commune language pairs');
+  for (const [path, pair] of actual) {
+    if (path === pair.fr) counts[path.split('/')[2]]++;
+  }
+  return {changes, pairs: actual.size / 2, counts};
 }

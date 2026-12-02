@@ -43,3 +43,12 @@ test('preserves sitemap metadata and order, including across shards, on repeat r
   assert.equal(buildCommuneSitemapDelta(new Map([...docs, ...changes])).changes.size, 0);
   assert.throws(() => buildCommuneSitemapDelta(new Map([...docs, ['/sitemaps/copy-1.xml', dated]])), /Duplicate sitemap URL/);
 });
+
+test('rejects stale annotations when a counterpart is absent or the area is not a commune', () => {
+  const missing = urlset([{url:fr, alternates:{fr, en}}]);
+  assert.throws(() => buildCommuneSitemapDelta(new Map([[frFile, missing]])), /Unmatched commune/);
+  const district = {fr:'/territoires/sites/uvea-98613/', en:'/en/locations/websites/uvea-98613/'};
+  const docs = new Map(Object.entries(district).map(([lang, url]) =>
+    [lang === 'fr' ? frFile : enFile, urlset([{url, alternates:district}])]));
+  assert.throws(() => buildCommuneSitemapDelta(docs), /Unmatched commune/);
+});

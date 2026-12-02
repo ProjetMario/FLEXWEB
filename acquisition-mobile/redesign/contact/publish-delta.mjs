@@ -18,12 +18,14 @@ import {checkReadingPages,checkFormBridge} from '../../language/http-check.mjs';
 import {applyOfferAlternatesDelta, checkOfferAlternatesPages, receiptFile as alternatesReceipt, titlePrefix as alternatesTitle} from '../../geo/offer-alternates-release.mjs';
 import {applyContactDraftDelta,checkContactDraftAsset,receiptFile as draftReceipt,titlePrefix as draftTitle} from '../../language/contact-draft-release.mjs';
 import {checkPages as checkContactPages,checkSitemap} from './check-delta.mjs';
+import {applyCommuneDelta, checkCommuneSitemaps, receiptFile as communeReceipt, titlePrefix as communeTitle} from '../../geo/commune-sitemaps-release.mjs';
 
 assert.equal(process.env.GITHUB_ACTIONS,'true');
 assert.equal(process.env.GITHUB_EVENT_NAME,'workflow_dispatch');
 assert.equal(process.env.GITHUB_REF,'refs/heads/main');
 assert.equal(process.env.GITHUB_REPOSITORY?.toLowerCase(),'projetmario/flexweb');
 const scopes=new Map([
+  ['--commune-sitemaps', {file:communeReceipt, applyDelta:applyCommuneDelta, checkPages:checkCommuneSitemaps, titlePrefix:communeTitle}],
   [undefined, {file:new URL('./delta-receipt.json',import.meta.url), applyDelta:applyPatch, checkPages:checkContactPages}],
   ['--language', {file:new URL('../../language/preview.json',import.meta.url), applyDelta:applyLanguageDelta, checkPages:checkReadingPages, titlePrefix:languageTitle}],
   ['--geo-pricing', {file:new URL('../../geo/preview.json',import.meta.url), applyDelta:applyGeoDelta, checkPages:checkGeoPages, titlePrefix:geoTitle}],
