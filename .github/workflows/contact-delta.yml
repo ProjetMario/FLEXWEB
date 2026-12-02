@@ -53,6 +53,7 @@ jobs:
           node --test acquisition-mobile/language/reading.test.mjs acquisition-mobile/language/search-reader-release.test.mjs
           npx playwright install --with-deps chromium
           node acquisition-mobile/language/search-reader-check.mjs "https://${APPROVED_PREVIEW}--flex-webb.netlify.app"
+          node acquisition-mobile/language/contact-draft-check.mjs https://flex-web.fr --local-reader
       - name: Vérifier les trois choix mobiles sur l’aperçu approuvé
         if: inputs.scope == 'mobile-tier'
         run: |
@@ -116,7 +117,9 @@ jobs:
         run: node acquisition-mobile/language/contact-draft-check.mjs https://flex-web.fr
       - name: Vérifier la langue des moteurs et des visiteurs en production
         if: inputs.scope == 'search-reader'
-        run: node acquisition-mobile/language/search-reader-check.mjs https://flex-web.fr
+        run: |
+          node acquisition-mobile/language/search-reader-check.mjs https://flex-web.fr
+          node acquisition-mobile/language/contact-draft-check.mjs https://flex-web.fr
       - name: Vérifier les trois choix mobiles en production
         if: inputs.scope == 'mobile-tier'
         run: node acquisition-mobile/scripts/verify-mobile-quote-offer.mjs https://flex-web.fr
