@@ -23,9 +23,11 @@ const automationGuides = ['assistant-ia-interne-entreprise', 'connecter-demandes
 // Explicitly reviewed territory set; a template edit must never notify all 20k leaves.
 const reviewedTerritories = ['/territoires/', '/territoires/departements/38/', '/territoires/sites/montalieu-vercieu-38247/'];
 const localMobileOffers = Object.keys(regionalMobileLocations).map(slug => '/creation-application-mobile-' + slug + '/');
-export const priorityRoutes = new Set(['/', '/about/', '/contact/', '/pricing/', '/journal/', '/realisations/', '/application-metier-sur-mesure/', ...commercial, '/en/pricing/', '/en/websites/', '/en/applications/', ...realizations, ...reviewedTerritories, ...editorialRoutes, ...localMobileOffers, ...androidProofRoutes]);
+export const priorityRoutes = new Set(['/', '/about/', '/contact/', '/pricing/', '/journal/', '/realisations/', '/application-metier-sur-mesure/', ...commercial, '/en/pricing/', '/en/websites/', '/en/applications/', ...realizations, ...reviewedTerritories, ...editorialRoutes, ...localMobileOffers]);
+// The supplemental Astro project supplies additional pages in the verified Netlify deployment.
+const deployedPriorityRoutes = new Set([...priorityRoutes, ...androidProofRoutes]);
 const dependencies = new Map([
-  ['acquisition-mobile/src/data/android-proof.mjs', androidProofRoutes],
+  ['acquisition-mobile/src/data/android-proof.mjs', androidProofRoutes.filter(route => priorityRoutes.has(route))],
   ['acquisition-mobile/geo/regional-mobile-offers.mjs', localMobileOffers],
   ...editorialDependencies,
   ['src/components/seo/national/TerritorySearch.astro', [reviewedTerritories[0]]],
@@ -44,18 +46,19 @@ const dependencies = new Map([
   ['src/pages/realisations/[slug].astro', realizations],
   ['src/data/realizations.ts', ['/realisations/', ...realizations]],
 ]);
-const eligible = pathname => priorityRoutes.has(pathname) || /^\/journal\/[a-z0-9-]+\/$/.test(pathname);
+const eligible = (pathname, routes = priorityRoutes) => routes.has(pathname) || /^\/journal\/[a-z0-9-]+\/$/.test(pathname);
 
-export function normalizedURL(value) {
+export function normalizedURL(value, routes = priorityRoutes) {
   if (typeof value !== 'string' || /[\s\\]/.test(value)) throw Error('INVALID_URL');
   const url = new URL(value, ORIGIN);
-  if (url.origin !== ORIGIN || url.username || url.password || url.search || url.hash || !eligible(url.pathname)) throw Error('OUT_OF_SCOPE_URL');
+  if (url.origin !== ORIGIN || url.username || url.password || url.search || url.hash || !eligible(url.pathname, routes)) throw Error('OUT_OF_SCOPE_URL');
   return url.href;
 }
 
-export function candidateURLs(files, cmsRoutes = [], explicit = []) {
+export function candidateURLs(files, cmsRoutes = [], explicit = [], { verifiedDeployment = false } = {}) {
   if (explicit.length) {
-    const selected = [...new Set(explicit.map(normalizedURL))].sort();
+    const eligibleRoutes = verifiedDeployment ? deployedPriorityRoutes : priorityRoutes;
+    const selected = [...new Set(explicit.map(route => normalizedURL(route, eligibleRoutes)))].sort();
     if (selected.length > MAX_URLS) throw Error('TOO_MANY_PRIORITY_URLS');
     return selected;
   }
@@ -69,7 +72,7 @@ export function candidateURLs(files, cmsRoutes = [], explicit = []) {
     }
   }
   for (const route of cmsRoutes) if (eligible(route)) routes.add(route);
-  const urls = [...new Set([...routes].map(normalizedURL))].sort();
+  const urls = [...new Set([...routes].map(route => normalizedURL(route)))].sort();
   if (urls.length > MAX_URLS) throw Error('TOO_MANY_PRIORITY_URLS');
   return urls;
 }
@@ -164,7 +167,8 @@ export async function runIndexNow({ root = process.cwd(), env = process.env, fet
     report.files = files;
     report.previousCodeCommit = publication.previousCodeCommit;
     report.codeCommit = publication.codeCommit;
-    report.candidates = candidateURLs(files, rendered.changedRoutes || [], verifiedDelta?.routes ?? (env.INDEXNOW_URLS || '').split(',').map(value => value.trim()).filter(Boolean));
+    const requested = verifiedDelta?.routes ?? (env.INDEXNOW_URLS || '').split(',').map(value => value.trim()).filter(Boolean);
+    report.candidates = candidateURLs(files, rendered.changedRoutes || [], requested, { verifiedDeployment: Boolean(verifiedDelta) });
     const verified = [];
     for (const url of report.candidates) {
       try {

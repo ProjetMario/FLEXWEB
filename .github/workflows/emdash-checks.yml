@@ -108,6 +108,10 @@ jobs:
       - run: npm run cms:test
       - run: node --test acquisition-mobile/catalogue/*.test.mjs acquisition-mobile/catalogue/audit/*.test.mjs
       - run: node --test scripts/seo/indexnow-submit.test.mjs
+      - name: Validate the supplemental mobile pages against the Android proof
+        run: |
+          (cd acquisition-mobile && ../node_modules/.bin/astro build --outDir "$RUNNER_TEMP/footnation-mobile")
+          node acquisition-mobile/geo/check-android-proof-build.mjs "$RUNNER_TEMP/footnation-mobile"
       - run: node --test acquisition-mobile/geo/regional-mobile-*.test.mjs acquisition-mobile/geo/android-proof*.test.mjs
       - run: node --test acquisition-mobile/geo/offer-alternates*.test.mjs acquisition-mobile/geo/offer-referrals.test.mjs acquisition-mobile/geo/english-local-enquiries*.test.mjs
   cms-runtime:
