@@ -1,0 +1,22 @@
+{
+  "site": "5f0ec4e5-fe16-4ef3-8380-9b8aff26edbb",
+  "base": "6b0ffb1e43151ef5051ac93d",
+  "edge": "dd84b8cdf594f0d20db38d9b4d040cc11d970a992713e1d044adca737b0746f0",
+  "before": "5a5ced38fcbacb48ec7c9f801bece4ce8e6605e9",
+  "after": "b5560b2960390dffeda1bd2d9ee7f74cdaa5f9e9",
+  "changes": {
+    "/realisations/index.html": {
+      "from": "2e1651eda1eaf40d9b90fbd412aa5f2284ac5a74",
+      "to": "7df936c8e7a9ea5837b57544407757cc10595181"
+    },
+    "/realisations/foot-nation/index.html": {
+      "from": "50745c6c5a116737defbfbaf48a0ef611182e635",
+      "to": "c675c1ba98e58a18fa329d7ddef06b62ac99348e"
+    },
+    "/sitemaps/principal-1.xml": {
+      "from": "6b62d836a8d04b5b03414659f2d314a45b605c86",
+      "to": "96cea4f51b65cd3e5ad71d9ede8f880e816ac182"
+    }
+  },
+  "preview": "6b0ffee396b67c7efe5c794c"
+}

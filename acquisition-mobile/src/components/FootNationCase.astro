@@ -1,10 +1,9 @@
 ---
-import {swissStore, evidenceDate} from '../data/mobile-evidence.mjs';
+import {swissStore, evidenceDate, footNationPaths as paths} from '../data/mobile-evidence.mjs';
 import MobileLayout from './MobileLayout.astro';
 
-interface Props { lang: 'fr' | 'en' }
-const { lang } = Astro.props;
-const paths = { fr: '/realisations/footnation/', en: '/en/case-studies/footnation/' };
+interface Props { lang: 'fr' | 'en'; images?: [string, string]; quoteHref?: string }
+const { lang, images = [2, 1].map(n => '/images/footnation/' + lang + '-iphone-' + n + '.jpg'), quoteHref = '/demarrer/application/' } = Astro.props;
 const appLinks = {
   fr: 'https://apps.apple.com/fr/app/footnation-football-clubs/id6803557829',
   ch: swissStore[lang],
@@ -69,7 +68,6 @@ const publicationDate = '2026-11-23';
 const reviewedLabel = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'fr-FR', {dateStyle:'long',timeZone:'UTC'}).format(new Date(evidenceDate));
 const mainStore = lang === 'fr' ? appLinks.fr : appLinks.ca;
 const home = lang === 'fr' ? '/' : '/en/';
-const images = [2, 1].map(n => '/images/footnation/' + lang + '-iphone-' + n + '.jpg');
 const crumbs = [[copy.home,home],[copy.applications,copy.service],['FootNation',path]];
 const schema = [
   {
@@ -86,7 +84,7 @@ const schema = [
   }
 ];
 ---
-<MobileLayout lang={lang} title={copy.title} description={copy.description} path={path} alternates={paths} schema={schema} image={images[0]} imageAlt={copy.shots[0]}>
+<MobileLayout lang={lang} title={copy.title} description={copy.description} path={path} alternates={paths} schema={schema} image={images[0]} imageAlt={copy.shots[0]} quoteHref={quoteHref}>
   <article class="case">
     <nav aria-label={copy.crumb} class="crumbs"><a href={home}>{copy.home}</a><span aria-hidden="true">/</span><a href={copy.service}>{copy.applications}</a><span aria-hidden="true">/</span><span aria-current="page">FootNation</span></nav>
     <header>
@@ -112,7 +110,7 @@ const schema = [
     <section class="stores"><h2>{copy.distribution}</h2><ul>{Object.values(appLinks).map((href,i) => <li><a href={href}>{copy.countries[i]}</a></li>)}</ul></section>
     <section class="next">
       <h2>{copy.scope}</h2><p>{copy.transfer}</p><p>{copy.price}</p>
-      <div class="links"><a class="cta" href="/demarrer/application/" data-conversion-event="quote_click" data-conversion-service="application">{copy.consult}</a><a href={copy.service}>{copy.serviceLink}</a></div>
+      <div class="links"><a class="cta" href={quoteHref} data-conversion-event="quote_click" data-conversion-service="application">{copy.consult}</a><a href={copy.service}>{copy.serviceLink}</a></div>
     </section>
     <a class="about" href="/about/">{copy.about}</a>
   </article>

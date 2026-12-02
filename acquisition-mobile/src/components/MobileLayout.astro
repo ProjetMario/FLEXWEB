@@ -8,9 +8,9 @@ import PostalAddress from '../../../src/components/global/PostalAddress.jsx';
 interface Props {
   lang: 'fr' | 'en'; title: string; description: string; path: string;
   alternates: Record<string, string>; schema?: Record<string, unknown>[];
-  image?: string; imageAlt?: string;
+  image?: string; imageAlt?: string; quoteHref?: string;
 }
-const {lang, title, description, path, alternates, schema = [], image = '/logo.png', imageAlt = 'Flex-Web'} = Astro.props;
+const {lang, title, description, path, alternates, schema = [], image = '/logo.png', imageAlt = 'Flex-Web', quoteHref = '/demarrer/application/'} = Astro.props;
 const site = 'https://flex-web.fr';
 const absolute = (path: string) => new URL(path, site).href;
 const english = lang === 'en';
@@ -57,7 +57,7 @@ const json = JSON.stringify({'@context':'https://schema.org','@graph':graph}).re
 <header class="site-header"><div class="site-bar">
   <a href={home} class="brand" aria-label={english ? 'Flex-Web home' : 'Accueil Flex-Web'}><img src="/logo.png" alt="" width="44" height="44"/>Flex-Web</a>
   <nav class="desktop" aria-label={english ? 'Main navigation' : 'Navigation principale'}>{nav.map(([name,url])=><a href={url}>{name}</a>)}</nav>
-  <a class="quote" href="/demarrer/application/" data-conversion-event="quote_click" data-conversion-service="application">{quote}</a>
+  <a class="quote" href={quoteHref} data-conversion-event="quote_click" data-conversion-service="application">{quote}</a>
   <details class="menu"><summary>Menu</summary><nav aria-label={english ? 'Mobile navigation' : 'Navigation mobile'}>{nav.map(([name,url])=><a href={url}>{name}</a>)}</nav></details>
 </div></header>
 <main id="content"><slot/></main>

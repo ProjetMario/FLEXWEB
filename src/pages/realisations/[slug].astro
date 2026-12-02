@@ -9,8 +9,12 @@ const url = `https://flex-web.fr/realisations/${project.slug}/`;
 const verifiedAt = project.verifiedAt;
 const verifiedAtLabel = new Intl.DateTimeFormat('fr-FR', {dateStyle:'long', timeZone:'Europe/Paris'}).format(new Date(`${verifiedAt}T12:00:00Z`));
 const emailHref = `mailto:contact@flex-web.fr?subject=${encodeURIComponent(`Projet similaire à ${project.name} — ${project.service === 'application' ? 'application' : 'site internet'}`)}`;
+const sources = [
+  ...project.evidence.map(item => item.href),
+  ...project.faq.flatMap(item => 'links' in item ? item.links.filter(link => link.href.startsWith('https://')).map(link => link.href) : []),
+];
 const schemas = [
-  { '@type':'Article', '@id':url+'#article', headline:project.title, description:project.intro, url, inLanguage:'fr', datePublished:project.publishedOn, dateModified:project.updatedOn, author:{'@id':'https://flex-web.fr/#organization'}, publisher:{'@id':'https://flex-web.fr/#organization'}, image:`https://flex-web.fr/images/showcase/${project.image}`, mainEntityOfPage:url, citation:project.evidence.map(item=>item.href) },
+  { '@type':'Article', '@id':url+'#article', headline:project.title, description:project.intro, url, inLanguage:'fr', datePublished:project.publishedOn, dateModified:project.updatedOn, author:{'@id':'https://flex-web.fr/#organization'}, publisher:{'@id':'https://flex-web.fr/#organization'}, image:`https://flex-web.fr/images/showcase/${project.image}`, mainEntityOfPage:url, citation:sources },
   { '@type':'WebPage', '@id':url, url, name:project.title, description:project.intro, inLanguage:'fr', dateModified:project.updatedOn, isPartOf:{'@id':'https://flex-web.fr/#website'}, mainEntity:{'@id':url+'#article'} },
   {'@type':'BreadcrumbList', itemListElement:[{name:'Accueil',item:'https://flex-web.fr/'},{name:'Réalisations',item:'https://flex-web.fr/realisations/'},{name:project.name,item:url}].map((item,i)=>({'@type':'ListItem',position:i+1,...item}))},
   { '@type':'FAQPage', '@id':url+'#questions', mainEntity:project.faq.map(item=>({'@type':'Question',name:item.question,acceptedAnswer:{'@type':'Answer',text:item.answer}})) },
@@ -36,7 +40,7 @@ const schemas = [
 <h3>Trois questions pour votre propre projet</h3><ul>{project.projectQuestions.map(question => <li>{question}</li>)}</ul>
 <p>Cette présentation décrit les fonctionnalités publiques observées. Le site peut évoluer ; ses statistiques de trafic et ses résultats commerciaux ne sont pas présentés ici.</p>
 <p><a href={project.href} target="_blank" rel="noopener noreferrer">Explorer {project.domain} ↗</a></p>
-<section id="questions"><h2>Questions pour votre projet</h2>{project.faq.map(item=><details><summary>{item.question}</summary><p>{item.answer}</p></details>)}</section>
+<section id="questions"><h2>Questions pour votre projet</h2>{project.faq.map(item=><details><summary>{item.question}</summary><p>{item.answer}</p>{'links' in item && <ul>{item.links.map(link => <li><a href={link.href}>{link.label}</a></li>)}</ul>}</details>)}</section>
 <aside><h2>Et pour votre projet ?</h2><p>Entreprise ou particulier, précisez les utilisateurs, les contenus disponibles et les outils que vous souhaitez connecter. Flex-Web est basé en Savoie et accompagne les projets en France et en Suisse. Les autres demandes francophones à distance sont étudiées avant accord. Le périmètre, le calendrier et le prix sont confirmés dans un devis avant paiement.</p><a class="cta" href={emailHref} data-conversion-event="email_click" data-conversion-service={project.service}>Décrire mon projet par e-mail</a><p>Vous préférez échanger de vive voix ? <a href="tel:+33757830262" data-conversion-event="phone_click" data-conversion-service={project.service}>07 57 83 02 62</a>.</p><p><a href={commercialQuoteHref(project.service)} data-conversion-event="quote_click" data-conversion-service={project.service}>Remplir le formulaire de devis professionnel</a></p><p><a href={project.servicePath}>{project.serviceLabel}</a> · <a href="/automatisation-ia/">Relier le site à vos tâches quotidiennes</a> · <a href="/francophonie/">Préparer un projet à distance</a>{project.service === 'site' && <> · <a href="/creation-site-internet-pas-cher/">Définir un site avec un petit budget</a></>}</p></aside>
 </article><StructuredData schemas={schemas} />
 </BaseLayout>
