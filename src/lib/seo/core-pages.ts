@@ -8,6 +8,7 @@ import { geoUpdatedOn } from "../../data/geo/site";
 import { getCollection } from "astro:content";
 import journalData from "../../data/journalArticles.json";
 import { isIndexableMobileLocation, mobileLocationPath } from "../../data/location-indexing";
+import { regionalMobileLocations, regionalMobileOffersReviewed } from "../../data/regional-mobile-locations.mjs";
 
 import { realizations } from "../../data/realizations";
 
@@ -35,8 +36,9 @@ const updatedPages: Record<string, string> = {
   "/automatisation-ia-haute-savoie/": "2026-10-28",
   "/creation-site-internet-savoie/": "2026-10-01",
   "/creation-site-internet-haute-savoie/": "2026-10-01",
-  "/creation-application-mobile-savoie/": "2026-10-01",
-  "/creation-application-mobile-haute-savoie/": "2026-10-01",
+  ...Object.fromEntries(Object.keys(regionalMobileLocations).map(slug => [
+    "/creation-application-mobile-" + slug + "/", regionalMobileOffersReviewed,
+  ])),
   "/realisations/foot-nation/": "2026-09-30",
   "/realisations/2savoie-immo/": "2026-09-30",
   "/realisations/serrurier73/": "2026-09-30",
