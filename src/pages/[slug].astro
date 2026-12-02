@@ -8,7 +8,7 @@ import StructuredData from "../components/seo/StructuredData.astro";
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import { quoteEntryRoutes, renderQuoteEntry } from "../../acquisition-mobile/geo/quote-entry.mjs";
 import { regionalMobileCopy, regionalMobileOfferSchema, regionalMobileQuote, renderRegionalMobileOffers } from "../../acquisition-mobile/geo/regional-mobile-offers.mjs";
-import { citedWebsiteRoutes, websiteQuote, websiteTierQuote, websiteDrawerStyle } from "../../acquisition-mobile/src/data/cited-website-quotes.mjs";
+import { citedWebsiteRoutes, websiteQuote, websiteTierQuote } from "../../acquisition-mobile/src/data/cited-website-quotes.mjs";
 import { priceTiers } from "../../acquisition-mobile/src/data/pricing.mjs";
 
 import { isIndexableMobileLocation, mobileDestination, mobileLocationPath, localApplicationContent } from "../data/location-indexing";
@@ -466,7 +466,9 @@ if (faqSchema) {
 
   <Fragment slot="head">
     <StructuredData schemas={schemas} />
-    {isCitedWebsite && <style is:inline data-cited-quote-menu set:html={websiteDrawerStyle} />}
+    {isCitedWebsite && <style is:inline data-cited-quote-menu>
+      .site-navigation:has(#mobile-navigation) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+    </style>}
   </Fragment>
 {["creation-site-internet-savoie", "creation-site-internet-haute-savoie"].includes(data.slug) && <ProjectEvidence service={isMobile ? "application" : "site"} />}
 </BaseLayout>

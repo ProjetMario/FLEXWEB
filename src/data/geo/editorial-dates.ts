@@ -16,7 +16,6 @@ export const editorialDates: Record<string, string> = {
     '/creation-site-internet/', '/creation-application-mobile/', '/pricing/',
     '/en/websites/', '/en/applications/', '/en/pricing/',
   ].map(path => [path, offersReviewed])),
-  ...Object.fromEntries(citedWebsiteRoutes.map((path: string) => [path, websiteQuoteRevision])),
   ...Object.fromEntries(androidProofRoutes.map((path: string) => [path, androidProofDate])),
 };
 
@@ -24,5 +23,5 @@ export const previouslyReviewedDates: Record<string, string> = {
   '/creation-site-internet-chambery/': '2026-11-05',
   '/creation-site-internet-annecy/': '2026-11-05',
   '/creation-site-internet-savoie/': '2026-11-05',
-  '/creation-site-internet-vevey/': '2026-11-01',
+  ...Object.fromEntries(citedWebsiteRoutes.map((path: string) => [path, websiteQuoteRevision])),
 };
