@@ -1,0 +1,70 @@
+{
+  "site": "5f0ec4e5-fe16-4ef3-8380-9b8aff26edbb",
+  "base": "6b107a27f5d1a26175f63744",
+  "edge": "636cfdc5652b03ceeb4bf3e9cb79b4724f81e93382df8ed52181af770741df9b",
+  "before": "7dc49bda5159e57be6ddebb62b908bec03f8942a",
+  "after": "83e5b0c8b2da17b5794ad8f393d36d84c43a9543",
+  "changes": {
+    "/realisations/footnation/index.html": {
+      "from": "77e99bc2aadac20a8cec09dd21d14a9c1eae5b4f",
+      "to": "ed59a599401ad5cbdf85f21506838944fe7971ff"
+    },
+    "/applications/android/index.html": {
+      "from": "eaa25fbecf5d3758794ff9c9dfb9d47c46869eda",
+      "to": "2cd606e6a554268c55f13ebb579920064fb14770"
+    },
+    "/creation-application-mobile/index.html": {
+      "from": "3785cd5708611014fbda5ecc2efa733276d4e9d7",
+      "to": "4e6205b5eb2a699c45c673d395d5698e3879e767"
+    },
+    "/applications/suisse-romande/index.html": {
+      "from": "989bb13a08e7e2c82bbdd8473e27785e1c2ce950",
+      "to": "aa282c70a1a3ed4da7b0c5f4eeb71b13731cfa98"
+    },
+    "/applications/belgique-francophone/index.html": {
+      "from": "f9c073470ff04dbebf54203c7fd9efd0ed3b5339",
+      "to": "2d05905c68dcc1f914eae4fb8db19210cfefe177"
+    },
+    "/sitemaps/principal-1.xml": {
+      "from": "b4afc9c63875a4a33f844c8bb5437117c0d2c46d",
+      "to": "9d7f85e24aba5e07e4ab33b0157c67cbec046db3"
+    },
+    "/en/case-studies/footnation/index.html": {
+      "from": "a91025bf245a97fedad70a36c16b45bb3239ad7f",
+      "to": "40a09aa56e1b30246232e2ba94c230f4d9afb38c"
+    },
+    "/en/applications/android/index.html": {
+      "from": "79b269677a86c87c0cefd62a8920050c2ac0903e",
+      "to": "120b5116ca9476a2b5f3df0771ef3e85bbf994d0"
+    },
+    "/en/applications/index.html": {
+      "from": "456844d09dd148dd59c13f52af3373f93f6e20be",
+      "to": "aae3436e609612f3e95a4b9c3006ed24b7a67387"
+    },
+    "/sitemaps/english-1.xml": {
+      "from": "eba9ce5623ed2393dbbea2b65308ea4d94d62d0a",
+      "to": "5466941bcb7f3ab6e4e6694f7334b055aed3a12d"
+    },
+    "/llms.txt": {
+      "from": "ce98d3e24272d5385ac482eb5e103457f11d2537",
+      "to": "76b81dd1613c9d5d31eaa08483d8f56a55798e4f"
+    },
+    "/llms-full.txt": {
+      "from": "58470eed3ce72a48140ff79eb181e575f59a0cfd",
+      "to": "6a97dbcbdbe7d5e5962621c7b0545787233811dc"
+    },
+    "/ai-overview.txt": {
+      "from": "ce98d3e24272d5385ac482eb5e103457f11d2537",
+      "to": "76b81dd1613c9d5d31eaa08483d8f56a55798e4f"
+    },
+    "/language-assets/data/fr-en/page-11dc5432fd85edec.json": {
+      "from": "32fa827c87d6d471415817bb5208d7514ffddae4",
+      "to": "3b0560e01c4eb62bc2459262f2ca58ae8205e57d"
+    },
+    "/language-assets/data/fr-en/page-3b07fe9bfcebd693.json": {
+      "from": "e02d9428e868aa0ccb29d236259e9c5c22341486",
+      "to": "0090272a6055fb63f0d1eeb6be10f2ee74880362"
+    }
+  },
+  "preview": "6b107e05eaba1cce7b3266f3"
+}

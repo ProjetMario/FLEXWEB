@@ -1,6 +1,8 @@
 ---
-import {mobilePages, updated} from '../../../../src/data/mobile.mjs';
+import {androidProofDate, renderAndroidProof} from '../../../../src/data/android-proof.mjs';
+import {mobilePages} from '../../../../src/data/mobile.mjs';
 
+const reviewed = new Intl.DateTimeFormat('fr-FR', {dateStyle:'long', timeZone:'UTC'}).format(new Date(androidProofDate));
 const {faq} = mobilePages.find(page => page.id === 'hub' && page.lang === 'fr');
 const budgets = [
   {name: 'Essentielle', price: '1 990 à 4 990 €', scope: 'Un parcours simple et ses fonctions indispensables.'},
@@ -37,6 +39,7 @@ const budgets = [
       {budgets.map(({name,price,scope}) => <div><dt>{name}</dt><dd>{scope}</dd><dd class="mobile-range">{price}</dd></div>)}
     </dl>
     <p class="offer-note">L’hébergement, les comptes de boutique et les services tiers éventuels sont détaillés au devis. Selon vos besoins, deux options de suivi sont proposées&nbsp;: maintenance à 49 € TTC/mois, ou CRM, automatisation et référencement à 99 € TTC/mois.</p>
+    <Fragment set:html={renderAndroidProof('/creation-application-mobile/')} />
     <a class="offer-link" href="/applications/prix/">Comprendre le prix d’une application <span aria-hidden="true">→</span></a>
   </div>
 </section>
@@ -80,7 +83,7 @@ const budgets = [
       <a class="offer-link" href="mailto:contact@flex-web.fr?subject=Applications%20mobiles" data-conversion-event="email_click" data-conversion-service="application">Écrire à Flex-Web</a>
       <a class="offer-link" href="tel:+33757830262" data-conversion-event="phone_click" data-conversion-service="application">+33 7 57 83 02 62</a>
     </div>
-    <p class="offer-note">Révisé par Flex-Web le <time datetime={updated}>23 novembre 2026</time>.</p>
+    <p class="offer-note">Révisé par Flex-Web le <time datetime={androidProofDate}>{reviewed}</time>.</p>
   </div>
 </section>
 

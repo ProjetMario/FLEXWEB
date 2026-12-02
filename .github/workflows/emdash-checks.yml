@@ -108,7 +108,7 @@ jobs:
       - run: npm run cms:test
       - run: node --test acquisition-mobile/catalogue/*.test.mjs acquisition-mobile/catalogue/audit/*.test.mjs
       - run: node --test scripts/seo/indexnow-submit.test.mjs
-      - run: node --test acquisition-mobile/geo/regional-mobile-*.test.mjs
+      - run: node --test acquisition-mobile/geo/regional-mobile-*.test.mjs acquisition-mobile/geo/android-proof*.test.mjs
       - run: node --test acquisition-mobile/geo/offer-alternates*.test.mjs acquisition-mobile/geo/offer-referrals.test.mjs acquisition-mobile/geo/english-local-enquiries*.test.mjs
   cms-runtime:
     runs-on: ubuntu-latest

@@ -69,6 +69,10 @@ test('current editorial collections are eligible and dynamic source edits select
 });
 
 test('shared regional brief and guide dependencies select their bounded page sets', () => {
+  const proofPages = ['/applications/android/', '/en/applications/android/', '/creation-application-mobile/',
+    '/en/applications/', '/applications/suisse-romande/', '/applications/belgique-francophone/',
+    '/realisations/footnation/', '/en/case-studies/footnation/'];
+  assert.deepEqual(candidateURLs(['acquisition-mobile/src/data/android-proof.mjs']), proofPages.map(route => ORIGIN + route).sort());
   const mobile = candidateURLs(['acquisition-mobile/geo/regional-mobile-offers.mjs']);
   assert.equal(mobile.length, 7);
   assert.ok(mobile.includes(ORIGIN + '/creation-application-mobile-annecy/'));

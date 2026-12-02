@@ -1,3 +1,4 @@
+import { androidProofDate, androidProofRoutes } from '../../../acquisition-mobile/src/data/android-proof.mjs';
 import { offersReviewed } from './offer-summary.mjs';
 
 // Dates correspond to editorial revisions, independently of the build date.
@@ -14,6 +15,7 @@ export const editorialDates: Record<string, string> = {
     '/creation-site-internet/', '/creation-application-mobile/', '/pricing/',
     '/en/websites/', '/en/applications/', '/en/pricing/',
   ].map(path => [path, offersReviewed])),
+  ...Object.fromEntries(androidProofRoutes.map((path: string) => [path, androidProofDate])),
 };
 
 export const previouslyReviewedDates: Record<string, string> = {

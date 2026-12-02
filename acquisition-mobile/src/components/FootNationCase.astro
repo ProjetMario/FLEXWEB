@@ -1,5 +1,6 @@
 ---
-import {swissStore, evidenceDate} from '../data/mobile-evidence.mjs';
+import {androidProofDate, androidProofFor, renderAndroidProof} from '../data/android-proof.mjs';
+import {swissStore} from '../data/mobile-evidence.mjs';
 import MobileLayout from './MobileLayout.astro';
 
 interface Props { lang: 'fr' | 'en' }
@@ -64,10 +65,12 @@ const copy = {
 
 const site = 'https://flex-web.fr';
 const path = paths[lang];
+const proof = androidProofFor(path);
 const url = site + path;
 const publicationDate = '2026-11-23';
-const reviewedLabel = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'fr-FR', {dateStyle:'long',timeZone:'UTC'}).format(new Date(evidenceDate));
+const reviewedLabel = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'fr-FR', {dateStyle:'long',timeZone:'UTC'}).format(new Date(androidProofDate));
 const mainStore = lang === 'fr' ? appLinks.fr : appLinks.ca;
+const stores = [mainStore, proof.href];
 const home = lang === 'fr' ? '/' : '/en/';
 const images = [2, 1].map(n => '/images/footnation/' + lang + '-iphone-' + n + '.jpg');
 const crumbs = [[copy.home,home],[copy.applications,copy.service],['FootNation',path]];
@@ -75,10 +78,10 @@ const schema = [
   {
     '@context':'https://schema.org', '@type':'Article', '@id':url + '#article',
     mainEntityOfPage:url, headline:copy.headline, description:copy.description, inLanguage:lang,
-    datePublished:publicationDate, dateModified:evidenceDate, image:images.map(img => site + img),
+    datePublished:publicationDate, dateModified:androidProofDate, image:images.map(img => site + img),
     author:{'@type':'Organization',name:'Flex-Web',url:site+'/about/'},
-    publisher:{'@type':'Organization',name:'Flex-Web',url:site+'/'}, citation:mainStore,
-    about:{'@type':'MobileApplication',name:'FootNation',operatingSystem:'iOS, iPadOS',applicationCategory:'SportsApplication',url:mainStore,publisher:{'@type':'Organization',name:'FLEX IMMO'}}
+    publisher:{'@type':'Organization',name:'Flex-Web',url:site+'/'}, citation:stores,
+    about:{'@type':'MobileApplication',name:'FootNation',operatingSystem:['iOS','iPadOS','Android'],downloadUrl:stores,applicationCategory:'SportsApplication',url:mainStore,publisher:{'@type':'Organization',name:'FLEX IMMO'}}
   },
   {
     '@context':'https://schema.org','@type':'BreadcrumbList','@id':url+'#breadcrumbs',
@@ -94,7 +97,7 @@ const schema = [
       <p class="intro">{copy.intro}</p>
       <p>{copy.authorship}</p>
       <a class="source" href={mainStore}>{copy.app}</a>
-      <p class="date">{copy.reviewed} <time datetime={evidenceDate}>{reviewedLabel}</time></p>
+      <p class="date">{copy.reviewed} <time datetime={androidProofDate}>{reviewedLabel}</time></p>
     </header>
     <section class="gallery">
       <h2>{copy.gallery}</h2>
@@ -109,7 +112,7 @@ const schema = [
         {copy.steps.map(([heading, text]) => <div class="step"><h3>{heading}</h3><p>{text}</p></div>)}
       </section>
     </div>
-    <section class="stores"><h2>{copy.distribution}</h2><ul>{Object.values(appLinks).map((href,i) => <li><a href={href}>{copy.countries[i]}</a></li>)}</ul></section>
+    <section class="stores"><h2>{copy.distribution}</h2><p>{proof.appleLabel}</p><ul>{Object.values(appLinks).map((href,i) => <li><a href={href}>{copy.countries[i]}</a></li>)}</ul><Fragment set:html={renderAndroidProof(path)} /></section>
     <section class="next">
       <h2>{copy.scope}</h2><p>{copy.transfer}</p><p>{copy.price}</p>
       <div class="links"><a class="cta" href="/demarrer/application/" data-conversion-event="quote_click" data-conversion-service="application">{copy.consult}</a><a href={copy.service}>{copy.serviceLink}</a></div>

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {parse} from 'parse5';
 import {applyMobileBudgetLinks,applyOfferPricing,mobileBudgetLinkRoutes,offerPriceRoutes} from './price-comparison.mjs';
+import {androidProofFor, renderAndroidProof} from '../../src/data/android-proof.mjs';
 import {priceTiers} from '../../src/data/pricing.mjs';
 import {makeDictionary} from '../../../public/language-assets/dictionary.mjs';
 import {readFile} from 'node:fs/promises';
@@ -11,13 +12,20 @@ const collect = (node,predicate) => [...(predicate(node)?[node]:[]),...(node.chi
 const attr = (node,key)=>node.attrs?.find(a=>a.name===key)?.value;
 
 for(const route of offerPriceRoutes) test('Public price comparison '+route,()=>{
-  const html=applyOfferPricing(template,route);
+  const original=template.replace('</main>',renderAndroidProof(route)+'</main>');
+  const html=applyOfferPricing(original,route);
   assert.equal(applyOfferPricing(html,route),html,'Reapplying must be stable');
   assert.equal(applyOfferPricing(html.replace('price-list','old-list'),route),html,'Refresh previous prices and markup');
   const doc=parse(html), pricing=route.endsWith('/pricing/');
   const kinds=pricing?['web','mobile']:[route.includes('application')?'mobile':'web'];
   const lang=route.startsWith('/en/')?'en':'fr';
   assert.equal(collect(doc,n=>n.tagName==='h1').length,1);
+  const androidProof = collect(doc, n => attr(n,'data-footnation-android-proof') !== undefined);
+  assert.equal(androidProof.length, !pricing && kinds[0] === 'mobile' ? 1 : 0);
+  if (androidProof.length) {
+    assert.equal(attr(androidProof[0].parentNode,'aria-labelledby'),'fw-prices-mobile');
+    assert.equal(attr(collect(androidProof[0],n=>n.tagName==='a')[0],'href'), androidProofFor(route).href);
+  }
   const lists=collect(doc,n=>attr(n,'class')==='fw-price-list');
   assert.equal(lists.length,kinds.length);
   for(const [i,kind] of kinds.entries()) {

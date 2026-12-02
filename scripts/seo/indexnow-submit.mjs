@@ -1,3 +1,4 @@
+import {androidProofRoutes} from '../../acquisition-mobile/src/data/android-proof.mjs';
 import { execFile } from 'node:child_process';
 import { readFile, mkdir, rename, writeFile } from 'node:fs/promises';
 import { promisify } from 'node:util';
@@ -22,8 +23,9 @@ const automationGuides = ['assistant-ia-interne-entreprise', 'connecter-demandes
 // Explicitly reviewed territory set; a template edit must never notify all 20k leaves.
 const reviewedTerritories = ['/territoires/', '/territoires/departements/38/', '/territoires/sites/montalieu-vercieu-38247/'];
 const localMobileOffers = Object.keys(regionalMobileLocations).map(slug => '/creation-application-mobile-' + slug + '/');
-export const priorityRoutes = new Set(['/', '/about/', '/contact/', '/pricing/', '/journal/', '/realisations/', '/application-metier-sur-mesure/', ...commercial, '/en/pricing/', '/en/websites/', '/en/applications/', ...realizations, ...reviewedTerritories, ...editorialRoutes, ...localMobileOffers]);
+export const priorityRoutes = new Set(['/', '/about/', '/contact/', '/pricing/', '/journal/', '/realisations/', '/application-metier-sur-mesure/', ...commercial, '/en/pricing/', '/en/websites/', '/en/applications/', ...realizations, ...reviewedTerritories, ...editorialRoutes, ...localMobileOffers, ...androidProofRoutes]);
 const dependencies = new Map([
+  ['acquisition-mobile/src/data/android-proof.mjs', androidProofRoutes],
   ['acquisition-mobile/geo/regional-mobile-offers.mjs', localMobileOffers],
   ...editorialDependencies,
   ['src/components/seo/national/TerritorySearch.astro', [reviewedTerritories[0]]],
