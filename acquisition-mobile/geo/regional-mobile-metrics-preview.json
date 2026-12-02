@@ -1,0 +1,38 @@
+{
+  "site": "5f0ec4e5-fe16-4ef3-8380-9b8aff26edbb",
+  "base": "6b106c897a4fa6bb686d1340",
+  "edge": "636cfdc5652b03ceeb4bf3e9cb79b4724f81e93382df8ed52181af770741df9b",
+  "before": "d8cc0409dda9101e10baaac12d01138a513686b4",
+  "after": "7dc49bda5159e57be6ddebb62b908bec03f8942a",
+  "changes": {
+    "/creation-application-mobile-aix-les-bains/index.html": {
+      "from": "67dff6d02cfb3b5ed4751ac6f52e2e9df7e33ced",
+      "to": "37d033156ff10e513f3012e3bbb1b36a0179f433"
+    },
+    "/creation-application-mobile-albertville/index.html": {
+      "from": "28243850b91251a5f301a118087627b625cad4dc",
+      "to": "a4fb9cdf9c3cd6e6172e664308b48f0855a8af76"
+    },
+    "/creation-application-mobile-annecy/index.html": {
+      "from": "0f14c5503ce1b7715379a9b3d4bdad5c14059ff9",
+      "to": "ba00b3d0f1ac7bb964a6b3550bc1e8992deb51e4"
+    },
+    "/creation-application-mobile-chambery/index.html": {
+      "from": "a5815920a71b03588285bfad9d043fac601c3dc2",
+      "to": "8fc7ae29f55345565ba58ce89491b73c49d7f3f5"
+    },
+    "/creation-application-mobile-haute-savoie/index.html": {
+      "from": "3443d9671c0bae0dbe7c4d3dcf2324fe5f378c44",
+      "to": "e00bf3ea323d47c342af64cbc886a570938461f7"
+    },
+    "/creation-application-mobile-sallanches/index.html": {
+      "from": "f9e9e387071da08c6d8e03a8fe53df63b75c1224",
+      "to": "d8e8938a812357a6f0351ffc6ea1d73fda38e1d2"
+    },
+    "/creation-application-mobile-savoie/index.html": {
+      "from": "13377d9f2722ff677f408ff909bc9a227b036aac",
+      "to": "cf3737e210668a7e38a16364ad932e1b06569204"
+    }
+  },
+  "preview": "6b106ffff5ef96f1a1f3830e"
+}

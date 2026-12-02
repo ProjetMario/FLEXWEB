@@ -9,7 +9,7 @@ on:
       scope:
         description: Correctif à publier
         type: choice
-        options: [contact, geo-pricing, quote-growth, contact-draft, mobile-tier, assistant-offre, offer-alternates, english-local-enquiries, savoie-guides, regional-mobile]
+        options: [contact, geo-pricing, quote-growth, contact-draft, mobile-tier, assistant-offre, offer-alternates, english-local-enquiries, savoie-guides, regional-mobile, regional-mobile-metrics]
         default: contact
 permissions:
   contents: read
@@ -85,11 +85,18 @@ jobs:
           node --test acquisition-mobile/geo/regional-mobile-*.test.mjs
           npx playwright install --with-deps chromium
           node acquisition-mobile/geo/check-regional-mobile-offers.mjs "https://${APPROVED_PREVIEW}--flex-webb.netlify.app"
+      - name: Tester les clics régionaux et le consentement en aperçu
+        if: inputs.scope == 'regional-mobile-metrics'
+        run: |
+          node --test acquisition-mobile/geo/offer-referrals.test.mjs acquisition-mobile/geo/regional-mobile-metrics.test.mjs
+          npx playwright install --with-deps chromium
+          node acquisition-mobile/geo/check-regional-mobile-metrics.mjs "https://${APPROVED_PREVIEW}--flex-webb.netlify.app"
       - name: Vérifier les empreintes et publier le correctif seul
         env:
           PATCH_SCOPE: ${{ inputs.scope }}
         run: |
           args=()
+          if [[ "$PATCH_SCOPE" == regional-mobile-metrics ]]; then args+=(--regional-mobile-metrics); fi
           if [[ "$PATCH_SCOPE" == regional-mobile ]]; then args+=(--regional-mobile); fi
           if [[ "$PATCH_SCOPE" == savoie-guides ]]; then args+=(--savoie-guides); fi
           if [[ "$PATCH_SCOPE" == english-local-enquiries ]]; then args+=(--english-local-enquiries); fi
@@ -105,6 +112,9 @@ jobs:
         run: |
           node acquisition-mobile/geo/check-savoie-guides.mjs https://flex-web.fr
           node acquisition-mobile/geo/check-savoie-guide-reading.mjs https://flex-web.fr
+      - name: Tester les clics régionaux et le consentement en production
+        if: inputs.scope == 'regional-mobile-metrics'
+        run: node acquisition-mobile/geo/check-regional-mobile-metrics.mjs https://flex-web.fr
       - name: Vérifier le parcours mobile régional en production
         if: inputs.scope == 'regional-mobile'
         run: node acquisition-mobile/geo/check-regional-mobile-offers.mjs https://flex-web.fr
