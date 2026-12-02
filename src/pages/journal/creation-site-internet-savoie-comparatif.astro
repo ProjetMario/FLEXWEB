@@ -1,15 +1,17 @@
 ---
 import BaseLayout from "../../layout/BaseLayout.astro";
 import StructuredData from "../../components/seo/StructuredData.astro";
+import { priceTiers } from "../../../acquisition-mobile/src/data/pricing.mjs";
 
 const siteUrl = "https://flex-web.fr";
 const canonical = `${siteUrl}/journal/creation-site-internet-savoie-comparatif/`;
 const title = "Création de site internet en Savoie : comment choisir son prestataire ?";
 const description = "Les critères pour comparer une agence web en Savoie : périmètre, délais, SEO local, preuves, propriété du site, suivi CRM et demande de devis.";
-const modified = "2026-10-13";
+const published = "2026-10-13";
+const modified = "2026-12-02";
 const schemas = [
   { "@type": "WebPage", "@id": canonical, url: canonical, name: title, description, inLanguage: "fr-FR", isPartOf: { "@id": `${siteUrl}/#website` } },
-  { "@type": "Article", "@id": `${canonical}#article`, mainEntityOfPage: { "@id": canonical }, headline: title, description, dateModified: modified, datePublished: modified, author: { "@id": `${siteUrl}/#organization` }, publisher: { "@id": `${siteUrl}/#organization` } },
+  { "@type": "Article", "@id": `${canonical}#article`, mainEntityOfPage: { "@id": canonical }, headline: title, description, dateModified: modified, datePublished: published, author: { "@id": `${siteUrl}/#organization` }, publisher: { "@id": `${siteUrl}/#organization` } },
   { "@type": "BreadcrumbList", itemListElement: [
     { "@type": "ListItem", position: 1, name: "Accueil", item: `${siteUrl}/` },
     { "@type": "ListItem", position: 2, name: "Journal", item: `${siteUrl}/journal/` },
@@ -23,7 +25,7 @@ const schemas = [
     <nav aria-label="Fil d’Ariane" class="mb-8 text-sm" style="color: var(--color-text-muted)">
       <a href="/">Accueil</a><span class="mx-2">/</span><a href="/journal/">Journal</a><span class="mx-2">/</span><span>{title}</span>
     </nav>
-    <p class="text-sm font-medium" style="color: var(--color-accent)">Guide vérifié le 13 octobre 2026</p>
+    <p class="text-sm font-medium" style="color: var(--color-accent)">Guide vérifié le <time datetime={modified}>2 décembre 2026</time></p>
     <h1 class="mt-4 text-4xl font-semibold tracking-tight lg:text-5xl" style="color: var(--color-text)">{title}</h1>
     <p class="mt-6 text-lg leading-relaxed" style="color: var(--color-text-muted)">{description}</p>
 
@@ -33,8 +35,15 @@ const schemas = [
     </section>
 
     <div class="mt-12 space-y-7 text-lg leading-relaxed" style="color: var(--color-text)">
-      <h2 class="text-2xl font-semibold tracking-tight">1. Comparer le périmètre, pas seulement le tarif</h2>
-      <p>Demandez le nombre de pages, les contenus inclus, le formulaire, les images, le nom de domaine, l’hébergement, les éventuels outils tiers et les modifications prévues. FLEX-WEB publie un site vitrine simple à <strong>299 € TTC</strong> et une offre site et référencement SEO/IA à <strong>590 € TTC</strong>. La mise en place du CRM et des automatisations est proposée à <strong>990 € TTC</strong> ; le devis confirme le périmètre avant engagement.</p>
+      <h2 class="text-2xl font-semibold tracking-tight">1. Mettre les deux devis sur la même base</h2>
+      <p>Envoyez le même descriptif aux prestataires. Pour chaque proposition, relevez les pages livrées, la personne qui rédige les textes, la prise en charge du domaine et de l’hébergement, les modifications incluses et les frais des outils tiers. Comparez le total à la livraison puis le coût d’une année de fonctionnement selon vos besoins.</p>
+      <p>Voici les prix TTC publiés par Flex-Web pour situer son propre devis en Savoie. Pour connaître les tarifs d’un autre prestataire, demandez-lui une proposition écrite sur le même périmètre.</p>
+      <ul class="list-disc space-y-2 pl-6">
+        {priceTiers.web.map(tier => (
+          <li><strong>{tier.name.fr} · {tier.price.fr}</strong>. {tier.scope.fr}</li>
+        ))}
+      </ul>
+      <p>Le <a class="underline" href="/journal/combien-coute-site-internet-savoie/">guide des prix d’un site en Savoie</a> détaille le paiement de la création et les options de suivi. Demandez aussi comment récupérer le domaine, les accès administrateur et vos contenus si vous changez de prestataire.</p>
 
       <h2 class="text-2xl font-semibold tracking-tight">2. Vérifier le SEO local</h2>
       <p>Une page locale utile précise la zone réellement desservie, les prestations, les moyens de contact et les preuves disponibles. Elle doit avoir un titre distinct, une URL stable, une structure lisible et des liens vers les services correspondants. Une liste de communes sans contenu propre ne remplace pas ce travail.</p>

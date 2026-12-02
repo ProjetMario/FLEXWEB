@@ -1,12 +1,15 @@
 ---
 import BaseLayout from "../../layout/BaseLayout.astro";
 import StructuredData from "../../components/seo/StructuredData.astro";
+import { priceTiers } from "../../../acquisition-mobile/src/data/pricing.mjs";
+import { pricingOptions } from "../../data/pricing";
 
 const title = "Création de site internet pour artisan en Haute-Savoie";
 const description =
   "Pourquoi et comment créer un site internet quand on est artisan en Haute-Savoie ? Conseils pratiques pour gagner en visibilité locale et capter de nouveaux clients.";
 const canonicalUrl = "https://flex-web.fr/journal/site-internet-artisan-haute-savoie/";
 const published = "2026-07-22";
+const modified = "2026-12-02";
 
 const webPageSchema = {
   "@type": "WebPage",
@@ -33,7 +36,7 @@ const articleSchema = {
     url: "https://flex-web.fr/creation-site-internet/",
   },
   datePublished: published,
-  dateModified: "2026-09-24",
+  dateModified: modified,
   image: "https://flex-web.fr/logo.png",
 };
 
@@ -64,7 +67,7 @@ const schemas = [webPageSchema, articleSchema, breadcrumbSchema];
     </h1>
 
     <p class="mt-4 text-sm" style="color: var(--color-text-muted)">
-      Publié le {published} · Mis à jour le 24 septembre 2026
+      Publié le {published} · Mis à jour le <time datetime={modified}>2 décembre 2026</time>
     </p>
 
     <section class="mt-8 rounded-2xl p-6" style="background-color: var(--color-surface)">
@@ -78,7 +81,7 @@ const schemas = [webPageSchema, articleSchema, breadcrumbSchema];
 
     <div class="mt-12 space-y-6 text-lg leading-relaxed" style="color: var(--color-text)">
       <p>
-        Pour un artisan en Haute-Savoie, avoir un site internet n'est plus un luxe. C'est un outil de prospection au quotidien. Voici comment en tirer parti sans y passer des heures.
+        Avant de demander un devis, notez les trois questions qui reviennent lors des appels. Un menuisier peut par exemple préciser s’il réalise de la pose ou du sur-mesure, dans quelles communes il se déplace et quels éléments lui envoyer pour une première estimation.
       </p>
 
       <h2 class="text-2xl font-semibold tracking-tight" style="color: var(--color-text)">
@@ -113,15 +116,25 @@ const schemas = [webPageSchema, articleSchema, breadcrumbSchema];
         Le référencement local
       </h2>
       <p>
-        Pour les artisans, le référencement local est essentiel. Pensez à créer ou optimiser votre fiche Google Business Profile, à utiliser vos villes d'intervention dans votre contenu et à demander des avis à vos clients satisfaits.
+        Pour les artisans, le référencement local est essentiel. Pensez à créer ou optimiser votre fiche Google Business Profile, à utiliser vos villes d'intervention dans votre contenu et à inviter vos clients à décrire leur expérience.
       </p>
 
       <h2 class="text-2xl font-semibold tracking-tight" style="color: var(--color-text)">
         Combien ça coûte ?
       </h2>
-      <p>
-        Chez FLEX-WEB, le site vitrine jusqu’à 5 pages est à 299 € TTC. Le site de 5 pages et plus avec référencement SEO et IA pour Google, Bing et les principaux moteurs est à 590 € TTC. L’offre à 990 € TTC met en place un CRM pour les contacts, devis, factures et le suivi client avec l’automatisation des tâches répétitives. Ces offres sont payées une seule fois après validation du devis. Maintenance, modifications et suivi du référencement : 49 € TTC/mois en option. Suivi du CRM, des automatisations, du référencement et des dernières technologies (veille et recommandations) : 99 € TTC/mois en option, distinct de l’installation. La rentabilité dépend de vos marges et des demandes effectivement transformées en chantiers ; elle ne peut pas être garantie.
-      </p>
+      <p>Flex-Web propose trois formules de création. Pour choisir, partez de ce que vous voulez pouvoir faire lorsqu’un client vous découvre ou vous écrit.</p>
+      <ul class="list-disc space-y-2 pl-6">
+        {priceTiers.web.map(tier => (
+          <li><strong>{tier.name.fr} · {tier.price.fr}</strong>. {tier.scope.fr}</li>
+        ))}
+      </ul>
+      <p>La création se paie une fois. Le devis précise qui fournit les photos de chantier, qui rédige les pages et comment sont facturés le nom de domaine et l’hébergement. Si vous souhaitez un suivi après la livraison, deux options mensuelles sont publiées.</p>
+      <ul class="list-disc space-y-2 pl-6">
+        {pricingOptions.map(option => (
+          <li>{option.id === "maintenance" ? "Maintenance et modifications" : option.name} · {(option.monthlyCents / 100).toLocaleString("fr-FR")} € TTC par mois.</li>
+        ))}
+      </ul>
+      <p>Pour préparer votre demande, consultez le <a class="underline" href="/journal/combien-coute-site-internet-savoie/">guide des prix de création d’un site</a>. La <a class="underline" href="/realisations/serrurier73/">réalisation Serrurier 73</a> illustre la présentation de services et la prise de contact pour un artisan en Savoie.</p>
 
       <h2 class="text-2xl font-semibold tracking-tight" style="color: var(--color-text)">
         Suivre les demandes après la mise en ligne
@@ -144,7 +157,7 @@ const schemas = [webPageSchema, articleSchema, breadcrumbSchema];
         FLEX-WEB crée des sites internet pour artisans et PME en Haute-Savoie.
       </p>
       <a
-        href="/contact/"
+        href="/demarrer/?service=site"
         class="mt-6 inline-flex items-center justify-center rounded-full px-8 py-3 text-base font-medium text-white transition hover:opacity-90"
         style="background-color: var(--color-accent)"
       >

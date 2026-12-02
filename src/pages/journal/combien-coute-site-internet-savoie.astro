@@ -1,12 +1,34 @@
 ---
 import BaseLayout from "../../layout/BaseLayout.astro";
 import StructuredData from "../../components/seo/StructuredData.astro";
+import { priceTiers } from "../../../acquisition-mobile/src/data/pricing.mjs";
+import { crmSupport, money, websiteSupport } from "../../data/geo/site";
 
 const title = "Combien coûte un site internet en Savoie ?";
-const description =
-  "Site jusqu’à 5 pages à 299 € TTC, SEO et IA dès 5 pages à 590 € TTC, installation CRM et automatisation à 990 € TTC : les tarifs FLEX-WEB en Savoie.";
+const [essentielle, business, premium] = priceTiers.web;
+const premiumPrice = premium.price.fr.replace(/^Dès /, "dès ");
+const description = `En Savoie, comparez les sites Flex-Web à ${essentielle.price.fr}, ${business.price.fr} et ${premiumPrice}. Que comprend chaque formule et quels frais prévoir ensuite ?`;
 const canonicalUrl = "https://flex-web.fr/journal/combien-coute-site-internet-savoie/";
 const published = "2026-07-22";
+const updated = "2026-12-02";
+const faq = [
+  {
+    question: "Le prix de création est-il payé chaque mois ?",
+    answer: "La création se paie une seule fois après validation du devis. Les éventuels renouvellements du domaine, de l’hébergement ou de services tiers sont détaillés dans le devis. Vous choisissez séparément les options de suivi.",
+  },
+  {
+    question: "Quelle formule choisir pour être trouvé près de Chambéry ?",
+    answer: `Si vos clients cherchent plusieurs prestations, la formule ${business.name.fr} à ${business.price.fr} permet de structurer les pages autour de ces recherches. Indiquez vos interventions réelles, les communes desservies et comment vous joindre. Chaque moteur décide ensuite quelles pages afficher.`,
+  },
+  {
+    question: "Comment chiffrer une boutique en ligne ?",
+    answer: "Précisez le nombre de produits, leurs variantes, les modes de paiement et les règles de livraison ou de retrait. Une boutique avec panier et gestion des commandes fait l’objet d’un devis spécifique.",
+  },
+  {
+    question: "Quand mon site pourra-t-il être mis en ligne ?",
+    answer: "Indiquez votre date d’ouverture ou de lancement, les textes et photos déjà prêts et la personne chargée de les valider. Flex-Web confirme le calendrier dans le devis après avoir examiné ces éléments et les fonctionnalités demandées.",
+  },
+];
 
 const webPageSchema = {
   "@type": "WebPage",
@@ -33,7 +55,7 @@ const articleSchema = {
     url: "https://flex-web.fr/creation-site-internet/",
   },
   datePublished: published,
-  dateModified: "2026-10-01",
+  dateModified: updated,
   image: "https://flex-web.fr/logo.png",
 };
 
@@ -46,7 +68,18 @@ const breadcrumbSchema = {
   ],
 };
 
-const schemas = [webPageSchema, articleSchema, breadcrumbSchema];
+const faqSchema = {
+  "@type": "FAQPage",
+  "@id": `${canonicalUrl}#faq`,
+  isPartOf: { "@id": canonicalUrl },
+  mainEntity: faq.map(({ question, answer }) => ({
+    "@type": "Question",
+    name: question,
+    acceptedAnswer: { "@type": "Answer", text: answer },
+  })),
+};
+
+const schemas = [webPageSchema, articleSchema, breadcrumbSchema, faqSchema];
 ---
 
 <BaseLayout title={title} description={description}>
@@ -64,111 +97,80 @@ const schemas = [webPageSchema, articleSchema, breadcrumbSchema];
     </h1>
 
     <p class="mt-4 text-sm" style="color: var(--color-text-muted)">
-      Publié le {published} · Mis à jour le <time datetime="2026-10-01">1 octobre 2026</time>
+      Publié le <time datetime={published}>22 juillet 2026</time> · Mis à jour le <time datetime={updated}>2 décembre 2026</time>
     </p>
 
     <section class="mt-8 rounded-2xl p-6" style="background-color: var(--color-surface)">
       <h2 class="text-xl font-semibold tracking-tight" style="color: var(--color-text)">
-        Réponse rapide
+        Quel budget prévoir chez Flex-Web ?
       </h2>
       <p class="mt-3 leading-relaxed" style="color: var(--color-text-muted)">
-        Chez FLEX-WEB, un site vitrine jusqu’à 5 pages coûte 299 € TTC. Le site de 5 pages et plus avec référencement SEO et IA est à 590 € TTC. La mise en place d’un CRM et l’automatisation des tâches répétitives sont proposées à 990 € TTC. Chaque offre est payée une seule fois après validation du devis. La maintenance avec modifications et suivi du référencement à 49 € TTC/mois et le suivi du CRM, des automatisations, du référencement et des dernières technologies (veille et recommandations) à 99 € TTC/mois restent facultatifs.
+        Pour présenter votre activité en Savoie, Flex-Web propose un site vitrine jusqu’à cinq pages à {essentielle.price.fr}.
+        Comptez {business.price.fr} si vous souhaitez structurer vos contenus pour la recherche web et IA.
+        La formule {premium.name.fr}, {premiumPrice}, relie le site à votre logiciel de suivi client (CRM).
+        Ces tarifs couvrent la création en paiement unique. Le devis précise les pages, les fonctions et les frais à prévoir après la mise en ligne.
       </p>
     </section>
 
     <div class="mt-12 space-y-6 text-lg leading-relaxed" style="color: var(--color-text)">
-      <p>
-        Voici comment lire les offres FLEX-WEB pour un projet en Savoie. Ces montants sont nos tarifs publiés ; ils ne représentent pas une moyenne des prix pratiqués par toutes les agences.
-      </p>
-
-      <h2 class="text-2xl font-semibold tracking-tight" style="color: var(--color-text)">
-        Résumé des tarifs FLEX-WEB
-      </h2>
+      <h2 class="text-2xl font-semibold tracking-tight">Quelle formule correspond à votre projet ?</h2>
       <div class="overflow-x-auto">
         <table class="w-full border-collapse text-left text-sm">
+          <caption class="sr-only">Les trois formules de création de site internet de Flex-Web</caption>
           <thead>
             <tr>
-              <th class="border p-3" style="border-color: var(--color-border); background-color: var(--color-surface)">Offre</th>
-              <th class="border p-3" style="border-color: var(--color-border); background-color: var(--color-surface)">Pour quel besoin ?</th>
-              <th class="border p-3" style="border-color: var(--color-border); background-color: var(--color-surface)">Prix TTC</th>
+              <th scope="col" class="border p-3" style="border-color: var(--color-border); background-color: var(--color-surface)">Formule</th>
+              <th scope="col" class="border p-3" style="border-color: var(--color-border); background-color: var(--color-surface)">Prestation</th>
+              <th scope="col" class="border p-3" style="border-color: var(--color-border); background-color: var(--color-surface)">Prix de création</th>
             </tr>
           </thead>
           <tbody>
-            <tr><th scope="row" class="border p-3" style="border-color: var(--color-border)">Site vitrine</th><td class="border p-3" style="border-color: var(--color-border)">Présenter une activité jusqu’à 5 pages et recevoir des demandes.</td><td class="border p-3" style="border-color: var(--color-border)">299 €</td></tr>
-            <tr><th scope="row" class="border p-3" style="border-color: var(--color-border)">Site SEO et IA</th><td class="border p-3" style="border-color: var(--color-border)">Créer 5 pages et plus avec contenus, structure et référencement Google/Bing/IA.</td><td class="border p-3" style="border-color: var(--color-border)">590 €</td></tr>
-            <tr><th scope="row" class="border p-3" style="border-color: var(--color-border)">CRM et automatisation</th><td class="border p-3" style="border-color: var(--color-border)">Suivre contacts, devis, factures, tâches répétitives et assistant IA interne.</td><td class="border p-3" style="border-color: var(--color-border)">990 €</td></tr>
-            <tr><th scope="row" class="border p-3" style="border-color: var(--color-border)">Maintenance</th><td class="border p-3" style="border-color: var(--color-border)">Modifications, maintenance simple et suivi du référencement.</td><td class="border p-3" style="border-color: var(--color-border)">49 €/mois</td></tr>
-            <tr><th scope="row" class="border p-3" style="border-color: var(--color-border)">Suivi avancé</th><td class="border p-3" style="border-color: var(--color-border)">CRM, automatisations, assistant IA interne, référencement et veille technologique.</td><td class="border p-3" style="border-color: var(--color-border)">99 €/mois</td></tr>
+            {priceTiers.web.map(tier => (
+              <tr>
+                <th scope="row" class="border p-3" style="border-color: var(--color-border)">{tier.name.fr}</th>
+                <td class="border p-3" style="border-color: var(--color-border)">{tier.scope.fr}</td>
+                <td class="border p-3" style="border-color: var(--color-border)">{tier.price.fr}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
-
-      <h2 class="text-2xl font-semibold tracking-tight" style="color: var(--color-text)">
-        Site vitrine : la solution la plus accessible
-      </h2>
       <p>
-        Le site vitrine jusqu’à 5 pages présente l'entreprise, ses prestations et ses coordonnées. Il convient à une première présence en ligne avec un parcours de contact clair. Les pages et les contenus à intégrer sont confirmés dans le devis.
+        Prenons un exemple fictif. Une menuisière qui démarre près de Chambéry souhaite présenter ses aménagements, montrer quelques photos et recevoir les dimensions d’un projet par formulaire. Essentielle peut suffire. Si elle veut aussi décrire séparément ses prestations de pose, d’agencement et de rénovation pour les personnes qui les recherchent, elle peut étudier Business.
       </p>
       <p>
-        L'offre simple est à 299 € TTC, payés une seule fois. Les options de suivi sont facultatives. Consultez le devis pour savoir ce qui est prévu concernant le domaine, l'hébergement et les éventuels outils tiers.
+        La question à poser pour Premium est ce qui doit se passer après une demande. Faut-il créer une fiche dans le CRM, l’attribuer à un commercial ou lui rappeler de contacter le client ? Indiquez le logiciel utilisé et les étapes souhaitées. Flex-Web vérifie les connexions possibles et chiffre les automatisations retenues.
       </p>
 
-      <h2 class="text-2xl font-semibold tracking-tight" style="color: var(--color-text)">
-        Site de 5 pages et plus avec référencement SEO et IA
-      </h2>
+      <h2 class="text-2xl font-semibold tracking-tight">Quels frais prévoir après la mise en ligne ?</h2>
       <p>
-        L’offre à 590 € TTC, payés une seule fois, comprend un site de 5 pages et plus et un travail de référencement naturel et IA (GEO) pour Google, Bing et les principaux moteurs de recherche. Les pages, leur contenu et les optimisations sont précisés au devis. Le nombre final de pages est convenu avant la commande.
+        Demandez qui détient le nom de domaine, combien coûtent son renouvellement et l’hébergement, et qui les facture. Une prise de rendez-vous en ligne ou un outil de paiement peut aussi entraîner des frais de service. Le devis précise ceux qui s’appliquent à votre projet.
       </p>
-      <p>
-        Le choix dépend de ce que les visiteurs doivent comprendre et faire : découvrir une prestation, comparer des services ou formuler une demande plus détaillée. Des contenus clairs, des balises cohérentes et des informations structurées facilitent leur compréhension par les moteurs. L’indexation, le classement et les citations dans les réponses IA dépendent de chaque moteur et ne sont pas garantis.
-      </p>
-
-      <h2 class="text-2xl font-semibold tracking-tight" style="color: var(--color-text)">
-        CRM et automatisation : organiser le suivi client
-      </h2>
-      <p>
-        L’offre à 990 € TTC couvre la mise en place d’un CRM pour centraliser les contacts, devis, factures et étapes de suivi client. Elle comprend l’automatisation des tâches répétitives retenues dans le devis : création d’une fiche, préparation d’une action ou classement d’une demande, par exemple. Il s’agit d’un paiement unique pour l’installation et le périmètre convenus. Les besoins spécifiques et les frais de logiciels tiers sont précisés avant accord.
-      </p>
-
-      <h2 class="text-2xl font-semibold tracking-tight" style="color: var(--color-text)">
-        Site e-commerce
-      </h2>
-      <p>
-        Une boutique avec catalogue, panier, paiement et gestion des commandes fait l'objet d'un devis spécifique. Le besoin doit préciser les produits, les livraisons, les paiements et les connexions nécessaires. Le développement d'une application est également sur devis.
-      </p>
-
-      <h2 class="text-2xl font-semibold tracking-tight" style="color: var(--color-text)">
-        Quels critères influencent le prix ?
-      </h2>
+      <p>Flex-Web propose également deux options mensuelles facultatives.</p>
       <ul class="list-disc space-y-2 pl-6">
-        <li>Le nombre de pages et de sections.</li>
-        <li>La rédaction du contenu ou sa fourniture par le client.</li>
-        <li>L'intégration de fonctionnalités : formulaires, galeries, blog, réservations.</li>
-        <li>Le niveau d'optimisation SEO et de référencement local.</li>
-        <li>La prise en charge de l'hébergement, de la maintenance et des mises à jour.</li>
+        <li><strong>Maintenance et modifications, {money(websiteSupport.monthlyCents)} TTC par mois.</strong> Cette option couvre la maintenance simple du site et les modifications de contenu prévues au devis.</li>
+        <li><strong>CRM, automatisation et référencement, {money(crmSupport.monthlyCents)} TTC par mois.</strong> Le suivi porte sur les demandes dans le CRM, les automatisations et les actions de référencement convenues au devis.</li>
       </ul>
 
-      <h2 class="text-2xl font-semibold tracking-tight" style="color: var(--color-text)">
-        Création ponctuelle et options mensuelles
-      </h2>
-      <p>
-        Les sites à 299 € TTC ou 590 € TTC et l’installation CRM avec automatisation à 990 € TTC se paient une seule fois. Vous pouvez ajouter la maintenance, les modifications et le suivi du référencement à 49 € TTC/mois, ainsi que l’accompagnement CRM, automatisation et référencement avec suivi des dernières technologies (veille et recommandations) à 99 € TTC/mois. Ces options de suivi sont facultatives et distinctes de l’installation. Une automatisation métier hors du périmètre convenu est chiffrée séparément.
-      </p>
-
-      <h2 class="text-2xl font-semibold tracking-tight" style="color: var(--color-text)">
-        Conclusion
-      </h2>
-      <p>
-        Le coût d'un site internet en Savoie dépend avant tout de vos objectifs. Pour obtenir un devis adapté à votre activité, le mieux est d'échanger sur votre projet et sur les fonctionnalités dont vous avez réellement besoin.
-      </p>
-      <p>
-        Pour préparer une demande claire, indiquez votre métier, votre zone d’intervention, les pages souhaitées, les exemples de réalisations disponibles et les tâches que vous aimeriez suivre automatiquement après réception d’un formulaire.
-      </p>
+      <section id="faq" aria-labelledby="titre-faq" class="space-y-6">
+        <h2 id="titre-faq" class="text-2xl font-semibold tracking-tight">Questions fréquentes sur le budget d’un site en Savoie</h2>
+        {faq.map(({ question, answer }) => (
+          <div>
+            <h3 class="text-xl font-semibold">{question}</h3>
+            <p class="mt-2">{answer}</p>
+          </div>
+        ))}
+      </section>
     </div>
 
     <section class="mt-12 rounded-2xl border p-6" style="border-color: var(--color-border)">
-      <h2 class="text-xl font-semibold">Préparer votre projet avec FLEX-WEB</h2>
-      <p class="mt-3 leading-relaxed">Consultez les <a href="/pricing/" class="underline">tarifs de création et les options</a>, l'accompagnement pour les <a href="/creation-site-internet/" class="underline">sites internet en France</a>, les <a href="/realisations/" class="underline">réalisations documentées</a> et les possibilités d'<a href="/automatisation-ia/" class="underline">automatisation IA du suivi de vos demandes</a>.</p>
+      <h2 class="text-xl font-semibold">Comment préparer votre demande de devis ?</h2>
+      <p class="mt-3 leading-relaxed">
+        Décrivez votre activité, les communes où vous intervenez et l’action que vos visiteurs doivent pouvoir faire. Listez les pages, les photos déjà disponibles et les outils à connecter. Pour un exemple de site de services avec des demandes de dépannage, consultez la <a href="/realisations/serrurier73/" class="underline">réalisation Serrurier 73</a>.
+      </p>
+      <p class="mt-3 leading-relaxed">
+        Retrouvez <a href="/creation-site-internet/#offres" class="underline">le détail des trois offres web</a>, <a href="/pricing/" class="underline">les tarifs et options</a> et <a href="/creation-site-internet-savoie/" class="underline">l’accompagnement en Savoie</a>.
+      </p>
     </section>
 
     <aside class="mt-16 rounded-3xl p-8 text-center" style="background-color: var(--color-surface)">
@@ -176,7 +178,7 @@ const schemas = [webPageSchema, articleSchema, breadcrumbSchema];
         Vous souhaitez un devis pour votre site ?
       </h2>
       <p class="mt-4" style="color: var(--color-text-muted)">
-        FLEX-WEB accompagne les entreprises de Savoie et de Haute-Savoie.
+        Flex-Web, à Voglans, étudie les projets des entreprises et des particuliers. Indiquez la formule envisagée et votre date de lancement.
       </p>
       <a
         href="/demarrer/?service=site"

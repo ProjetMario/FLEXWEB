@@ -10,10 +10,17 @@ import shutil
 
 import ctranslate2
 import sentencepiece
-from capture import CACHE, ROOT
+from capture import CACHE, ROOT, kind
 from corpus import MARK, read, write_json
 
 MODELS={'fr-en':'a85209987bcca46b0c206c619e435145da62d193','en-fr':'1bd14ddf7b73d0d5ef2dbe4982e2cfdadec9c0f2'}
+# The French articles have reviewed English copy, including their quote terminology.
+# Keep these entries in the route dictionaries, where they override the common reader.
+REVIEWED_GUIDES = (
+    '/journal/combien-coute-site-internet-savoie/',
+    '/journal/site-internet-artisan-haute-savoie/',
+    '/journal/creation-site-internet-savoie-comparatif/',
+)
 TOKENS=['Oslo','Berlin','Tokyo','Toronto','Boston','Sydney','Oxford','Miami','Dallas','Austin','Dublin','Zurich','Madrid','Denver','Lima','Bristol']
 def model_at(cache,pair):
     dest=cache/'models'/pair;dest.mkdir(parents=True,exist_ok=True)
@@ -81,12 +88,20 @@ def generate(cache,out,threads):
         src=cache/(pair+'-corpus.json')
         groups=read(src)
         reviewed=read(Path(__file__).with_name('reviewed.json'))[pair]
+        page_reviews = {}
+        if pair == 'fr-en':
+            for route in REVIEWED_GUIDES:
+                group = kind(route)
+                if group in groups:
+                    page_reviews[group] = read(ROOT/'public/language-assets/data'/pair/(group+'.json'))
         counts=Counter(x for vs in groups.values() for x in vs)
         memory_file=cache/(pair+'-memory.json')
         memory=read(memory_file) if memory_file.exists() else {}
         # Read back distributed dictionaries as a persistent translation memory between releases.
         for file in (out/pair).glob('*.json'):
-            memory.update(read(file))
+            data = read(file)
+            local_copy = page_reviews.get(file.stem, {})
+            memory.update({key: value for key, value in data.items() if key not in local_copy})
         memory.update(reviewed); keys=sorted((k for k in counts if k not in memory),key=len)
         print(pair,len(counts),'keys,',len(keys),'to translate',flush=True)
         if keys:
@@ -101,7 +116,9 @@ def generate(cache,out,threads):
         common.update(reviewed)
         dest=out/pair;write_json(dest/'common.json',common)
         for group,values in groups.items():
-            write_json(dest/(group+'.json'),{k:memory[k] for k in values if k not in common})
+            page = {k:memory[k] for k in values if k not in common}
+            page.update(page_reviews.get(group, {}))
+            write_json(dest/(group+'.json'), page)
         retained={name+'.json' for name in groups}|{'common.json'}
         for stale in dest.glob('*.json'):
             if stale.name not in retained:stale.unlink()

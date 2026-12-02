@@ -45,7 +45,7 @@ permissions:
 jobs:
   public-site:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 55
     env:
       NODE_OPTIONS: --max-old-space-size=3072
       CONTEXT: production

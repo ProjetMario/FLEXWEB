@@ -1,0 +1,38 @@
+{
+  "site": "5f0ec4e5-fe16-4ef3-8380-9b8aff26edbb",
+  "base": "6b103254c950f05e8b4edbed",
+  "edge": "636cfdc5652b03ceeb4bf3e9cb79b4724f81e93382df8ed52181af770741df9b",
+  "before": "b3653c71e543de438f19a759927c2427f373fcdf",
+  "after": "58931aa7aa241d8897adabf804ed57e9328ce3a6",
+  "changes": {
+    "/journal/combien-coute-site-internet-savoie/index.html": {
+      "from": "0dda492e2572fdff965ba52226ba423e96ee1d1f",
+      "to": "23adee8ff077e79fedd2b26cef343c5d75f395b3"
+    },
+    "/language-assets/data/fr-en/page-789cb5060db6e181.json": {
+      "from": "7341e3b121adddb3228979c31b00636271873c2e",
+      "to": "019992b670c94b3f2118778a7d094e0871f0cdef"
+    },
+    "/journal/site-internet-artisan-haute-savoie/index.html": {
+      "from": "215d8326a180a2c3525404cff78b3a1c47020e96",
+      "to": "37de8d683a081cec2163cbd18f265adba946c0c4"
+    },
+    "/language-assets/data/fr-en/page-bcbfbaed4f99478f.json": {
+      "from": "d18f2e865546273942f217c64b01501c28a0ad5e",
+      "to": "1f957f001fd51fd8284ec250ff39cae5ff57f073"
+    },
+    "/journal/creation-site-internet-savoie-comparatif/index.html": {
+      "from": "58e578b382083856ece708968842b3e3369e2bc1",
+      "to": "91408d07640ba65dbd81c74e5951ca9548d5b8fd"
+    },
+    "/language-assets/data/fr-en/page-14481604e4387222.json": {
+      "from": "8039fdaddcb784340ce5564dd172e9f8f5ea8a6a",
+      "to": "455633d34f4271bb21af5ca3b5156897522b6171"
+    },
+    "/sitemaps/principal-1.xml": {
+      "from": "6b62d836a8d04b5b03414659f2d314a45b605c86",
+      "to": "03746ca34b66144079cd3f78c8bdd3c08290f207"
+    }
+  },
+  "preview": "6b10389e5004fde8bd205d1c"
+}
