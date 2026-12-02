@@ -1,0 +1,20 @@
+{
+  "site": "5f0ec4e5-fe16-4ef3-8380-9b8aff26edbb",
+  "base": "6b0ffb1e43151ef5051ac93d",
+  "previousEdge": "dd84b8cdf594f0d20db38d9b4d040cc11d970a992713e1d044adca737b0746f0",
+  "edge": "636cfdc5652b03ceeb4bf3e9cb79b4724f81e93382df8ed52181af770741df9b",
+  "sources": "547349a4b3009b58c70be15d6c092d8871b10a930298823034169de6cc56fd5f",
+  "changes": {
+    "/.netlify/internal/edge-functions/manifest.json": {
+      "from": "608284a62d72523de06ab3d64ed6dac3d2d78713",
+      "to": "13d47892b8b274150bf4541063bd9f5be702f24f"
+    },
+    "/.netlify/internal/edge-functions/636cfdc5652b03ceeb4bf3e9cb79b4724f81e93382df8ed52181af770741df9b.eszip": {
+      "from": null,
+      "to": "aa8253f71bd7e0bfb41189c2bf30d3d7bca41ec1"
+    }
+  },
+  "before": "5a5ced38fcbacb48ec7c9f801bece4ce8e6605e9",
+  "after": "b3653c71e543de438f19a759927c2427f373fcdf",
+  "preview": "6b101ffa370045f79fa80915"
+}

@@ -16,6 +16,7 @@ import {applyAssistantDelta,verifyEditorialSitemaps,checkAssistantNavigationCook
 import {checkAssistantPages,protectedResponses} from '../../assistant-offre/check.mjs';
 import {checkReadingPages,checkFormBridge} from '../../language/http-check.mjs';
 import {applyOfferAlternatesDelta, checkOfferAlternatesPages, receiptFile as alternatesReceipt, titlePrefix as alternatesTitle} from '../../geo/offer-alternates-release.mjs';
+import {applyEnglishLocalEnquiriesDelta, checkEnglishLocalEnquiriesPages, receiptFile as localEnquiriesReceipt, titlePrefix as localEnquiriesTitle} from '../../geo/english-local-enquiries-release.mjs';
 import {applyContactDraftDelta,checkContactDraftAsset,receiptFile as draftReceipt,titlePrefix as draftTitle} from '../../language/contact-draft-release.mjs';
 import {checkPages as checkContactPages,checkSitemap} from './check-delta.mjs';
 
@@ -31,6 +32,7 @@ const scopes=new Map([
   ['--contact-draft', {file:draftReceipt, applyDelta:applyContactDraftDelta, checkPages:checkContactDraftAsset, titlePrefix:draftTitle}],
   ['--assistant-offre', {file:assistantReceipt, applyDelta:applyAssistantDelta, checkPages:checkAssistantPages, titlePrefix:assistantTitle}],
   ['--offer-alternates', {file:alternatesReceipt, applyDelta:applyOfferAlternatesDelta, checkPages:checkOfferAlternatesPages, titlePrefix:alternatesTitle}],
+  ['--english-local-enquiries', {file:localEnquiriesReceipt, applyDelta:applyEnglishLocalEnquiriesDelta, checkPages:checkEnglishLocalEnquiriesPages, titlePrefix:localEnquiriesTitle}],
   ['--mobile-tier', {file:mobileTierReceipt, applyDelta:applyMobileTierDelta, checkPages:checkMobileTierPages, titlePrefix:mobileTierTitle}],
 ]);
 const scope=process.argv[3];
@@ -63,7 +65,7 @@ await checkPages(url(draft.id),files,receipt);
 await checkReceiver();
 checkHead();
 const old=live.id===base.id;
-const verifyProtected = ['--assistant-offre', '--offer-alternates'].includes(scope);
+const verifyProtected = ['--assistant-offre', '--offer-alternates', '--english-local-enquiries'].includes(scope);
 const protectedBefore = verifyProtected && old ? await protectedResponses('https://flex-web.fr') : null;
 let candidate;
 const update=async path=>{const r=await request(path,{method:'POST'});await r.arrayBuffer();};

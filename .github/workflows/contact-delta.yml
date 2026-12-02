@@ -9,7 +9,7 @@ on:
       scope:
         description: Correctif à publier
         type: choice
-        options: [contact, geo-pricing, quote-growth, contact-draft, mobile-tier, assistant-offre, offer-alternates]
+        options: [contact, geo-pricing, quote-growth, contact-draft, mobile-tier, assistant-offre, offer-alternates, english-local-enquiries]
         default: contact
 permissions:
   contents: read
@@ -67,11 +67,18 @@ jobs:
           node --test acquisition-mobile/geo/offer-alternates*.test.mjs acquisition-mobile/geo/offer-referrals.test.mjs
           npx playwright install --with-deps chromium
           node acquisition-mobile/geo/check-offer-referrals.mjs "https://${OFFER_PREVIEW}--flex-webb.netlify.app"
+      - name: Vérifier les liens de devis des fiches locales anglaises
+        if: inputs.scope == 'english-local-enquiries'
+        run: |
+          node --test acquisition-mobile/geo/english-local-enquiries*.test.mjs
+          npx playwright install --with-deps chromium
+          node acquisition-mobile/geo/check-english-local-enquiries.mjs
       - name: Vérifier les empreintes et publier le correctif seul
         env:
           PATCH_SCOPE: ${{ inputs.scope }}
         run: |
           args=()
+          if [[ "$PATCH_SCOPE" == english-local-enquiries ]]; then args+=(--english-local-enquiries); fi
           if [[ "$PATCH_SCOPE" == geo-pricing ]]; then args+=(--geo-pricing); fi
           if [[ "$PATCH_SCOPE" == quote-growth ]]; then args+=(--quote-growth); fi
           if [[ "$PATCH_SCOPE" == contact-draft ]]; then args+=(--contact-draft); fi
@@ -79,6 +86,9 @@ jobs:
           if [[ "$PATCH_SCOPE" == mobile-tier ]]; then args+=(--mobile-tier); fi
           if [[ "$PATCH_SCOPE" == offer-alternates ]]; then args+=(--offer-alternates); fi
           node acquisition-mobile/redesign/contact/publish-delta.mjs "$APPROVED_PREVIEW" "${args[@]}"
+      - name: Vérifier le contact anglais et les devis en production
+        if: inputs.scope == 'english-local-enquiries'
+        run: node acquisition-mobile/geo/check-english-local-enquiries.mjs https://flex-web.fr
       - name: Vérifier le consentement des offres publiées
         if: inputs.scope == 'offer-alternates'
         run: node acquisition-mobile/geo/check-offer-referrals.mjs https://flex-web.fr
