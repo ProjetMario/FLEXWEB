@@ -5,10 +5,17 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import sax from 'sax';
+import {publishedCommunePairs} from '../../src/lib/seo/english.mjs';
 
 const project = fileURLToPath(new URL('../../', import.meta.url));
 const origin = 'https://flex-web.fr';
 const ns = 'http://www.sitemaps.org/schemas/sitemap/0.9';
+const xhtml = 'http://www.w3.org/1999/xhtml';
+const xmlns = 'http://www.w3.org/2000/xmlns/';
+const languages = ['fr', 'en'];
+const urlFields = ['loc', 'lastmod', 'priority', 'changefreq'];
+const indexFields = ['loc', 'lastmod'];
+const lastmodFormat = /^\d{4}-\d\d-\d\d(?:T\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d))?$/;
 export const archiveOrigin = 'https://6af791098269e8f08591ce03--flex-webb.netlify.app';
 export const productionOrigin = 'https://6b0452114b315390275a0f53--flex-webb.netlify.app';
 export const candidateOrigin = 'https://6b0485a09cae4d4dbe96caf4--flex-webb.netlify.app';
@@ -29,20 +36,62 @@ function canonicalPath(loc, index) {
   return url.pathname;
 }
 
-// The sources use only the standard sitemap vocabulary. Reject unknown metadata
-// rather than discarding it if a future archive starts using XML extensions.
+function checkAlternates(entry) {
+  const paths = entry.alternates;
+  assert.deepEqual(Object.keys(paths).sort(), ['en', 'fr'], 'Variantes fr et en requises');
+  for (const language of languages) {
+    assert.equal(canonicalPath(origin + paths[language], false), paths[language]);
+  }
+  assert.notEqual(paths.fr, paths.en, 'Variantes identiques');
+  assert.ok(languages.some(language => origin + paths[language] === entry.loc), 'Lien de langue vers la page elle-même manquant');
+}
+
+function checkEntry(entry,index) {
+  canonicalPath(entry.loc,index);
+  if (entry.lastmod) assert.match(entry.lastmod,lastmodFormat);
+  if (Object.hasOwn(entry,'alternates')) {
+    assert.ok(!index, 'Lien de langue interdit dans un index');
+    checkAlternates(entry);
+  }
+}
+
+// Unknown vocabulary must not disappear silently when an archive is rewritten.
 export function parseSitemap(xml, index=false) {
   assert.ok(Buffer.byteLength(xml) <= 50 * 1024 * 1024);
   const root = index ? 'sitemapindex' : 'urlset';
   const tag = index ? 'sitemap' : 'url';
-  const fields = index ? ['loc','lastmod'] : ['loc','lastmod','priority','changefreq'];
+  const fields = index ? indexFields : urlFields;
   const parser = sax.parser(true,{xmlns:true});
   const stack = [], entries = [];
-  let fieldText = '', entry;
+  let fieldText = '', entry, openedRoot = false;
+  const attributes = new Set();
   parser.ondoctype = () => { throw new Error('DOCTYPE inattendu'); };
+  parser.onopentagstart = () => attributes.clear();
+  parser.onattribute = attribute => {
+    const name = attribute.uri + ' ' + attribute.local;
+    assert.ok(!attributes.has(name), 'Attribut XML répété : ' + attribute.name);
+    attributes.add(name);
+  };
   parser.onopentag = node => {
+    if (node.uri === xhtml) {
+      assert.ok(!index && stack.length === 2 && node.local === 'link', 'Élément XHTML inattendu');
+      const attrs = Object.values(node.attributes).filter(attribute => attribute.uri !== xmlns);
+      assert.deepEqual(attrs.map(attribute => attribute.name).sort(), ['href', 'hreflang', 'rel'], 'Attributs du lien XHTML invalides');
+      assert.equal(node.attributes.rel.value, 'alternate');
+      const language = node.attributes.hreflang.value;
+      assert.ok(languages.includes(language), 'Langue de variante inconnue');
+      const paths = entry.alternates ??= {};
+      assert.ok(!Object.hasOwn(paths, language), 'Langue de variante répétée');
+      paths[language] = canonicalPath(node.attributes.href.value, false);
+      stack.push(node.local);
+      return;
+    }
     assert.equal(node.uri,ns);
-    if (stack.length===0) assert.equal(node.local,root);
+    if (stack.length===0) {
+      assert.equal(node.local,root);
+      assert.ok(!openedRoot, 'Deuxième racine XML');
+      openedRoot = true;
+    }
     else if (stack.length===1) {
       assert.equal(node.local,tag);
       entry={};
@@ -54,17 +103,15 @@ export function parseSitemap(xml, index=false) {
     stack.push(node.local);
   };
   parser.ontext = text => {
-    if(stack.length===3) fieldText+=text;
+    if(stack.length===3 && stack[2] !== 'link') fieldText+=text;
     else assert.ok(!text.trim(), 'Texte XML hors champ');
   };
   parser.oncdata=parser.ontext;
   parser.onclosetag = () => {
     const field=stack.pop();
-    if (stack.length===2) entry[field]=fieldText.trim();
+    if (stack.length===2 && field !== 'link') entry[field]=fieldText.trim();
     if (stack.length===1) {
-      assert.ok(entry.loc);
-      canonicalPath(entry.loc,index);
-      if (entry.lastmod) assert.match(entry.lastmod,/^\d{4}-\d\d-\d\d(?:T\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d))?$/);
+      checkEntry(entry,index);
       entries.push(entry);
     }
   };
@@ -94,20 +141,60 @@ async function fetchXML(base, path) {
 }
 
 const xmlEscape = value=> value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-function serialize(entries,index=false){
+export function serializeSitemap(entries,index=false){
   const tag=index?'sitemap':'url', root=index?'sitemapindex':'urlset';
-  const rows=entries.map(entry=>'<'+tag+'>'+Object.entries(entry).map(([k,v])=>'<'+k+'>'+xmlEscape(v)+'</'+k+'>').join('')+'</'+tag+'>');
-  return '<?xml version="1.0" encoding="UTF-8"?><'+root+' xmlns="'+ns+'">'+rows.join('')+'</'+root+'>\n';
+  const hasAlternates=entries.some(entry=>Object.hasOwn(entry,'alternates'));
+  const allowedFields=index?indexFields:urlFields;
+  assert.ok(entries.length>0 && entries.length<=50_000);
+  assert.equal(new Set(entries.map(entry=>entry.loc)).size,entries.length,'Doublon dans le fichier XML');
+  const rows=entries.map(entry=>{
+    checkEntry(entry,index);
+    const fields=Object.entries(entry).filter(([name])=>name!=='alternates')
+      .map(([name,value])=>{
+        assert.ok(allowedFields.includes(name),'Champ de sitemap inconnu : '+name);
+        return '<'+name+'>'+xmlEscape(value)+'</'+name+'>';
+      });
+    if (Object.hasOwn(entry,'alternates')) {
+      for (const language of languages) fields.push('<xhtml:link rel="alternate" hreflang="'+language+'" href="'+origin+entry.alternates[language]+'"/>');
+    }
+    return '<'+tag+'>'+fields.join('')+'</'+tag+'>';
+  });
+  const namespace=hasAlternates?' xmlns:xhtml="'+xhtml+'"':'';
+  return '<?xml version="1.0" encoding="UTF-8"?><'+root+' xmlns="'+ns+'"'+namespace+'>'+rows.join('')+'</'+root+'>\n';
 }
 
 function sameEntry(old,next){
-  return ['loc','lastmod','priority','changefreq'].every(field=>old[field]===next[field]);
+  return urlFields.every(field=>old[field]===next[field])
+    && languages.every(lang=>old.alternates?.[lang]===next.alternates?.[lang]);
 }
+export function addCommuneAlternates(entries, pairs) {
+  let changed = false;
+  for (const entry of entries) {
+    const path = entry.loc.slice(origin.length);
+    const pair = pairs.get(path);
+    if (!pair) {
+      if (entry.alternates && /^\/(?:territoires\/(?:sites|automatisation|applications|crm)|en\/locations\/(?:websites|ai-automation|applications|crm))\/[a-z0-9-]+-(?:\d{5}|2[ab]\d{3})\/$/.test(path)) {
+        throw new Error('Unmatched commune has existing alternates: ' + path);
+      }
+      continue;
+    }
+    if (entry.alternates) {
+      assert.deepEqual(entry.alternates, pair, 'Conflicting alternates: ' + entry.loc);
+    } else {
+      entry.alternates = pair;
+      changed = true;
+    }
+  }
+  return changed;
+}
+
 export function mergeShard(archive,candidate,extras=[]) {
   let changed=false;
   const entries=archive.map(old=>{
-    const replacement=candidate.get(old.loc);
-    if(!replacement || sameEntry(old,replacement)) return old;
+    const next=candidate.get(old.loc);
+    if(!next) return old;
+    const replacement=old.alternates && !Object.hasOwn(next,'alternates') ? {...next,alternates:old.alternates} : next;
+    if(sameEntry(old,replacement)) return old;
     changed=true;
     return replacement;
   });
@@ -140,6 +227,7 @@ export async function buildInventory(options={}) {
   const reference=JSON.parse(gunzipSync(archiveRecord));
   const historicPaths=new Set([...reference.historical.paths,...reference.current.paths]);
   assert.equal(historicPaths.size,151473);
+  const pairs=publishedCommunePairs(new Set([...historicPaths,...Array.from(candidateEntries.keys(),loc=>canonicalPath(loc,false))]));
 
   const archived=new Set(), rows=[], xmlFiles={}, families={}, changedChildren=new Set();
   // Small batches bound memory, requests and writes. Keep shard order stable.
@@ -157,8 +245,9 @@ export async function buildInventory(options={}) {
         assert.ok(value,'Nouvelle URL absente du candidat : '+route);
         return value;
       });
-      const {entries,changed}=mergeShard(original,candidateEntries,extras);
-      const result=changed?serialize(entries):xml;
+      const {entries,changed:metadataChanged}=mergeShard(original,candidateEntries,extras);
+      const changed=addCommuneAlternates(entries,pairs) || metadataChanged;
+      const result=changed?serializeSitemap(entries):xml;
       if (changed) {
         assert.deepEqual(parseSitemap(result),entries);
         changedChildren.add(path);
@@ -188,7 +277,7 @@ export async function buildInventory(options={}) {
   // release date of the new sitemap itself is not established during build.
   let finalIndex=indexXML;
   if(children.some(c=>c.lastmod && changedChildren.has(new URL(c.loc).pathname))){
-    finalIndex=serialize(children.map(c=>changedChildren.has(new URL(c.loc).pathname)?{loc:c.loc}:c),true);
+    finalIndex=serializeSitemap(children.map(c=>changedChildren.has(new URL(c.loc).pathname)?{loc:c.loc}:c),true);
   }
   assert.deepEqual(parseSitemap(finalIndex,true).map(c=>c.loc),children.map(c=>c.loc));
   xmlFiles['/sitemap.xml']=digest(finalIndex);

@@ -1,10 +1,28 @@
 import {localMobileProjects,localProjectsReviewed} from '../../data/geo/local-mobile-projects.mjs';
 import {allTerritoryEntries,allTerritoryGroups,draftPath,draftHubPath} from './territorial-drafts.mjs';
+import {franceData} from './france-communes.mjs';
 export const englishDate='2026-10-21';
 export const englishAxes={sites:'websites',automatisation:'ai-automation',applications:'applications',crm:'crm'};
 export const englishLabels={sites:'Website design',automatisation:'SEO and AI automation',applications:'Custom business applications',crm:'CRM and sales automation'};
 export const englishPath=(axis,c)=>draftPath(axis,c).replace(`/territoires/${axis}/`,`/en/locations/${englishAxes[axis]}/`);
 export const englishHub=(axis,page=1)=>draftHubPath(axis,page).replace(`/territoires/${axis}/`,`/en/locations/${englishAxes[axis]}/`);
+
+// Use the very same service/commune records as the English static routes.
+// Directories, translated labels and similarly named places are not evidence of a pair.
+export function publishedCommunePairs(publishedPaths) {
+ const pairs = new Map();
+ const communes = new Set(franceData().communes.map(commune => commune.code));
+ for (const {axis, commune} of allTerritoryEntries()) {
+  if (!communes.has(commune.code)) continue;
+  const fr = draftPath(axis, commune);
+  const en = englishPath(axis, commune);
+  if (!publishedPaths.has(fr) || !publishedPaths.has(en)) continue;
+  const pair = {fr, en};
+  pairs.set(fr, pair);
+  pairs.set(en, pair);
+ }
+ return pairs;
+}
 export const corePairs=[['/','/en/'],['/creation-site-internet/','/en/websites/'],['/automatisation-ia/','/en/ai-automation/'],['/application-metier-sur-mesure/','/en/applications/'],['/crm-automatisation-entreprise/','/en/crm/'],['/pricing/','/en/pricing/'],['/contact/','/en/contact/'],['/about/','/en/about/'],['/territoires/','/en/locations/']];
 export const extraEnglish=['/en/how-we-work/','/en/international-projects/','/en/faq/'];
 let pairs;

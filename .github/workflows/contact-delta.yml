@@ -9,7 +9,7 @@ on:
       scope:
         description: Correctif à publier
         type: choice
-        options: [contact, geo-pricing, quote-growth, contact-draft, mobile-tier, assistant-offre, offer-alternates]
+        options: [contact, geo-pricing, quote-growth, contact-draft, mobile-tier, assistant-offre, offer-alternates, commune-sitemaps]
         default: contact
 permissions:
   contents: read
@@ -67,11 +67,15 @@ jobs:
           node --test acquisition-mobile/geo/offer-alternates*.test.mjs acquisition-mobile/geo/offer-referrals.test.mjs
           npx playwright install --with-deps chromium
           node acquisition-mobile/geo/check-offer-referrals.mjs "https://${OFFER_PREVIEW}--flex-webb.netlify.app"
+      - name: Contrôler les variantes linguistiques des communes et le périmètre XML
+        if: inputs.scope == 'commune-sitemaps'
+        run: node --test acquisition-mobile/geo/commune-sitemaps*.test.mjs acquisition-mobile/catalogue/inventory.test.mjs
       - name: Vérifier les empreintes et publier le correctif seul
         env:
           PATCH_SCOPE: ${{ inputs.scope }}
         run: |
           args=()
+          if [[ "$PATCH_SCOPE" == commune-sitemaps ]]; then args+=(--commune-sitemaps); fi
           if [[ "$PATCH_SCOPE" == geo-pricing ]]; then args+=(--geo-pricing); fi
           if [[ "$PATCH_SCOPE" == quote-growth ]]; then args+=(--quote-growth); fi
           if [[ "$PATCH_SCOPE" == contact-draft ]]; then args+=(--contact-draft); fi
