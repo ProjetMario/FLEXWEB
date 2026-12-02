@@ -117,3 +117,57 @@ test('Archived mobile budgets gain only their three named links, preserving newe
   }
   for(const route of ['/','/creation-site-internet/','/en/websites/','/applications/prix/']) assert.equal(applyMobileBudgetLinks(template,route),template);
 });
+
+test('regional mobile offer destinations follow the deployed form and published iOS proof independently',async context=>{
+  const {mkdtemp,mkdir,rm,writeFile} = await import('node:fs/promises');
+  const {tmpdir} = await import('node:os');
+  const {join} = await import('node:path');
+  const {buildPriceComparisons} = await import('./build-price-comparison.mjs');
+  const {regionalMobileOfferSchema,regionalMobileRoutes,renderRegionalMobileOffers} = await import('../../geo/regional-mobile-offers.mjs');
+  const route = regionalMobileRoutes[0], control = '/creation-site-internet-aix-les-bains/';
+  const quote = '/demarrer/application/', proof = '/realisations/footnation/';
+  const appStore = 'https://apps.apple.com/fr/app/footnation-football-clubs/id6803557829';
+  const site = 'https://flex-web.fr', offers = regionalMobileOfferSchema();
+  const graph = {'@graph':[{'@type':'Service',url:site+route,offers},{'@type':'WebPage',description:'Verbatim.'}]};
+  const source = '<html><head><script type="application/ld+json">'+JSON.stringify(graph)+'</script></head><body>' +
+    '<astro-island component-url="/_astro/Navigation.hash.js" props=\'{"quoteHref":[0,"'+quote+'"],"lang":[0,"fr"]}\'>' +
+    '<a href="'+quote+'">Devis</a></astro-island><main>'+renderRegionalMobileOffers(route)+'</main></body></html>';
+  for (const [hasForm,hasProof] of [[true,true],[false,false],[false,true],[true,false]]) {
+    const dir = await mkdtemp(join(tmpdir(),'regional-mobile-build-'));
+    context.after(()=>rm(dir,{recursive:true,force:true}));
+    async function put(path,contents) {
+      await mkdir(join(dir,path),{recursive:true});
+      await writeFile(join(dir,path,'index.html'),contents);
+    }
+    const read = path => readFile(join(dir,path,'index.html'),'utf8');
+    for (const path of offerPriceRoutes) await put(path,template);
+    await put('/demarrer/','<select name="service"></select>');
+    if (hasForm) await put(quote,'Dedicated form');
+    if (hasProof) await put(proof,'Native iPhone case');
+    await put(route,source);
+    await put(control,'<a href="'+quote+'">Protected control</a>');
+    await buildPriceComparisons(dir);
+    const output = await read(route);
+    if (hasForm && hasProof) assert.equal(output,source,'Both destinations exist: preserve every byte');
+    assert.equal(await read(control),'<a href="'+quote+'">Protected control</a>');
+    const doc = parse(output);
+    const hrefs = collect(doc,n=>n.tagName==='a').map(n=>attr(n,'href'));
+    const schema = JSON.parse(collect(doc,n=>attr(n,'type')==='application/ld+json')[0].childNodes[0].value);
+    const nav = JSON.parse(attr(collect(doc,n=>n.tagName==='astro-island')[0],'props'));
+    const formPath = hasForm ? quote : '/demarrer/?service=application';
+    assert.equal(nav.quoteHref[1],formPath);
+    assert.deepEqual(nav.lang,[0,'fr']);
+    assert.ok(hrefs.includes(formPath));
+    assert.deepEqual(schema['@graph'][1],graph['@graph'][1]);
+    for (const [i,tier] of priceTiers.mobile.entries()) {
+      const expected = hasForm ? quote+'?offre='+tier.id : '/demarrer/?offre='+tier.id+'&service=application';
+      assert.ok(hrefs.includes(expected));
+      assert.equal(schema['@graph'][0].offers[i].url,site+expected);
+      assert.deepEqual(schema['@graph'][0].offers[i].priceSpecification,offers[i].priceSpecification);
+    }
+    assert.ok(hrefs.includes(hasProof ? proof : appStore));
+    if (!hasProof) assert.ok(!hrefs.includes(proof));
+    await buildPriceComparisons(dir);
+    assert.equal(await read(route),output,'Idempotent second build');
+  }
+});

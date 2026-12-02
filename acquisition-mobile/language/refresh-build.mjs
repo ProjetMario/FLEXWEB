@@ -5,6 +5,8 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {cache} from '../scripts/baseline.mjs';
 import {applyMobileQuoteEnglishDictionary,mobileQuoteDictionaryPath} from '../scripts/quote.mjs';
+import {regionalMobileRoutes} from '../geo/regional-mobile-offers.mjs';
+import {applyRegionalDictionary, regionalDictionaryPath} from '../geo/regional-mobile-reading.mjs';
 const here=fileURLToPath(new URL('./',import.meta.url)),directory=join(cache,'language','build-python');
 mkdirSync(directory,{recursive:true});
 const run=(bin,args)=>execFileSync(bin,args,{stdio:'inherit',env:{...process.env,PYTHONDONTWRITEBYTECODE:'1'}});
@@ -15,4 +17,8 @@ const output=process.argv[2]||'dist';
 run(python,[join(here,'build.py'),output]);
 const mobileDictionary=join(output,mobileQuoteDictionaryPath);
 if(existsSync(mobileDictionary)) writeFileSync(mobileDictionary,applyMobileQuoteEnglishDictionary(readFileSync(mobileDictionary,'utf8')));
+for (const route of regionalMobileRoutes) {
+  const file=join(output,regionalDictionaryPath(route));
+  if(existsSync(file)) writeFileSync(file,applyRegionalDictionary(readFileSync(file,'utf8'),route));
+}
 run(process.execPath,[join(here,'inventory-check.mjs'),output]);

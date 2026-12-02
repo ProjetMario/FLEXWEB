@@ -1,0 +1,73 @@
+{
+  "site": "5f0ec4e5-fe16-4ef3-8380-9b8aff26edbb",
+  "base": "6b104c32cab6d6bcde989f9a",
+  "edge": "636cfdc5652b03ceeb4bf3e9cb79b4724f81e93382df8ed52181af770741df9b",
+  "before": "58931aa7aa241d8897adabf804ed57e9328ce3a6",
+  "after": "d8cc0409dda9101e10baaac12d01138a513686b4",
+  "changes": {
+    "/_astro/navigation-mobile-local.0f8f4e0976b2fdc9.js": {
+      "to": "a287c7c28e14d40edcd9715938c0c184132bbb7b"
+    },
+    "/creation-application-mobile-aix-les-bains/index.html": {
+      "from": "a2b81f133960ed4b8aafa5cfd27f9cb4bb60d231",
+      "to": "67dff6d02cfb3b5ed4751ac6f52e2e9df7e33ced"
+    },
+    "/language-assets/data/fr-en/page-59ff92d846c49cfd.json": {
+      "from": "119b4258761960dd8be8fde62059a0dacb0f389b",
+      "to": "3353734b41c315c973c23d3e6dfbcc0212941b0b"
+    },
+    "/creation-application-mobile-albertville/index.html": {
+      "from": "fe342b26836b5d95cec03b3e13169fda9baf8957",
+      "to": "28243850b91251a5f301a118087627b625cad4dc"
+    },
+    "/language-assets/data/fr-en/page-ee1138092358c3ed.json": {
+      "from": "3f066b48424830f575bba525a3d2d4f1b6319859",
+      "to": "c436a3470d1230f3061a22717318819f6bf23ebf"
+    },
+    "/creation-application-mobile-annecy/index.html": {
+      "from": "c9d6bd59214c5d1b5b12e3fd1ea03f1c184a3418",
+      "to": "0f14c5503ce1b7715379a9b3d4bdad5c14059ff9"
+    },
+    "/language-assets/data/fr-en/page-2446208b73fb23c9.json": {
+      "from": "0301653ff1b54d07143d775ae9144d1b4366d823",
+      "to": "550ba464e3be4247dd248e877d59920bea5808b5"
+    },
+    "/creation-application-mobile-chambery/index.html": {
+      "from": "302361bfcfda5e598bcbc4f3fecc701789693191",
+      "to": "a5815920a71b03588285bfad9d043fac601c3dc2"
+    },
+    "/language-assets/data/fr-en/page-70a898c1a23ba394.json": {
+      "from": "b6295d61470aa3ff50cba0e078ffb494afd50782",
+      "to": "61b3ee42027e418a0e4fc72dc342cf5b1ef118bd"
+    },
+    "/creation-application-mobile-haute-savoie/index.html": {
+      "from": "d75fab51356ea186c07923adbaa3d28f1886996d",
+      "to": "3443d9671c0bae0dbe7c4d3dcf2324fe5f378c44"
+    },
+    "/language-assets/data/fr-en/page-35317f53365ed24f.json": {
+      "from": "464ba63af5d61f9d8931e456038d40f8d93fde7e",
+      "to": "90f8bba6bd84ccf6d65d02e83d31439221e63534"
+    },
+    "/creation-application-mobile-sallanches/index.html": {
+      "from": "9d854b9736f75eb782b972423c06b7e20ed066c4",
+      "to": "f9e9e387071da08c6d8e03a8fe53df63b75c1224"
+    },
+    "/language-assets/data/fr-en/page-aaa794e22fef6204.json": {
+      "from": "6a4ac81e8078afdcf4dbd09d71c1fcf7f17115c7",
+      "to": "8409025a1a2a5cb9460a9d681892d608c36d871a"
+    },
+    "/creation-application-mobile-savoie/index.html": {
+      "from": "373af2af184ba1bfe19452d3828c4f87ae619eb7",
+      "to": "13377d9f2722ff677f408ff909bc9a227b036aac"
+    },
+    "/language-assets/data/fr-en/page-89550b9f16548991.json": {
+      "from": "d460d16ff4a52800e98659413c157926894f8696",
+      "to": "e68e538bffad6de92214519d416e615b5cb35f89"
+    },
+    "/sitemaps/principal-1.xml": {
+      "from": "03746ca34b66144079cd3f78c8bdd3c08290f207",
+      "to": "b4afc9c63875a4a33f844c8bb5437117c0d2c46d"
+    }
+  },
+  "preview": "6b105fda03c8223239fc7375"
+}

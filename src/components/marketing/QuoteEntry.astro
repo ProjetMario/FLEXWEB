@@ -1,10 +1,10 @@
 ---
 import { commercialQuoteHref, type CommercialService } from '../../data/commercialConversion';
-interface Props { service: CommercialService; secondaryHref?: string; secondaryLabel?: string }
-const { service, secondaryHref = '#votre-projet', secondaryLabel = 'Voir le périmètre et le budget' } = Astro.props;
+interface Props { service: CommercialService; quoteHref?: string; secondaryHref?: string; secondaryLabel?: string }
+const { service, quoteHref = commercialQuoteHref(service), secondaryHref = '#votre-projet', secondaryLabel = 'Voir le périmètre et le budget' } = Astro.props;
 ---
 <div class="quote-entry">
-  <a class="quote-entry-primary" href={commercialQuoteHref(service)} data-conversion-event="quote_click" data-conversion-service={service}>Demander mon devis <span aria-hidden="true">→</span></a>
+  <a class="quote-entry-primary" href={quoteHref} data-conversion-event="quote_click" data-conversion-service={service}>Demander mon devis <span aria-hidden="true">→</span></a>
   <a class="quote-entry-secondary" href={secondaryHref}>{secondaryLabel}</a>
   <p>Demande gratuite — périmètre et calendrier validés avant paiement.</p>
 </div>

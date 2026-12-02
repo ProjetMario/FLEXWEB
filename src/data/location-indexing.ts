@@ -1,3 +1,5 @@
+import { regionalMobileLocations } from './regional-mobile-locations.mjs';
+
 /**
  * Existing website pages keep their URLs while their organic traffic is audited.
  * Mobile pages were generated from website entries with an identical body. Only
@@ -7,15 +9,9 @@
  */
 export type LocationRouteData = { slug: string; department?: string; type?: string };
 
-export const retainedMobileLocations = new Set([
-  "creation-site-internet-savoie",
-  "creation-site-internet-haute-savoie",
-  "creation-site-internet-chambery",
-  "creation-site-internet-annecy",
-  "creation-site-internet-aix-les-bains",
-  "creation-site-internet-albertville",
-  "creation-site-internet-sallanches",
-]);
+export const retainedMobileLocations = new Set(
+  Object.keys(regionalMobileLocations).map(slug => `creation-site-internet-${slug}`)
+);
 
 export const isIndexableMobileLocation = (data: LocationRouteData) =>
   retainedMobileLocations.has(data.slug);

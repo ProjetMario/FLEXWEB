@@ -1,4 +1,5 @@
 import {receiptFile as savoieReceipt, applySavoieDelta, checkSavoiePages, titlePrefix as savoieTitle} from '../../geo/savoie-guides-release.mjs';
+import {receiptFile as regionalMobileReceipt, applyRegionalMobileDelta, checkRegionalMobilePages, titlePrefix as regionalMobileTitle} from '../../geo/regional-mobile-release.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
@@ -35,6 +36,7 @@ const scopes=new Map([
   ['--offer-alternates', {file:alternatesReceipt, applyDelta:applyOfferAlternatesDelta, checkPages:checkOfferAlternatesPages, titlePrefix:alternatesTitle}],
   ['--english-local-enquiries', {file:localEnquiriesReceipt, applyDelta:applyEnglishLocalEnquiriesDelta, checkPages:checkEnglishLocalEnquiriesPages, titlePrefix:localEnquiriesTitle}],
   ['--savoie-guides', {file:savoieReceipt, applyDelta:applySavoieDelta, checkPages:checkSavoiePages, titlePrefix:savoieTitle}],
+  ['--regional-mobile', {file:regionalMobileReceipt, applyDelta:applyRegionalMobileDelta, checkPages:checkRegionalMobilePages, titlePrefix:regionalMobileTitle}],
   ['--mobile-tier', {file:mobileTierReceipt, applyDelta:applyMobileTierDelta, checkPages:checkMobileTierPages, titlePrefix:mobileTierTitle}],
 ]);
 const scope=process.argv[3];
@@ -67,7 +69,7 @@ await checkPages(url(draft.id),files,receipt);
 await checkReceiver();
 checkHead();
 const old=live.id===base.id;
-const verifyProtected = ['--assistant-offre', '--offer-alternates', '--english-local-enquiries', '--savoie-guides'].includes(scope);
+const verifyProtected = ['--assistant-offre', '--offer-alternates', '--english-local-enquiries', '--savoie-guides', '--regional-mobile'].includes(scope);
 const protectedBefore = verifyProtected && old ? await protectedResponses('https://flex-web.fr') : null;
 let candidate;
 const update=async path=>{const r=await request(path,{method:'POST'});await r.arrayBuffer();};
