@@ -1,5 +1,6 @@
 ---
 import '../../redesign/shared/studio.css';
+import {countryMenuRoutes, frenchMenuLabel} from '../../language/country-menus.mjs';
 import Analytics from '../../../src/components/seo/Analytics.astro';
 import Acquisition from '../../../src/components/seo/Acquisition.astro';
 import ConversionEvents from '../../../src/components/seo/ConversionEvents.astro';
@@ -23,6 +24,7 @@ const nav = [
   [english ? 'Mobile apps' : 'Applications mobiles', hub],
   ['FootNation', english ? '/en/case-studies/footnation/' : '/realisations/footnation/'],
   [english ? 'Pricing' : 'Tarifs', english ? '/en/applications/cost/' : '/applications/prix/'],
+  ...(countryMenuRoutes.includes(path) ? [[frenchMenuLabel, path]] : []),
   [langLabel, langLink],
 ];
 const quote = english ? 'Request a quote (FR)' : 'Demander un devis';

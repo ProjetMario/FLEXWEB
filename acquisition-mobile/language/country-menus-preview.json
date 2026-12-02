@@ -1,0 +1,18 @@
+{
+  "site": "5f0ec4e5-fe16-4ef3-8380-9b8aff26edbb",
+  "base": "6b108c8d2013c1ad0d4ccbf0",
+  "edge": "636cfdc5652b03ceeb4bf3e9cb79b4724f81e93382df8ed52181af770741df9b",
+  "before": "83e5b0c8b2da17b5794ad8f393d36d84c43a9543",
+  "after": "f349fe421c5910b17c5a272ac962962f88511208",
+  "changes": {
+    "/applications/suisse-romande/index.html": {
+      "from": "aa282c70a1a3ed4da7b0c5f4eeb71b13731cfa98",
+      "to": "661a76fa106b43a51bf21500dd7f597d8e27b372"
+    },
+    "/applications/belgique-francophone/index.html": {
+      "from": "2d05905c68dcc1f914eae4fb8db19210cfefe177",
+      "to": "c9ef109de293e17694594deeec3efbda277c1a00"
+    }
+  },
+  "preview": "6b108f8cfadc9c996bb3597e"
+}
