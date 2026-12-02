@@ -1,62 +1,27 @@
 {
   "site": "5f0ec4e5-fe16-4ef3-8380-9b8aff26edbb",
-  "base": "6b0d9adb9e9abc677734131b",
+  "base": "6b0daea6cf41c6a638859f77",
   "routes": [
-    "/creation-site-internet/",
-    "/creation-application-mobile/",
-    "/pricing/",
-    "/en/websites/",
-    "/en/applications/",
-    "/en/pricing/"
+    "/creation-site-internet/"
   ],
-  "before": "23901a452837271f2b36b47f5a47ab83831c9a8c",
-  "after": "30c49ab07f9a63dee233c188caa3498aa656666f",
+  "before": "30c49ab07f9a63dee233c188caa3498aa656666f",
+  "after": "bbcd6dfc65f75ea7202237ff288bfa3ebe7c8ef3",
   "edge": "dd84b8cdf594f0d20db38d9b4d040cc11d970a992713e1d044adca737b0746f0",
-  "previousEdge": "7fd47c8d20c90db24c2165e19d816f71185a1ac0c4a8555ebc918ec465a121c5",
+  "previousEdge": "dd84b8cdf594f0d20db38d9b4d040cc11d970a992713e1d044adca737b0746f0",
   "clientAsset": "/assistant-offre/guide-5223ae1b45eb8ad5607a.mjs",
   "clientSha256": "5223ae1b45eb8ad5607a9ffbbd3c0b311533ab51e0b14601b92af190a12d98c8",
   "changes": {
     "/creation-site-internet/index.html": {
-      "from": "c6c524d81d6815475758aa13e7fb67b044a32aa6",
-      "to": "364774c67e0728f7d7b57429e17316eb51b75551"
+      "from": "364774c67e0728f7d7b57429e17316eb51b75551",
+      "to": "6064b2ff2fce34efb10d36c74e3f7d4b3b413a98"
     },
-    "/creation-application-mobile/index.html": {
-      "from": "7f87c760385659386366f5feef5364acb8ff74f2",
-      "to": "3785cd5708611014fbda5ecc2efa733276d4e9d7"
-    },
-    "/pricing/index.html": {
-      "from": "43e1575643bc1355809c8e488d8949619fd05837",
-      "to": "ff422ed0a43360cdcbe1fcac74b224f65d8fa66f"
-    },
-    "/en/websites/index.html": {
-      "from": "22f98dfaa0f64784954d8343b32229261e588123",
-      "to": "c7ccf60cf262d1910138b49a61ffb58a072aedfe"
-    },
-    "/en/applications/index.html": {
-      "from": "092add228eed3e7946458a6b37bb5db2e7fbb15d",
-      "to": "456844d09dd148dd59c13f52af3373f93f6e20be"
-    },
-    "/en/pricing/index.html": {
-      "from": "10bc92dcd5f1564a4b9b1ce53a98c1e5184ec147",
-      "to": "3a8f27440e56a0441ba526c932680f1e02244e14"
-    },
-    "/assistant-offre/guide-5223ae1b45eb8ad5607a.mjs": {
-      "from": null,
-      "to": "4f54d1f060e2e6b4f891cb952b68fcd86fc5e90d"
-    },
-    "/indexnow-flexweb-20261001.txt": {
-      "from": null,
-      "to": "55b57fab72f1e39eef6a4359dbbf4786399a55cd"
-    },
-    "/.netlify/internal/edge-functions/dd84b8cdf594f0d20db38d9b4d040cc11d970a992713e1d044adca737b0746f0.eszip": {
-      "from": null,
-      "to": "fbd5b965f528431f1b0897f0b58be9d47e7b3e02"
-    },
-    "/.netlify/internal/edge-functions/manifest.json": {
-      "from": "c01288bd5d2fd66b1809fc233d17b15a98035033",
-      "to": "608284a62d72523de06ab3d64ed6dac3d2d78713"
+    "/sitemaps/principal-1.xml": {
+      "from": "6fd1dd3bc5af8846a61ca81f5301beaa318a3186",
+      "to": "6b62d836a8d04b5b03414659f2d314a45b605c86"
     }
   },
-  "baselinePreview": "6b0d98948e03f92cbdd88199",
-  "preview": "6b0dabf909a3ae52591cc349"
+  "singlePage": "/creation-site-internet/",
+  "sitemapDate": "2026-12-02",
+  "baselinePreview": "6b0dabf909a3ae52591cc349",
+  "preview": "6b0fe3a47e70dbdf8e425352"
 }

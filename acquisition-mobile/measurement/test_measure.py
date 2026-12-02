@@ -3,7 +3,7 @@ import io
 import unittest
 from datetime import date
 
-from measure import FIELDS, PANEL_FIELDS, daily_report, panel_report, private_report, write_panel
+from measure import FIELDS, LEGACY_PANEL_FIELDS, PANEL_FIELDS, daily_report, panel_report, private_report, write_panel
 
 
 def report(rows):
@@ -17,6 +17,22 @@ def as_csv(rows):
     writer.writerows(rows)
     stream.seek(0)
     return stream
+
+
+def panel_rows(panel):
+    buffer = io.StringIO()
+    write_panel(buffer, date(2026, 12, 2), panel)
+    buffer.seek(0)
+    return list(csv.DictReader(buffer))
+
+
+def observations(rows, fields=PANEL_FIELDS):
+    buffer = io.StringIO()
+    writer = csv.DictWriter(buffer, fields)
+    writer.writeheader()
+    writer.writerows(rows)
+    buffer.seek(0)
+    return panel_report(buffer, date(2026, 12, 2))
 
 
 class AcquisitionMeasurement(unittest.TestCase):
@@ -98,9 +114,9 @@ class AcquisitionMeasurement(unittest.TestCase):
         write_panel(stream, date(2026, 11, 23))
         stream.seek(0)
         rows = list(csv.DictReader(stream))
-        self.assertEqual(len(rows), 120)
+        self.assertEqual(len(rows), 144)
         self.assertEqual(len({r["question"] for r in rows}), 24)
-        self.assertEqual(len({(r["question"], r["assistant"]) for r in rows}), 120)
+        self.assertEqual(len({(r["question"], r["assistant"]) for r in rows}), 144)
         self.assertEqual({r["statut"] for r in rows}, {"a_tester"})
         self.assertTrue(all(not r["citation_flex_web_fr"] for r in rows))
 
@@ -120,14 +136,14 @@ class AcquisitionMeasurement(unittest.TestCase):
             return panel_report(buffer, run_day)
 
         self.assertIsNone(summary(rows)["total"]["pct_citations_sur_reponses"])
-        copies = [dict(r, statut="observe", date_test=str(run_day),
+        copies = [dict(r, statut="observe", date_test=str(run_day), preuve_privee="capture de test",
                        mention_flexweb="0", citation_flex_web_fr="0") for r in rows[:3]]
         copies[0].update(citation_flex_web_fr="1", url_citee="https://flex-web.fr/applications/")
         copies[1]["mention_flexweb"] = "1"
         rows[3]["statut"] = "indisponible"
         report = summary(copies + rows + copies)
-        self.assertEqual(report["total"], {"prevues": 120, "observees": 3, "citations_avec_lien": 1,
-                         "mentions_seules": 1, "absences_observees": 1, "non_testees": 116,
+        self.assertEqual(report["total"], {"prevues": 144, "observees": 3, "citations_avec_lien": 1,
+                         "mentions_seules": 1, "absences_observees": 1, "non_testees": 140,
                          "indisponibles": 1, "pct_citations_sur_reponses": 33.33})
         self.assertEqual(report["par_pays"]["FR"]["observees"], 3)
         self.assertEqual(report["par_assistant"]["ChatGPT"]["citations_avec_lien"], 1)
@@ -135,3 +151,37 @@ class AcquisitionMeasurement(unittest.TestCase):
             summary(copies + [dict(copies[1], mention_flexweb="0")])
         with self.assertRaisesRegex(ValueError, "sans lien direct"):
             summary([dict(copies[0], url_citee="https://flex-web.fr.exemple.com/")])
+
+    def test_mobile_archives_retain_their_original_countries_and_assistants(self):
+        mobile = panel_rows("mobile-v2")
+        for countries, expected in [({"FR", "CH"}, 80), ({"FR", "CH", "BE"}, 120)]:
+            rows = [{field: r[field] for field in LEGACY_PANEL_FIELDS} for r in mobile
+                    if r["assistant"] != "Grok" and r["pays_demande"] in countries]
+            rows[0].update(statut="observe", date_test="2026-12-02", mention_flexweb="0",
+                           citation_flex_web_fr="0")
+            report = observations(rows, LEGACY_PANEL_FIELDS)
+            self.assertEqual(report["panel"], "mobile-v1")
+            self.assertEqual(report["total"]["prevues"], expected)
+            self.assertEqual(report["total"]["absences_observees"], 1)
+            self.assertNotIn("Grok", report["par_assistant"])
+            self.assertEqual(set(report["par_pays"]), countries)
+
+    def test_website_budget_panel_counts_only_observed_answers_from_that_panel(self):
+        rows = panel_rows("site-budget-v1")
+        self.assertEqual(len(rows), 54)
+        self.assertEqual(len({r["question"] for r in rows}), 9)
+        self.assertFalse(any("flex-web" in r["question"].lower() for r in rows))
+        self.assertIsNone(observations(rows)["total"]["pct_citations_sur_reponses"])
+        grok = next(r for r in rows if r["assistant"] == "Grok")
+        grok.update(statut="observe", date_test="2026-12-02", mention_flexweb="1",
+                    citation_flex_web_fr="1", url_citee="https://flex-web.fr/pricing/")
+        with self.assertRaisesRegex(ValueError, "référence privée"):
+            observations(rows)
+        grok["preuve_privee"] = "capture de test"
+        report = observations(rows)
+        self.assertEqual(report["panel"], "site-budget-v1")
+        self.assertEqual(report["par_assistant"]["Grok"]["citations_avec_lien"], 1)
+        self.assertEqual(report["total"]["observees"], 1)
+        self.assertEqual(report["total"]["pct_citations_sur_reponses"], 100)
+        with self.assertRaisesRegex(ValueError, "chaque panel séparément"):
+            observations(rows + panel_rows("mobile-v2"))

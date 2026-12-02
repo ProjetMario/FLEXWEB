@@ -74,29 +74,40 @@ project_key,first_received,updated,channel,service,status,source,country
 
 Le script examine le dernier état du projet disponible à la date de fin. Il attribue chaque projet à sa première réception. Il exclut tests et indésirables. Les totaux par source, pays et canal concernent les projets qualifiés. Un export incomplet ou dépourvu d’historique ne permet pas de reconstituer fidèlement une période antérieure. Pour distinguer une donnée manquante d’un vrai zéro, exécuter le calcul uniquement sur un export complet des canaux acceptés. Conserver séparément les visites attribuées avec consentement et les clics sur téléphone et e-mail.
 
-## Panel francophone
+## Questions d’achat posées aux assistants IA
 
-Le générateur prépare **24 questions neutres** regroupant huit intentions dans trois zones. Chaque question est reprise mot pour mot sur ChatGPT, Gemini, Claude, Microsoft Copilot et Perplexity. Les intentions couvrent la sélection d’une agence, le budget, le projet individuel, la saisie terrain, les stores, la maintenance, le MVP et les réalisations vérifiables.
+Chaque question est posée en français à ChatGPT, Gemini, Claude, Grok, Microsoft Copilot et Perplexity. Le pays visé est précisé dans la question. Les formulations laissent à l’assistant le choix des prestataires. Les tests portent sur la France, la Suisse romande et la Belgique francophone.
+
+| Panel | Questions d’achat par pays | Réponses prévues |
+|---|---|---:|
+| `mobile-v2` | Choix d’agence, budget, projet individuel, travail sur le terrain, stores, maintenance, première version et réalisations | 144 |
+| `site-budget-v1` | Création d’un premier site internet pas cher, frais restant après la mise en ligne et réalisations à vérifier avant le devis | 54 |
+
+Créer un CSV par panel et par date dans le dossier privé. La colonne `panel` enregistre la version des questions.
 
 ```sh
-python3 acquisition-mobile/measurement/measure.py panel --date 2026-11-23 \
-  > ~/Documents/prive/panel-mobile-2026-11-23.csv
+python3 acquisition-mobile/measurement/measure.py panel --date 2026-12-02 --panel mobile-v2 \
+  > ~/Documents/prive/panel-mobile-2026-12-02.csv
+python3 acquisition-mobile/measurement/measure.py panel --date 2026-12-02 --panel site-budget-v1 \
+  > ~/Documents/prive/panel-site-budget-2026-12-02.csv
 ```
 
 1. Faire un relevé de départ et répéter mensuellement après publication. Pour chaque question, ouvrir une nouvelle conversation, en français, avec la recherche web activée quand elle est proposée. Désactiver la personnalisation si possible. Conserver le même protocole d’un mois à l’autre.
 2. Noter le modèle affiché, le jour, la localisation réelle du test et le mode de recherche. Le pays demandé fait partie de la question. Une recherche effectuée depuis la France sur la Suisse reste une recherche depuis la France.
-3. Pour une réponse obtenue, inscrire « observe », noter 1 ou 0 pour la mention explicite de Flex-Web et 1 ou 0 pour un lien vers flex-web.fr. Noter l’URL exacte et conserver une capture ou une transcription privée datée. Un lien vers FootNation seul ne compte pas comme citation de flex-web.fr. Identifier précisément l’agence en cas d’homonyme.
-4. Si un assistant est inaccessible, noter « indisponible » et laisser les résultats vides. Garder « a_tester » tant que la question n’a pas été posée. Le dénominateur est le nombre de réponses observées. Publier la couverture séparément, par exemple 100 réponses observées sur 120 prévues.
+3. Pour une réponse obtenue, inscrire « observe », noter 1 ou 0 pour la mention explicite de Flex-Web et 1 ou 0 pour un lien vers flex-web.fr. Noter l’URL citée et inscrire dans `preuve_privee` la référence à la capture ou à la transcription datée de la réponse, y compris si l’agence est absente. La preuve doit permettre de retrouver la question, l’assistant et sa réponse. Un résultat de recherche ordinaire, une impression ou un clic de contact ne documente pas une réponse d’assistant. Identifier précisément l’agence en cas d’homonyme.
+4. Si un assistant est inaccessible, noter « indisponible » et laisser les résultats vides. Garder « a_tester » tant que la question n’a pas été posée. Le dénominateur est le nombre de réponses observées. Publier aussi la couverture, par exemple 12 réponses observées sur les 54 prévues du panel site.
 5. Par pays et assistant, diviser les mentions et les citations par les réponses observées. Comparer entre mois, à configuration comparable, et vérifier les URL que les assistants citent. Ce panel échantillonne les réponses à ces questions précises.
 
 Pour calculer les résultats d’une campagne, indiquer la date prévue du panel. La sortie JSON présente les totaux et les ventilations par pays et par assistant.
 
 ```sh
-python3 acquisition-mobile/measurement/measure.py observations --date 2026-11-23 \
-  --csv ~/Documents/prive/panel-mobile-2026-11-23.csv
+python3 acquisition-mobile/measurement/measure.py observations --date 2026-12-02 \
+  --csv ~/Documents/prive/panel-site-budget-2026-12-02.csv
 ```
 
 Une citation requiert un lien HTTP ou HTTPS vers flex-web.fr ou www.flex-web.fr. Une mention sans lien, une absence observée, un test en attente et un assistant indisponible ont chacun leur propre compteur. Le taux de citation utilise uniquement les réponses observées et reste indéterminé tant qu’il n’y en a aucune. Les copies d’un même résultat comptent une fois. Une réponse obtenue remplace un statut en attente ou indisponible. Si deux réponses au même test donnent des catégories contradictoires, le calcul s’arrête pour permettre la vérification de l’observation de référence.
+
+Les anciens fichiers mobiles sans colonne `panel` sont lus avec leurs cinq assistants d’origine et les pays figurant dans le CSV. Le fichier France–Suisse couvre 80 tests et celui à trois pays en couvre 120. Comparer les périodes à questions, pays et assistants identiques. Une observation explicitement guidée vers Flex-Web peut vérifier l’exactitude d’un prix dans un test séparé. Le suivi de la découverte spontanée utilise les formulations sans marque du panel.
 
 ## Références disponibles au démarrage
 
@@ -109,7 +120,7 @@ Le contrôle privé de Flex-Web du 13 novembre 2026 a relevé les valeurs suivan
 | Impressions dans les fonctionnalités IA de Google Search | 14 du 14 octobre au 10 novembre |
 | Citations Bing AI Performance, Microsoft Copilots and Partners | 12 du 14 octobre au 12 novembre, graphique disponible jusqu’au 10 novembre |
 | Devis mobiles qualifiés sur 30 jours | Export commercial privé nécessaire |
-| Citations du panel de 120 réponses | Relevé initial à réaliser |
+| Citations du panel mobile historique de 120 tests prévus | Relevé initial à réaliser |
 
 Pour la recherche, filtrer les pages mobiles réellement publiées dans [Google Search Console](https://search.google.com/search-console/performance/search-analytics?resource_id=sc-domain%3Aflex-web.fr) et [Bing Webmaster Tools](https://www.bing.com/webmasters/searchperf?siteUrl=https%3A%2F%2Fflex-web.fr%2F). Conserver les exports datés avec impressions, clics, pages et pays. Comparer une fenêtre de 30 jours achevée avant publication à une fenêtre de 30 jours après publication lorsque les deux rapports couvrent toutes les dates. Les demandes et leur source déclarée viennent du CRM.
 
