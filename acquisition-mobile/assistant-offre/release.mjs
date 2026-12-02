@@ -181,6 +181,24 @@ export function applyAssistantDelta(source,receipt) {
   return files;
 }
 
+// Offer edits can reuse a later reviewed wrapper as long as it contains the same
+// assistant implementation and every method-specific route is preserved.
+export function offerPublicationEdge(live, compiled, approvedAssistant, approvedLocal) {
+  const active = bundleHash(live);
+  assertAssistantEdgeRoutes(live, compiled.manifest);
+  if (active === approvedLocal.edge) {
+    assert.equal(approvedLocal.site, site);
+    assert.equal(approvedLocal.previousEdge, compiled.edge, 'The assistant must be updated together with the local enquiry handler');
+    const bundles = compiled.manifest.bundles.map(bundle => ({...bundle, asset:active + '.eszip'}));
+    assert.deepEqual(live, {...compiled.manifest, bundles}, 'Unexpected configuration on the local enquiry handler');
+    return active;
+  }
+  if (active !== historic && active !== compiled.edge) {
+    assert.equal(active, approvedAssistant.edge, 'An unreviewed intake handler is currently active');
+  }
+  return compiled.edge;
+}
+
 async function compose(base,source,requested) {
   const blobs = new Map();
   const read = async path => {
@@ -193,11 +211,9 @@ async function compose(base,source,requested) {
   assert.equal(sha256(await read(eszipPath(previousEdge))),previousEdge);
   const built = await buildAssistantEdge();
   assert.deepEqual(await read(eszipPath(historic)),built.previousBytes,'Existing source graph differs from its deployed artifact');
-  assertAssistantEdgeRoutes(live,built.manifest);
-  if (previousEdge!==historic && previousEdge!==built.edge) {
-    const approved = JSON.parse(await readFile(receiptFile));
-    assert.equal(approved.edge,previousEdge,'An unreviewed intake handler is currently active');
-  }
+  const approved = JSON.parse(await readFile(receiptFile));
+  const localEnquiries = JSON.parse(await readFile(new URL('../geo/english-local-enquiries-preview.json',import.meta.url)));
+  const targetEdge = offerPublicationEdge(live,built,approved,localEnquiries);
   if (previousEdge===historic) assert.deepEqual(new Set(requested),new Set(assistantRoutes),'Initial assistant must be available on all offer pages');
   const stage=(path,bytes) => {
     if (sha(bytes)===source[path]) return false;
@@ -227,13 +243,13 @@ async function compose(base,source,requested) {
   }
   stage(ASSET_PATH,assetBytes);
   stage(key,keyBytes);
-  if (built.edge!==previousEdge) {
+  if (targetEdge!==previousEdge) {
     stage(eszipPath(built.edge),built.bytes);
     stage(manifestPath,built.manifestBytes);
   }
   const changes = Object.fromEntries([...blobs].map(([p,b])=>[p,{from:source[p]??null,to:sha(b)}]));
   const output={...source,...Object.fromEntries(Object.entries(changes).map(([p,c])=>[p,c.to]))};
-  const receipt={site,base:base.id,routes,before:digestOf(source),after:digestOf(output),edge:built.edge,previousEdge,clientAsset:ASSET_PATH,
+  const receipt={site,base:base.id,routes,before:digestOf(source),after:digestOf(output),edge:targetEdge,previousEdge,clientAsset:ASSET_PATH,
     clientSha256:sha256(assetBytes),changes};
   if (singlePage) Object.assign(receipt,{singlePage,sitemapDate});
   const files=applyAssistantDelta(source,receipt);
@@ -302,7 +318,7 @@ async function comparablePreview(base,receipt) {
   // Compare two deploy-preview URLs whose original inventories have been proved equal.
   const candidates=[];
   if(process.env.FLEXWEB_ASSISTANT_BASELINE_PREVIEW) candidates.push(process.env.FLEXWEB_ASSISTANT_BASELINE_PREVIEW);
-  for(const name of ['./preview.json','../geo/mobile-tier-preview.json','../language/contact-draft-preview.json','../geo/quote-growth-preview.json']) {
+  for(const name of ['./preview.json','../geo/english-local-enquiries-preview.json','../geo/mobile-tier-preview.json','../language/contact-draft-preview.json','../geo/quote-growth-preview.json']) {
     try {
       const prior=JSON.parse(await readFile(new URL(name,import.meta.url)));
       if(prior.after===receipt.before && prior.preview) candidates.push(prior.preview);
