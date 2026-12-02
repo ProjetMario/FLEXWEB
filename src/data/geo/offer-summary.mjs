@@ -1,4 +1,8 @@
 import {priceTiers} from '../../../acquisition-mobile/src/data/pricing.mjs';
+import {androidProofFor} from '../../../acquisition-mobile/src/data/android-proof.mjs';
+
+export const androidProofSource = '[FootNation pour Android sur Google Play](' +
+  androidProofFor('/applications/android/').href + ') — compte FootNation, société FLEX IMMO dans les informations sur le développeur.';
 
 export const offersReviewed = '2026-11-30';
 export const publicAudience = 'Flex-Web développe des sites internet et des applications pour les entreprises et les particuliers. L’équipe, basée à Voglans en Savoie, accompagne ses clients en France, en Suisse romande et en Belgique francophone. Les autres projets francophones sont étudiés à distance. Les échanges se font en français ou en anglais.';
@@ -24,4 +28,5 @@ Ces budgets indicatifs couvrent les deux plateformes. Le devis fixe les écrans,
 ### Autres prestations et options`;
 
 export const publishedProofSummary = `${publicProof}
-- [Voir les écrans de FootNation sur l’App Store](${proofStore})`;
+- [Voir les écrans de FootNation sur l’App Store](${proofStore})
+- ${androidProofSource}`;

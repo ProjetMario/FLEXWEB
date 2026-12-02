@@ -2,12 +2,18 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {readSite} from '../redesign/contact/delta.mjs';
 import {runIndexNow} from '../../scripts/seo/indexnow-submit.mjs';
-import {receiptFile, titlePrefix} from './release.mjs';
+import * as assistant from './release.mjs';
+import * as android from '../geo/android-proof-release.mjs';
+import {androidProofRoutes} from '../src/data/android-proof.mjs';
 import {assistantRoutes} from './ui.mjs';
 
 assert.equal(process.env.GITHUB_REF, 'refs/heads/main');
 assert.equal(process.env.GITHUB_EVENT_NAME, 'workflow_dispatch');
 assert.equal(process.env.GITHUB_REPOSITORY?.toLowerCase(), 'projetmario/flexweb');
+const scope = process.env.VERIFIED_SCOPE || 'assistant-offre';
+assert.ok(['assistant-offre','android-proof'].includes(scope));
+const {receiptFile, titlePrefix} = scope === 'android-proof' ? android : assistant;
+const allowed = scope === 'android-proof' ? androidProofRoutes : [...assistantRoutes];
 const receipt = JSON.parse(await readFile(receiptFile, 'utf8'));
 assert.equal(process.env.APPROVED_PREVIEW, receipt.preview);
 const live = (await readSite()).published_deploy;
@@ -17,8 +23,8 @@ const isCurrent = async () => {
     active.title === titlePrefix + receipt.after && active.locked === true;
 };
 assert.ok(await isCurrent(), 'La production certifiée doit être active');
-const routes = [...assistantRoutes].filter(route => Object.hasOwn(receipt.changes, route + 'index.html'));
-assert.ok(routes.length > 0 && routes.length <= 6);
+const routes = allowed.filter(route => Object.hasOwn(receipt.changes, route + 'index.html'));
+assert.ok(routes.length > 0 && routes.length <= allowed.length);
 const publication = {status:'deployed', productionVerified:true, codeCommit:process.env.GITHUB_SHA,
   deployId:live.id, previousDeployId:receipt.base};
 const report = await runIndexNow({verifiedDelta:{publication, routes, isCurrent}});

@@ -9,7 +9,7 @@ on:
       scope:
         description: Correctif à publier
         type: choice
-        options: [contact, geo-pricing, quote-growth, contact-draft, mobile-tier, assistant-offre, offer-alternates, english-local-enquiries, savoie-guides, regional-mobile, regional-mobile-metrics]
+        options: [contact, geo-pricing, quote-growth, contact-draft, mobile-tier, assistant-offre, offer-alternates, english-local-enquiries, savoie-guides, regional-mobile, regional-mobile-metrics, android-proof]
         default: contact
 permissions:
   contents: read
@@ -91,11 +91,18 @@ jobs:
           node --test acquisition-mobile/geo/offer-referrals.test.mjs acquisition-mobile/geo/regional-mobile-metrics.test.mjs
           npx playwright install --with-deps chromium
           node acquisition-mobile/geo/check-regional-mobile-metrics.mjs "https://${APPROVED_PREVIEW}--flex-webb.netlify.app"
+      - name: Vérifier les huit pages et les sources Android en aperçu
+        if: inputs.scope == 'android-proof'
+        run: |
+          node --test acquisition-mobile/geo/android-proof*.test.mjs
+          npx playwright install --with-deps chromium
+          node acquisition-mobile/geo/check-android-proof.mjs "https://${APPROVED_PREVIEW}--flex-webb.netlify.app"
       - name: Vérifier les empreintes et publier le correctif seul
         env:
           PATCH_SCOPE: ${{ inputs.scope }}
         run: |
           args=()
+          if [[ "$PATCH_SCOPE" == android-proof ]]; then args+=(--android-proof); fi
           if [[ "$PATCH_SCOPE" == regional-mobile-metrics ]]; then args+=(--regional-mobile-metrics); fi
           if [[ "$PATCH_SCOPE" == regional-mobile ]]; then args+=(--regional-mobile); fi
           if [[ "$PATCH_SCOPE" == savoie-guides ]]; then args+=(--savoie-guides); fi
@@ -134,24 +141,29 @@ jobs:
       - name: Vérifier les parcours publiés avec une réception simulée
         if: inputs.scope == 'assistant-offre'
         run: node acquisition-mobile/assistant-offre/journey.mjs https://flex-web.fr
+      - name: Vérifier les sources Android et le parcours devis en production
+        if: inputs.scope == 'android-proof'
+        run: node acquisition-mobile/geo/check-android-proof.mjs https://flex-web.fr
       - name: Restaurer les reçus IndexNow
-        if: inputs.scope == 'assistant-offre'
+        if: inputs.scope == 'assistant-offre' || inputs.scope == 'android-proof'
         uses: actions/cache/restore@v4
         with:
           path: .cms/indexnow-state.json
           key: flexweb-indexnow-v2-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: flexweb-indexnow-v2-
       - name: Signaler les offres modifiées après contrôle en production
-        if: inputs.scope == 'assistant-offre'
+        if: inputs.scope == 'assistant-offre' || inputs.scope == 'android-proof'
+        env:
+          VERIFIED_SCOPE: ${{ inputs.scope }}
         run: node acquisition-mobile/assistant-offre/notify.mjs
       - name: Conserver les notifications et les tentatives incertaines
-        if: always() && inputs.scope == 'assistant-offre' && hashFiles('.cms/indexnow-state.json') != ''
+        if: always() && (inputs.scope == 'assistant-offre' || inputs.scope == 'android-proof') && hashFiles('.cms/indexnow-state.json') != ''
         uses: actions/cache/save@v4
         with:
           path: .cms/indexnow-state.json
           key: flexweb-indexnow-v2-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Archiver le résultat IndexNow
-        if: always() && inputs.scope == 'assistant-offre' && hashFiles('.cms/indexnow-report.json') != ''
+        if: always() && (inputs.scope == 'assistant-offre' || inputs.scope == 'android-proof') && hashFiles('.cms/indexnow-report.json') != ''
         uses: actions/upload-artifact@v4
         with:
           name: indexnow-assistant-${{ github.run_id }}-${{ github.run_attempt }}

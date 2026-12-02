@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {parse} from 'parse5';
+import {renderAndroidProof} from '../../src/data/android-proof.mjs';
 import {priceTiers} from '../../src/data/pricing.mjs';
 
 export const offerPriceRoutes = [
@@ -68,7 +69,7 @@ function chooseMobile(tier,lang,nameId) {
   const label=lang==='fr'?'Demander un devis':'Request a quote';
   return '<a id="'+id+'" class="fw-choose" href="'+mobileQuotePath(tier)+'" aria-labelledby="'+id+' '+escapeHTML(nameId)+'" data-conversion-event="quote_click" data-conversion-service="application">'+label+'</a>';
 }
-function group(kind,lang,{legacyQuoteFlow,caseStudyAvailable,contactPath}) {
+function group(kind,lang,route,{legacyQuoteFlow,caseStudyAvailable,contactPath}) {
   const t = copy[lang];
   const items = priceTiers[kind].map(tier => {
     const mobile=kind==='mobile';
@@ -79,12 +80,12 @@ function group(kind,lang,{legacyQuoteFlow,caseStudyAvailable,contactPath}) {
   const casePath=lang==='fr'?'/realisations/footnation/':'/en/case-studies/footnation/';
   const screens=caseStudyAvailable?'<a href="'+casePath+'">'+t.screens+'</a> · ':'';
   const proof = kind === 'mobile' ? '<p class="fw-price-proof">'+t.proof+' '+screens+'<a href="https://apps.apple.com/fr/app/footnation/id6803557829">'+t.store+'</a></p>' : '';
-  return '<section aria-labelledby="fw-prices-'+kind+'"><h2 class="fw-price-heading" id="fw-prices-'+kind+'">'+t[kind]+'</h2><ul class="fw-price-list">'+items+'</ul><p class="fw-price-note">'+t[kind+'Note']+'</p>'+proof+'</section>';
+  return '<section aria-labelledby="fw-prices-'+kind+'"><h2 class="fw-price-heading" id="fw-prices-'+kind+'">'+t[kind]+'</h2><ul class="fw-price-list">'+items+'</ul><p class="fw-price-note">'+t[kind+'Note']+'</p>'+proof+(kind === 'mobile' ? renderAndroidProof(route) : '')+'</section>';
 }
 
 function offersMarkup(kinds,lang,route,options) {
   const target = route.endsWith('/pricing/') ? '' : kinds[0]==='mobile' ? 'budgets' : 'offres';
-  return '<div class="fw-prices" data-offer-price-comparison'+(target?' id="'+target+'"':'')+'>' +kinds.map(kind=>group(kind,lang,options)).join('')+'</div>';
+  return '<div class="fw-prices" data-offer-price-comparison'+(target?' id="'+target+'"':'')+'>' +kinds.map(kind=>group(kind,lang,route,options)).join('')+'</div>';
 }
 
 function offerSchema(kind,lang) {
@@ -169,6 +170,11 @@ export function applyOfferPricing(html, route, {legacyQuoteFlow=false,caseStudyA
   const contents = (node,markup) => replace(node.sourceCodeLocation.startTag.endOffset,node.sourceCodeLocation.endTag.startOffset,markup);
   const summary = all(n=>attr(n,'data-offer-price-comparison')!==undefined)[0];
   const offers = offersMarkup(kinds,lang,route,{legacyQuoteFlow,caseStudyAvailable,contactPath:contactPath??(en?'/en/contact/':'/contact/')});
+  // On the raw Astro hubs, the proof is beside the original offer or case study.
+  // The replacement comparison includes it beside the two storefront links.
+  if (!summary && !pricing && kinds[0] === 'mobile') {
+    for (const proof of all(n => attr(n,'data-footnation-android-proof') !== undefined)) at(proof,'');
+  }
   if(summary) at(summary,offers);
   else replace(heroEnd,heroEnd,offers);
   const existingStyle=all(n=>attr(n,'data-price-comparison-style')!==undefined)[0];

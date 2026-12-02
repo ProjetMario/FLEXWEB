@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {androidProofSource} from '../../src/data/geo/offer-summary.mjs';
+import {androidProofRoutes, androidProofDate} from '../src/data/android-proof.mjs';
 import {mobilePages, updated} from '../src/data/mobile.mjs';
 import {baseline, collect, filePath, get, linkPages, output, put, snapshot} from './baseline.mjs';
 import {updatedGeoResource} from '../geo/public-resources.mjs';
@@ -7,24 +9,25 @@ import {buildQuote} from './quote.mjs';
 
 export const origin = 'https://flex-web.fr';
 export const pages = [...mobilePages,
-  {lang:'fr', path:'/realisations/footnation/', title:'FootNation sur iPhone et iPad'},
-  {lang:'en', path:'/en/case-studies/footnation/', title:'FootNation for iPhone and iPad'}
+  {lang:'fr', path:'/realisations/footnation/', title:'FootNation sur iPhone, iPad et Android'},
+  {lang:'en', path:'/en/case-studies/footnation/', title:'FootNation for iPhone, iPad and Android'}
 ];
 
 const escape = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"','&quot;');
 export const locations = xml => Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g),m=>m[1]);
 function updateSitemap(xml, changed) {
+  const review = route => androidProofRoutes.includes(route) ? androidProofDate : updated;
   const expected = new Set(locations(xml));
   assert.equal(expected.size, locations(xml).length);
   assert.ok(xml.includes('<urlset ') && xml.includes('</urlset>'));
   const modified = xml.replace(/<url>[\s\S]*?<\/url>/g, entry => {
     const route = new URL(locations(entry)[0]).pathname;
     if (!changed.has(route)) return entry;
-    if (/<lastmod>/.test(entry)) return entry.replace(/<lastmod>[^<]+/, '<lastmod>' + updated);
-    return entry.replace('</loc>', '</loc>\n    <lastmod>' + updated + '</lastmod>');
+    if (/<lastmod>/.test(entry)) return entry.replace(/<lastmod>[^<]+/, '<lastmod>' + review(route));
+    return entry.replace('</loc>', '</loc>\n    <lastmod>' + review(route) + '</lastmod>');
   });
   const additions = pages.filter(p => !expected.has(origin + p.path))
-    .map(p => '  <url><loc>' + origin + p.path + '</loc><lastmod>' + updated + '</lastmod></url>\n').join('');
+    .map(p => '  <url><loc>' + origin + p.path + '</loc><lastmod>' + review(p.path) + '</lastmod></url>\n').join('');
   const result = modified.replace('</urlset>', additions + '</urlset>');
   const urls = locations(result);
   assert.equal(urls.length, new Set(urls).size);
@@ -54,6 +57,7 @@ function updateText(text,name) {
     start + ' La publication en boutique reste soumise à la décision de chaque plateforme.\n\n' +
     'Réalisation vérifiable : FootNation, publiée pour iPhone et iPad par FLEX IMMO. La fiche Apple atteste la présence sur cette boutique. Le budget du projet est privé.\n' +
     '- [FootNation sur l’App Store](https://apps.apple.com/fr/app/footnation/id6803557829)\n' +
+    '- ' + androidProofSource + '\n' +
     (name === '/llms-full.txt' ? pages : pages.filter(p=>p.lang==='fr' && ['hub','businesses','individuals','budget','suisse','belgique'].includes(p.id) || p.path === proof.path)).map(p=>'- ['+p.title+']('+origin+p.path+')').join('\n') + '\n';
   return text.replace('- Automatisation IA sur mesure et applications : devis personnalisé.','- Automatisation IA sur mesure : devis personnalisé.')
     .replace('Date de mise à jour : 21 octobre 2026','Date de dernière révision de la partie applications mobiles : '+updated)

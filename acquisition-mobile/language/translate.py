@@ -14,9 +14,11 @@ from capture import CACHE, ROOT, kind
 from corpus import MARK, read, write_json
 
 MODELS={'fr-en':'a85209987bcca46b0c206c619e435145da62d193','en-fr':'1bd14ddf7b73d0d5ef2dbe4982e2cfdadec9c0f2'}
-# The French articles have reviewed English copy, including their quote terminology.
+# These French pages have reviewed English copy for the in-place reader.
 # Keep these entries in the route dictionaries, where they override the common reader.
-REVIEWED_GUIDES = (
+REVIEWED_PAGES = (
+    '/applications/suisse-romande/',
+    '/applications/belgique-francophone/',
     '/journal/combien-coute-site-internet-savoie/',
     '/journal/site-internet-artisan-haute-savoie/',
     '/journal/creation-site-internet-savoie-comparatif/',
@@ -90,7 +92,7 @@ def generate(cache,out,threads):
         reviewed=read(Path(__file__).with_name('reviewed.json'))[pair]
         page_reviews = {}
         if pair == 'fr-en':
-            for route in REVIEWED_GUIDES:
+            for route in REVIEWED_PAGES:
                 group = kind(route)
                 if group in groups:
                     page_reviews[group] = read(ROOT/'public/language-assets/data'/pair/(group+'.json'))

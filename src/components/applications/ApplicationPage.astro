@@ -1,11 +1,14 @@
 ---
 import ResourceLayout from '../seo/national/ResourceLayout.astro';
+import {androidProofDate, renderAndroidProof} from '../../../acquisition-mobile/src/data/android-proof.mjs';
 import {faqByRoute} from '../../../acquisition-mobile/src/data/mobile-evidence.mjs';
 import StructuredData from '../seo/StructuredData.astro';
 import { business, canonicalUrlFor } from '../../data/business';
 import { updated, pages, hubs, languages } from '../../data/applications/content.mjs';
 const { page } = Astro.props;
 const {lang,copy,topic,path,title,description,specific} = page;
+const androidGuide = path === '/applications/android/' || path === '/en/applications/android/';
+const reviewedOn = androidGuide ? androidProofDate : updated;
 const url = canonicalUrlFor(path);
 const hub = hubs[lang];
 const subject = `${title} — ${topic.id === 4 ? 'entreprise' : topic.id === 5 ? 'particulier' : 'projet application'}`;
@@ -14,9 +17,9 @@ const faq = [{q:copy.q1,a:copy.a1}, {q:copy.q2,a:copy.a2}];
 const linkedFaq = faqByRoute.get(path);
 if (linkedFaq) faq.push({q:linkedFaq.question, a:linkedFaq.answer});
 const schema = [
-  {'@type':'WebPage','@id':url,url,name:title,description,inLanguage:lang,isPartOf:{'@id':`${business.url}/#website`},about:{'@id':`${business.url}/#organization`},dateModified:updated},
+  {'@type':'WebPage','@id':url,url,name:title,description,inLanguage:lang,isPartOf:{'@id':`${business.url}/#website`},about:{'@id':`${business.url}/#organization`},dateModified:reviewedOn},
   {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:copy.hub,item:canonicalUrlFor(hub)},...(path===hub?[]:[{'@type':'ListItem',position:2,name:title,item:url}])]},
-  topic.kind==='article' ? {'@type':'Article','@id':`${url}#article`,headline:title,description,inLanguage:lang,datePublished:updated,dateModified:updated,author:{'@id':`${business.url}/#organization`},publisher:{'@id':`${business.url}/#organization`},mainEntityOfPage:{'@id':url}} : {'@type':'Service','@id':`${url}#service`,name:title,description,url,provider:{'@id':`${business.url}/#organization`},areaServed:[{'@type':'Country',name:'France'},{'@type':'Country',name:'Switzerland'}],offers:{'@type':'Offer',name:copy.price,url:canonicalUrlFor('/pricing/')}},
+  topic.kind==='article' ? {'@type':'Article','@id':`${url}#article`,headline:title,description,inLanguage:lang,datePublished:updated,dateModified:reviewedOn,author:{'@id':`${business.url}/#organization`},publisher:{'@id':`${business.url}/#organization`},mainEntityOfPage:{'@id':url}} : {'@type':'Service','@id':`${url}#service`,name:title,description,url,provider:{'@id':`${business.url}/#organization`},areaServed:[{'@type':'Country',name:'France'},{'@type':'Country',name:'Switzerland'}],offers:{'@type':'Offer',name:copy.price,url:canonicalUrlFor('/pricing/')}},
   {'@type':'FAQPage','@id':`${url}#faq`,mainEntity:faq.map(({q,a})=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))},
 ];
 const names={fr:'Français',en:'English',de:'Deutsch',it:'Italiano'};
@@ -26,13 +29,13 @@ const names={fr:'Français',en:'English',de:'Deutsch',it:'Italiano'};
  <article class="app-content">
   <nav aria-label={copy.language} class="app-languages">{languages.map(language=><a href={topic.paths[language]} hreflang={language} lang={language} aria-current={language===lang?'page':undefined}>{names[language]}</a>)}</nav>
   <nav aria-label={lang==='en'?'Breadcrumb':lang==='de'?'Brotkrumen':lang==='it'?'Percorso':'Fil d’Ariane'}><a href={hub}>{copy.hub}</a>{path!==hub&&<span aria-current="page">{title}</span>}</nav>
-  <header><p class="eyebrow">Flex-Web · Voglans, Savoie, France</p><h1>{title}</h1><p class="lead">{copy.lead}</p><p class="meta">{copy.updated} <time datetime={updated}>{updated}</time></p>
+  <header><p class="eyebrow">Flex-Web · Voglans, Savoie, France</p><h1>{title}</h1><p class="lead">{copy.lead}</p><p class="meta">{copy.updated} <time datetime={reviewedOn}>{reviewedOn}</time></p>
    <a class="action" href={email} data-conversion-event="email_click" data-conversion-service="application">{copy.email}</a>
    <a class="action" href={`tel:${business.telephone}`} data-conversion-event="phone_click" data-conversion-service="application">{copy.phone}</a>
   </header>
   <section><h2>{copy.scope}</h2><p>{specific[0]}</p></section>
   <section><h2>{copy.example}</h2><p>{specific[1]}</p><p>{copy.notice}</p></section>
-  <section><h2>{copy.delivery}</h2><p>{specific[2]}</p></section>
+  <section><h2>{copy.delivery}</h2><p>{specific[2]}</p>{androidGuide && <Fragment set:html={renderAndroidProof(path)} />}</section>
   <section><h2>{copy.price}</h2><p>{copy.priceText}</p></section>
   <section><h2>{copy.start}</h2><p>{copy.startText}</p></section>
   <section><h2>{copy.faq}</h2>{faq.map(({q,a})=><details><summary>{q}</summary><p>{linkedFaq && q === linkedFaq.question ? <Fragment set:html={linkedFaq.markup} /> : a}</p></details>)}</section>

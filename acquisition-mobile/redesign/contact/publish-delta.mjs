@@ -1,3 +1,4 @@
+import {receiptFile as androidProofReceipt, applyAndroidProofDelta, checkAndroidProofPages, titlePrefix as androidProofTitle} from '../../geo/android-proof-release.mjs';
 import {receiptFile as metricsReceipt, applyMetricsDelta, checkMetricsPages, titlePrefix as metricsTitle} from '../../geo/regional-mobile-metrics-release.mjs';
 import {receiptFile as savoieReceipt, applySavoieDelta, checkSavoiePages, titlePrefix as savoieTitle} from '../../geo/savoie-guides-release.mjs';
 import {receiptFile as regionalMobileReceipt, applyRegionalMobileDelta, checkRegionalMobilePages, titlePrefix as regionalMobileTitle} from '../../geo/regional-mobile-release.mjs';
@@ -37,6 +38,7 @@ const scopes=new Map([
   ['--offer-alternates', {file:alternatesReceipt, applyDelta:applyOfferAlternatesDelta, checkPages:checkOfferAlternatesPages, titlePrefix:alternatesTitle}],
   ['--english-local-enquiries', {file:localEnquiriesReceipt, applyDelta:applyEnglishLocalEnquiriesDelta, checkPages:checkEnglishLocalEnquiriesPages, titlePrefix:localEnquiriesTitle}],
   ['--savoie-guides', {file:savoieReceipt, applyDelta:applySavoieDelta, checkPages:checkSavoiePages, titlePrefix:savoieTitle}],
+  ['--android-proof', {file:androidProofReceipt, applyDelta:applyAndroidProofDelta, checkPages:checkAndroidProofPages, titlePrefix:androidProofTitle}],
   ['--regional-mobile-metrics', {file:metricsReceipt, applyDelta:applyMetricsDelta, checkPages:checkMetricsPages, titlePrefix:metricsTitle}],
   ['--regional-mobile', {file:regionalMobileReceipt, applyDelta:applyRegionalMobileDelta, checkPages:checkRegionalMobilePages, titlePrefix:regionalMobileTitle}],
   ['--mobile-tier', {file:mobileTierReceipt, applyDelta:applyMobileTierDelta, checkPages:checkMobileTierPages, titlePrefix:mobileTierTitle}],
@@ -71,7 +73,7 @@ await checkPages(url(draft.id),files,receipt);
 await checkReceiver();
 checkHead();
 const old=live.id===base.id;
-const verifyProtected = ['--assistant-offre', '--offer-alternates', '--english-local-enquiries', '--savoie-guides', '--regional-mobile', '--regional-mobile-metrics'].includes(scope);
+const verifyProtected = ['--assistant-offre', '--offer-alternates', '--english-local-enquiries', '--savoie-guides', '--regional-mobile', '--regional-mobile-metrics', '--android-proof'].includes(scope);
 const protectedBefore = verifyProtected && old ? await protectedResponses('https://flex-web.fr') : null;
 let candidate;
 const update=async path=>{const r=await request(path,{method:'POST'});await r.arrayBuffer();};

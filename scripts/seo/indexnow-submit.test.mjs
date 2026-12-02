@@ -69,6 +69,15 @@ test('current editorial collections are eligible and dynamic source edits select
 });
 
 test('shared regional brief and guide dependencies select their bounded page sets', () => {
+  const proofPages = ['/applications/android/', '/en/applications/android/', '/creation-application-mobile/',
+    '/en/applications/', '/applications/suisse-romande/', '/applications/belgique-francophone/',
+    '/realisations/footnation/', '/en/case-studies/footnation/'];
+  const source = 'acquisition-mobile/src/data/android-proof.mjs';
+  const corePages = ['/applications/android/', '/en/applications/android/', '/creation-application-mobile/', '/en/applications/'];
+  assert.deepEqual(candidateURLs([source]), corePages.map(route => ORIGIN + route).sort());
+  assert.throws(() => candidateURLs([], [], proofPages), /OUT_OF_SCOPE/);
+  assert.deepEqual(candidateURLs([], [], proofPages, {verifiedDeployment:true}), proofPages.map(route => ORIGIN + route).sort());
+  assert.throws(() => candidateURLs([], [], ['/applications/admin/'], {verifiedDeployment:true}), /OUT_OF_SCOPE/);
   const mobile = candidateURLs(['acquisition-mobile/geo/regional-mobile-offers.mjs']);
   assert.equal(mobile.length, 7);
   assert.ok(mobile.includes(ORIGIN + '/creation-application-mobile-annecy/'));
