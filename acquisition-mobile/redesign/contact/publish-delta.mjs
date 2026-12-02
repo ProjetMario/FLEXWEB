@@ -19,6 +19,7 @@ import {checkReadingPages,checkFormBridge} from '../../language/http-check.mjs';
 import {applyOfferAlternatesDelta, checkOfferAlternatesPages, receiptFile as alternatesReceipt, titlePrefix as alternatesTitle} from '../../geo/offer-alternates-release.mjs';
 import {applyEnglishLocalEnquiriesDelta, checkEnglishLocalEnquiriesPages, receiptFile as localEnquiriesReceipt, titlePrefix as localEnquiriesTitle} from '../../geo/english-local-enquiries-release.mjs';
 import {applyContactDraftDelta,checkContactDraftAsset,receiptFile as draftReceipt,titlePrefix as draftTitle} from '../../language/contact-draft-release.mjs';
+import {applySearchReaderDelta,receiptFile as searchReaderReceipt,titlePrefix as searchReaderTitle} from '../../language/search-reader-release.mjs';
 import {checkPages as checkContactPages,checkSitemap} from './check-delta.mjs';
 
 assert.equal(process.env.GITHUB_ACTIONS,'true');
@@ -31,6 +32,7 @@ const scopes=new Map([
   ['--geo-pricing', {file:new URL('../../geo/preview.json',import.meta.url), applyDelta:applyGeoDelta, checkPages:checkGeoPages, titlePrefix:geoTitle}],
   ['--quote-growth', {file:growthReceipt, applyDelta:applyQuoteGrowthDelta, checkPages:checkQuoteGrowthPages, titlePrefix:growthTitle}],
   ['--contact-draft', {file:draftReceipt, applyDelta:applyContactDraftDelta, checkPages:checkContactDraftAsset, titlePrefix:draftTitle}],
+  ['--search-reader', {file:searchReaderReceipt, applyDelta:applySearchReaderDelta, checkPages:checkContactDraftAsset, titlePrefix:searchReaderTitle}],
   ['--assistant-offre', {file:assistantReceipt, applyDelta:applyAssistantDelta, checkPages:checkAssistantPages, titlePrefix:assistantTitle}],
   ['--offer-alternates', {file:alternatesReceipt, applyDelta:applyOfferAlternatesDelta, checkPages:checkOfferAlternatesPages, titlePrefix:alternatesTitle}],
   ['--english-local-enquiries', {file:localEnquiriesReceipt, applyDelta:applyEnglishLocalEnquiriesDelta, checkPages:checkEnglishLocalEnquiriesPages, titlePrefix:localEnquiriesTitle}],
@@ -67,7 +69,7 @@ await checkPages(url(draft.id),files,receipt);
 await checkReceiver();
 checkHead();
 const old=live.id===base.id;
-const verifyProtected = ['--assistant-offre', '--offer-alternates', '--english-local-enquiries', '--savoie-guides'].includes(scope);
+const verifyProtected = ['--assistant-offre', '--offer-alternates', '--english-local-enquiries', '--savoie-guides', '--search-reader'].includes(scope);
 const protectedBefore = verifyProtected && old ? await protectedResponses('https://flex-web.fr') : null;
 let candidate;
 const update=async path=>{const r=await request(path,{method:'POST'});await r.arrayBuffer();};

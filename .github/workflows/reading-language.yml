@@ -24,6 +24,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -32,6 +34,16 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node --test acquisition-mobile/language/reading.test.mjs acquisition-mobile/redesign/contact/edge.test.mjs
       - run: node acquisition-mobile/language/inventory-check.mjs public
+      - name: Vérifier les langues avec le lecteur proposé dans la PR
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- public/language-assets/reader.mjs acquisition-mobile/language/search-reader-check.mjs; then exit 0; fi
+          node acquisition-mobile/language/search-reader-check.mjs https://flex-web.fr --local-reader
+      - name: Vérifier l’aperçu du lecteur des moteurs quand son reçu change
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- acquisition-mobile/language/search-reader-preview.json; then exit 0; fi
+          node --test acquisition-mobile/language/search-reader-release.test.mjs
+          id=$(node -p "require('./acquisition-mobile/language/search-reader-preview.json').preview")
+          node acquisition-mobile/language/search-reader-check.mjs "https://${id}--flex-webb.netlify.app"
       - name: Vérifier le parcours réel sur l’aperçu différentiel
         run: |
           id=$(node -p "require('./acquisition-mobile/language/preview.json').preview")

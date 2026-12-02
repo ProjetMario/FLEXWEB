@@ -9,7 +9,7 @@ on:
       scope:
         description: Correctif à publier
         type: choice
-        options: [contact, geo-pricing, quote-growth, contact-draft, mobile-tier, assistant-offre, offer-alternates, english-local-enquiries, savoie-guides]
+        options: [contact, geo-pricing, quote-growth, contact-draft, mobile-tier, assistant-offre, offer-alternates, english-local-enquiries, savoie-guides, search-reader]
         default: contact
 permissions:
   contents: read
@@ -47,6 +47,13 @@ jobs:
         run: |
           node --test acquisition-mobile/geo/*.test.mjs acquisition-mobile/redesign/offers/price-comparison.test.mjs tests/geo/declared-source.test.mjs
           python3 -B -m unittest discover -s acquisition-mobile/measurement -p test_measure.py
+      - name: Tester la langue des moteurs et des visiteurs sur l’aperçu
+        if: inputs.scope == 'search-reader'
+        run: |
+          node --test acquisition-mobile/language/reading.test.mjs acquisition-mobile/language/search-reader-release.test.mjs
+          npx playwright install --with-deps chromium
+          node acquisition-mobile/language/search-reader-check.mjs "https://${APPROVED_PREVIEW}--flex-webb.netlify.app"
+          node acquisition-mobile/language/contact-draft-check.mjs https://flex-web.fr --local-reader
       - name: Vérifier les trois choix mobiles sur l’aperçu approuvé
         if: inputs.scope == 'mobile-tier'
         run: |
@@ -89,6 +96,7 @@ jobs:
           if [[ "$PATCH_SCOPE" == geo-pricing ]]; then args+=(--geo-pricing); fi
           if [[ "$PATCH_SCOPE" == quote-growth ]]; then args+=(--quote-growth); fi
           if [[ "$PATCH_SCOPE" == contact-draft ]]; then args+=(--contact-draft); fi
+          if [[ "$PATCH_SCOPE" == search-reader ]]; then args+=(--search-reader); fi
           if [[ "$PATCH_SCOPE" == assistant-offre ]]; then args+=(--assistant-offre); fi
           if [[ "$PATCH_SCOPE" == mobile-tier ]]; then args+=(--mobile-tier); fi
           if [[ "$PATCH_SCOPE" == offer-alternates ]]; then args+=(--offer-alternates); fi
@@ -107,6 +115,11 @@ jobs:
       - name: Vérifier le formulaire bilingue publié
         if: inputs.scope == 'contact-draft'
         run: node acquisition-mobile/language/contact-draft-check.mjs https://flex-web.fr
+      - name: Vérifier la langue des moteurs et des visiteurs en production
+        if: inputs.scope == 'search-reader'
+        run: |
+          node acquisition-mobile/language/search-reader-check.mjs https://flex-web.fr
+          node acquisition-mobile/language/contact-draft-check.mjs https://flex-web.fr
       - name: Vérifier les trois choix mobiles en production
         if: inputs.scope == 'mobile-tier'
         run: node acquisition-mobile/scripts/verify-mobile-quote-offer.mjs https://flex-web.fr

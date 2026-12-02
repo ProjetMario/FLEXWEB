@@ -235,7 +235,7 @@ async function start() {
   if (saved) {await apply(saved);return;}
   // An automatic language choice applies to a visitor's reading session. Let search
   // renderers follow the stable source document and its normal language links.
-  if(/Googlebot|GoogleOther|AdsBot-Google|bingbot|Applebot|DuckDuckBot|OAI-SearchBot|ChatGPT-User|GPTBot|Claude(?:Bot|-SearchBot|-User)|Perplexity(?:Bot|-User)/i.test(navigator.userAgent))return;
+  if(/Googlebot|GoogleOther|AdsBot-Google|bingbot|Applebot|DuckDuckBot|OAI-SearchBot|ChatGPT-User|GPTBot|Claude(?:Bot|-SearchBot|-User)|Perplexity(?:Bot|-User)|\b(?:MistralAI-(?:Index|User)|Google-GeminiNotebook|meta-(?:webindexer|externalfetcher)|YouBot)\b/i.test(navigator.userAgent))return;
   const initial=epoch;
   const choice=await readJson('/api/langue/');
   if(initial===epoch && (choice.language==='en'||choice.language==='fr'))await apply(choice.language);
