@@ -9,7 +9,7 @@ on:
       scope:
         description: Correctif à publier
         type: choice
-        options: [contact, geo-pricing, quote-growth, contact-draft, mobile-tier, assistant-offre, offer-alternates, english-local-enquiries, savoie-guides]
+        options: [contact, geo-pricing, quote-growth, contact-draft, mobile-tier, assistant-offre, offer-alternates, english-local-enquiries, savoie-guides, individual-quote]
         default: contact
 permissions:
   contents: read
@@ -73,6 +73,12 @@ jobs:
           node --test acquisition-mobile/geo/english-local-enquiries*.test.mjs
           npx playwright install --with-deps chromium
           node acquisition-mobile/geo/check-english-local-enquiries.mjs
+      - name: Vérifier les devis pour particuliers sur l’aperçu
+        if: inputs.scope == 'individual-quote'
+        run: |
+          node --test acquisition-mobile/geo/individual-quote*.test.mjs
+          npx playwright install --with-deps chromium
+          node acquisition-mobile/geo/check-individual-quote.mjs "https://${APPROVED_PREVIEW}--flex-webb.netlify.app"
       - name: Vérifier les trois guides tarifaires sur l’aperçu
         if: inputs.scope == 'savoie-guides'
         run: |
@@ -84,6 +90,7 @@ jobs:
           PATCH_SCOPE: ${{ inputs.scope }}
         run: |
           args=()
+          if [[ "$PATCH_SCOPE" == individual-quote ]]; then args+=(--individual-quote); fi
           if [[ "$PATCH_SCOPE" == savoie-guides ]]; then args+=(--savoie-guides); fi
           if [[ "$PATCH_SCOPE" == english-local-enquiries ]]; then args+=(--english-local-enquiries); fi
           if [[ "$PATCH_SCOPE" == geo-pricing ]]; then args+=(--geo-pricing); fi
@@ -93,6 +100,9 @@ jobs:
           if [[ "$PATCH_SCOPE" == mobile-tier ]]; then args+=(--mobile-tier); fi
           if [[ "$PATCH_SCOPE" == offer-alternates ]]; then args+=(--offer-alternates); fi
           node acquisition-mobile/redesign/contact/publish-delta.mjs "$APPROVED_PREVIEW" "${args[@]}"
+      - name: Vérifier les devis pour particuliers en production
+        if: inputs.scope == 'individual-quote'
+        run: node acquisition-mobile/geo/check-individual-quote.mjs https://flex-web.fr
       - name: Vérifier les trois guides tarifaires en production
         if: inputs.scope == 'savoie-guides'
         run: |

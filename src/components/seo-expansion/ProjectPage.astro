@@ -4,6 +4,7 @@ import SwissLanguageNav from './SwissLanguageNav.astro';
 import ResourceLayout from '../seo/national/ResourceLayout.astro';
 import StructuredData from '../seo/StructuredData.astro';
 import {business} from '../../data/business';
+import {individualQuoteCopy, individualQuoteHref} from '../../../acquisition-mobile/geo/individual-quote-copy.mjs';
 import {candidatePath,inventory,existingFrenchSite,locationLanguage,swissLanguagePath} from '../../lib/seo-expansion/fr-ch.mjs';
 const {audience,location}=Astro.props;
 const individual=audience==='particuliers', swiss=location.country==='CH';
@@ -12,9 +13,9 @@ const title=`Création de site internet pour ${individual?'particulier':'entrepr
 const description=`Préparer un projet de site ${individual?'personnel':'professionnel'} à ${location.name}, ${location.area} : besoins, contenus, budget sur devis et étapes de vérification avec Flex-Web.`;
 const url=business.url+Astro.url.pathname;
 const email=`mailto:${business.email}?subject=${encodeURIComponent(`Projet de site ${individual?'personnel':'professionnel'} — ${location.name} (${location.country})`)}`;
-// The current request form only accepts professional projects. Swiss terms are
-// scoped separately: email is the truthful route for these cases in the draft.
-const href=individual||swiss?email:'/demarrer/?service=site';
+const copy = individualQuoteCopy.fr;
+const layoutQuote = individual || swiss ? email : '/demarrer/?service=site';
+const href = individual ? individualQuoteHref : layoutQuote;
 const existingTerritory=existingFrenchSite(location);
 const sharedPostal=(!swiss?(location.postalGroups||[]).filter(group=>group.totalCommunes>1):[]);
 const nearby=!swiss?(location.nearby||[]):[];
@@ -35,15 +36,15 @@ const official=swiss?'https://www.agvchapp.bfs.admin.ch/fr':`https://geo.api.gou
 const privacy=swiss?'https://www.edoeb.admin.ch/fr/declaration-de-protection-des-donnees-sur-internet':'https://www.cnil.fr/fr/cookies-et-autres-traceurs/regles/cookies/comment-mettre-mon-site-web-en-conformite';
 ---
 {locale!=='fr'&&<SwissLocalized audience={audience} location={location} locale={locale} />}
-{locale==='fr'&&<ResourceLayout title={title} description={description} noindex={Astro.url.pathname.startsWith('/projets-sites/suisse/')} quoteHref={href}>
+{locale==='fr'&&<ResourceLayout title={title} description={description} noindex={Astro.url.pathname.startsWith('/projets-sites/suisse/')} quoteHref={layoutQuote}>
  <Fragment slot="head"><StructuredData schemas={schemas} />{swiss&&<SwissLanguageNav audience={audience} location={location} locale={locale} head />}<meta name="flexweb-territory" content={`${audience}:${location.country}:${location.code}`} /></Fragment>
  <nav aria-label="Fil d’Ariane"><a href="/">Accueil</a><a href="/creation-site-internet/">Création de sites</a></nav>
  <article>
  {swiss&&<SwissLanguageNav audience={audience} location={location} locale={locale} />}
  <header><p class="eyebrow">Projet de site · {swiss?'Suisse':'France'} · {individual?'Particulier':'Entreprise'}</p><h1>{title}</h1>
  <p class="lead">{individual?`Vous souhaitez présenter un projet personnel depuis ${location.name} ? Commencez par le public, les contenus que vous pouvez publier et l’action attendue des visiteurs.`:`Votre entreprise souhaite présenter ses prestations et recevoir des demandes depuis ${location.name} ? Définissez votre clientèle, vos services et les informations utiles à recueillir.`} Flex-Web étudie votre besoin depuis Voglans, en Savoie ; le périmètre et les conditions sont définis avant accord.</p>
- <p class="meta">{swiss?"Répertoire suisse au":"Données françaises extraites le"} <time datetime={sourceDate}>{formattedDate}</time> · fiche de préparation</p><a class="action" href={href} data-conversion-event="quote_click" data-conversion-service="site">{individual||swiss?'Écrire pour étudier mon projet':'Demander un devis de site'} →</a>
- {individual&&<p>Le formulaire de devis en ligne est actuellement réservé aux professionnels. Flex-Web accepte les projets de particuliers ; contactez-nous par e-mail pour préciser le périmètre et les conditions applicables.</p>}
+ <p class="meta">{swiss?"Répertoire suisse au":"Données françaises extraites le"} <time datetime={sourceDate}>{formattedDate}</time> · fiche de préparation</p><a class="action" href={href} data-conversion-event="quote_click" data-conversion-service="site">{individual ? copy.primary : swiss ? 'Écrire pour étudier mon projet' : 'Demander un devis de site'} →</a>
+ {individual&&<p>{copy.instructions}</p>}
  {swiss&&<p>Flex-Web accepte les projets de particuliers et d’entreprises en Suisse, avec un accompagnement en français et en anglais. Les pages sont disponibles en français, allemand et italien ; les taxes, les frais et les modalités sont précisés au devis.</p>}
  </header>
  <section class="note"><h2>Identifier le lieu sans supposer votre zone d’activité</h2><ul><li>Commune : {location.name}</li><li>{swiss?'Canton':'Département'} : {location.area} ({location.areaCode})</li>{swiss&&location.district&&<li>District : {location.district}</li>}{!swiss&&location.region&&<li>Région : {location.region}</li>}{!swiss&&location.postalCodes?.length>0&&<li>Codes postaux fournis : {location.postalCodes.join(', ')}</li>}<li>Code {swiss?'OFS':'INSEE'} : {location.code}</li>{swiss&&location.languageArea&&<li>Région linguistique dans la source : {location.languageArea}</li>}</ul><p>Ce repère identifie la commune dans le relevé officiel. Il ne décrit ni les clients de Flex-Web, ni un marché local, ni une zone d’intervention automatique.</p><a href={official}>Consulter la source officielle {swiss?'suisse':'française'}</a></section>
@@ -54,7 +55,7 @@ const privacy=swiss?'https://www.edoeb.admin.ch/fr/declaration-de-protection-des
  <section><h2>Que doit préciser le devis ?</h2><p>Le devis définit les pages, les contenus, les fonctionnalités, le domaine, l’hébergement, les éventuelles licences, les responsabilités et les conditions de suivi. Le calendrier dépend du périmètre et des éléments fournis. {swiss?'Les conditions fiscales, la monnaie et les frais liés à un projet transfrontalier sont à confirmer.':individual?'Les modalités et le tarif pour un projet personnel sont à confirmer individuellement.':'Les offres publiques pour les entreprises et leurs limites figurent dans les tarifs.'}</p>{!individual&&!swiss&&<p><a href="/pricing/">Consulter les offres publiques et leurs conditions</a></p>}</section>
  <section><h2>Que vérifier avant la mise en ligne ?</h2><ol><li>Relire les contenus, coordonnées et autorisations de publication.</li><li>Tester les liens, la lisibilité sur téléphone et le fonctionnement du contact.</li><li>Vérifier les adresses de pages existantes et les redirections prévues en cas de refonte.</li><li>Convenir de la propriété du domaine, des accès et des frais récurrents.</li></ol><p>Les informations sur les données personnelles doivent correspondre aux traitements réellement utilisés. Pour préparer le projet, consultez les informations de {swiss?'l’autorité suisse de protection des données':'la CNIL sur les cookies et traceurs'} : <a href={privacy}>source officielle</a>. La réglementation applicable dépend du projet et doit être vérifiée.</p></section>
  <section id="questions"><h2>Questions avant de commencer</h2>{faq.map(item=><details><summary>{item.question}</summary><p>{item.answer}</p></details>)}</section>
- <section class="note"><h2>Parler de votre projet</h2><p>Indiquez votre objectif, votre lieu, les contenus disponibles et les fonctions souhaitées. Utilisez un exemple anonymisé et ne communiquez pas de mot de passe dans le premier message.</p><a class="action" href={href} data-conversion-event="quote_click" data-conversion-service="site">{individual||swiss?'Contacter Flex-Web par e-mail':'Décrire mon projet professionnel'} →</a><p>Vous pouvez également écrire à <a href={`mailto:${business.email}`}>{business.email}</a>.</p></section>
+ <section class="note"><h2>Parler de votre projet</h2><p>Indiquez votre objectif, votre lieu, les contenus disponibles et les fonctions souhaitées. Utilisez un exemple anonymisé et ne communiquez pas de mot de passe dans le premier message.</p><a class="action" href={href} data-conversion-event="quote_click" data-conversion-service="site">{individual ? copy.secondary : swiss ? 'Contacter Flex-Web par e-mail' : 'Décrire mon projet professionnel'} →</a>{individual ? <p>{copy.contactText} <a href="/contact/">{copy.contactLabel}</a>.</p> : <p>Vous pouvez également écrire à <a href={`mailto:${business.email}`}>{business.email}</a>.</p>}</section>
  <nav aria-label="Guides et services complémentaires"><a href="/guides/preparer-projet-site-internet/">Préparer un projet de site</a><a href="/creation-site-internet/">Offre de création de site</a><a href="/realisations/">Réalisations documentées</a>{existingTerritory&&<a href={existingTerritory}>Consulter les repères territoriaux existants</a>}<a href={swiss?swissLanguagePath(individual?'entreprises':'particuliers',location,locale):candidatePath(individual?'entreprises':'particuliers',location)}>Voir le parcours {individual?'entreprise':'particulier'} pour cette commune</a></nav>
  <p class="meta">Données territoriales : {swiss?'Office fédéral de la statistique':'sources administratives françaises'}, {swiss?"répertoire au":"extraction du"} {sourceDate}. Les distances entre centres sont calculées à vol d’oiseau à partir des coordonnées de l’extraction française. Les recommandations de projet sont générales et doivent être adaptées à votre situation.</p>
  </article>
