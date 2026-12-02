@@ -1,4 +1,5 @@
 ---
+import { regionalMobileQuote } from '../../../acquisition-mobile/geo/regional-mobile-offers.mjs';
 import { regionalApplicationBriefs } from '../../data/regional-application-briefs';
 import { automationOffers } from '../../data/pricing';
 interface Props { slug: string }
@@ -38,7 +39,7 @@ const automationPrice = new Intl.NumberFormat('fr-FR', { style: 'currency', curr
       <h3>Votre application est chiffrée sur devis</h3>
       <p>Décrivez le parcours à améliorer, les utilisateurs et les outils actuels. Nous précisons le premier lot, les conditions de validation et les coûts récurrents avant accord.</p>
       <p>Si votre besoin concerne surtout le suivi commercial et les tâches répétitives, l’offre <a href={automationOffer.href}>CRM, automatisation et assistant IA interne à {automationPrice} TTC</a> peut être étudiée selon son périmètre. Le développement d’une application sur mesure fait l’objet d’un chiffrage distinct.</p>
-      <a class="brief-cta" href="/demarrer/?service=application">Décrire mon projet d’application <span aria-hidden="true">→</span></a>
+      <a class="brief-cta" href={regionalMobileQuote}>Décrire mon projet d’application <span aria-hidden="true">→</span></a>
       <p class="brief-guide"><a href={content.guide.href}>{content.guide.label}</a><br />{content.guide.reason}</p>
     </aside>
   </section>

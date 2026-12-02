@@ -7,6 +7,7 @@ import BaseLayout from "../layout/BaseLayout.astro";
 import StructuredData from "../components/seo/StructuredData.astro";
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import { quoteEntryRoutes, renderQuoteEntry } from "../../acquisition-mobile/geo/quote-entry.mjs";
+import { regionalMobileCopy, regionalMobileOfferSchema, regionalMobileQuote, renderRegionalMobileOffers } from "../../acquisition-mobile/geo/regional-mobile-offers.mjs";
 import { priceTiers } from "../../acquisition-mobile/src/data/pricing.mjs";
 
 import { isIndexableMobileLocation, mobileDestination, mobileLocationPath, localApplicationContent } from "../data/location-indexing";
@@ -91,12 +92,12 @@ const slug = Astro.params.slug as string;
 const quoteEntryPath = `/${slug}/`;
 const canonicalUrl = `${siteUrl}/${slug}/`;
 
+const regionalCopy = isMobile ? regionalMobileCopy(quoteEntryPath) : null;
+
 const pageTitle = isMobile
   ? `Création d'application mobile ${preposition} ${data.name} — FLEX-WEB`
   : data.seoTitle;
-const pageDescription = isMobile
-  ? `FLEX-WEB développe des applications mobiles et web sur mesure pour les entreprises ${preposition} ${data.name}. Gestion, réservation, espace client : devis gratuit.`
-  : data.seoDescription;
+const pageDescription = regionalCopy?.description ?? data.seoDescription;
 
 const h1 = isMobile
   ? `Création d'application mobile ${preposition} ${data.name}`
@@ -125,23 +126,15 @@ const serviceSchema = {
   name: h1,
   url: canonicalUrl,
   serviceType: isMobile ? "Développement d'application mobile et web" : "Création de site internet",
-  description: isMobile
-    ? `Flex-Web accompagne les professionnels ${preposition} ${data.name} pour concevoir une application mobile ou web sur mesure : réservation, espace client, gestion interne ou SaaS.`
-    : `Flex-Web accompagne les professionnels ${preposition} ${data.name} pour concevoir un site internet clair, rapide et adapté à leur activité.`,
+  description: regionalCopy?.description ??
+    `Flex-Web accompagne les professionnels ${preposition} ${data.name} pour concevoir un site internet clair, rapide et adapté à leur activité.`,
   provider: { "@id": `${siteUrl}/#organization` },
   areaServed: {
     "@type": data.type === "city" ? "City" : "AdministrativeArea",
     name: data.name,
   },
   offers: isMobile
-    ? {
-        "@type": "Offer",
-        name: "Application mobile ou web sur mesure",
-        description: "Développement sur devis selon la complexité du projet.",
-        url: `${siteUrl}/pricing/`,
-        priceCurrency: "EUR",
-        availability: "https://schema.org/InStock",
-      }
+    ? regionalMobileOfferSchema()
     : webOffers.map((tier) => ({
         "@type": "Offer",
         name: tier.name.fr,
@@ -176,10 +169,10 @@ const breadcrumbSchema = {
   ],
 };
 
-const mobileFaq = [
+const mobileFaq = regionalCopy ? [
   {
     question: `Quel est le prix d'une application mobile ${preposition} ${data.name} ?`,
-    answer: `Le coût dépend du nombre de fonctionnalités et de la complexité du projet. FLEX-WEB établit un devis personnalisé après un premier échange autour de vos besoins.`
+    answer: regionalCopy.priceAnswer
   },
   {
     question: `Combien de temps faut-il pour développer une application mobile ${preposition} ${data.name} ?`,
@@ -187,13 +180,13 @@ const mobileFaq = [
   },
   {
     question: `FLEX-WEB intervient-il ${preposition} ${data.name} ?`,
-    answer: `Oui. FLEX-WEB est basé à Voglans, en Savoie, et accompagne les entreprises ${preposition} ${data.name}. Les échanges et les démonstrations peuvent se dérouler à distance ; les modalités sont convenues au démarrage.`
+    answer: regionalCopy.coverageAnswer
   },
   {
     question: `Puis-je aussi commander un site internet avec mon application mobile ?`,
     answer: `Oui, FLEX-WEB conçoit à la fois des sites internet et des applications mobiles. Vous pouvez les faire développer ensemble pour une expérience utilisateur cohérente.`
   }
-];
+] : [];
 
 const faqData = isMobile ? [...mobileFaq, mobileContent.faq] : data.faq.map(item =>
   /^Quel(?: est le)? prix (?:pour un|d['’]un) site (?:vitrine|internet)\b/i.test(item.question)
@@ -227,7 +220,7 @@ if (faqSchema) {
 }
 ---
 
-<BaseLayout title={pageTitle} description={pageDescription}>
+<BaseLayout title={pageTitle} description={pageDescription} quoteHref={isMobile ? regionalMobileQuote : undefined}>
   <div class="mx-auto max-w-3xl px-6 py-16 lg:py-24">
     <nav aria-label="Fil d'Ariane" class="mb-8 text-sm" style="color: var(--color-text-muted)">
       <a href="/" class="hover:underline">Accueil</a>
@@ -243,8 +236,9 @@ if (faqSchema) {
       {introText}
     </p>
 
+    {isMobile && <Fragment set:html={renderRegionalMobileOffers(quoteEntryPath)} />}
     {quoteEntryRoutes.includes(quoteEntryPath) && <Fragment set:html={renderQuoteEntry(quoteEntryPath)} />}
-    {isRegionalCommercial && <QuoteEntry service={isMobile ? 'application' : 'site'} />}
+    {isRegionalCommercial && <QuoteEntry service={isMobile ? 'application' : 'site'} quoteHref={isMobile ? regionalMobileQuote : undefined} />}
 
     <p class="mt-4 text-lg leading-relaxed" style="color: var(--color-text)">
       {localContextText}
@@ -262,7 +256,7 @@ if (faqSchema) {
       </h2>
       <p class="mt-3 leading-relaxed" style="color: var(--color-text-muted)">
         {isMobile
-          ? `FLEX-WEB développe des applications mobiles et web pour les professionnels ${preposition} ${data.name}. Le devis précise la conception, les fonctionnalités, les tests, le déploiement et le suivi retenus.`
+          ? regionalCopy?.summary
           : `FLEX-WEB accompagne les professionnels ${preposition} ${data.name} pour concevoir un site internet clair, rapide et adapté à leur activité. La prestation peut inclure l'optimisation pour les moteurs de recherche, l'hébergement, la maintenance et le support.`}
       </p>
     </section>}
@@ -458,13 +452,13 @@ if (faqSchema) {
         </p>
       )}
       <a
-        href={isMobile ? "/demarrer/?service=application" : webOfferLinks.essentielle}
+        href={isMobile ? regionalMobileQuote : webOfferLinks.essentielle}
         data-conversion-event="quote_click"
         data-conversion-service={isMobile ? "application" : "site"}
         class="mt-6 inline-flex items-center justify-center rounded-full px-8 py-3 text-base font-medium text-white transition hover:opacity-90"
         style="background-color: var(--color-accent)"
       >
-        Demander un devis professionnel
+        {isMobile ? regionalCopy?.cta : "Demander un devis professionnel"}
       </a>
     </aside>
   </div>

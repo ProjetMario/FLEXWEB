@@ -1,4 +1,5 @@
 ---
+import { regionalMobileQuote } from '../../../acquisition-mobile/geo/regional-mobile-offers.mjs';
 import { commercialConversion, localCommercialNeeds, type CommercialArea, type CommercialService } from '../../data/commercialConversion';
 import { automationOffers, pricingOptions } from '../../data/pricing';
 interface Props { service: CommercialService; area: CommercialArea }
@@ -19,7 +20,7 @@ const euros = (cents: number) => new Intl.NumberFormat('fr-FR', { style: 'curren
   {service === 'site' && <p class="proof"><a href="#tarifs-web">Comparer les trois formules de création de site et demander un devis →</a></p>}
   {service !== 'site' && <div class="offer-grid">
     {offers.map(offer => <article class="offer"><h3>{offer.name}</h3><p class="price">{euros(offer.setupCents)} <span>TTC</span></p><p class="payment">Paiement unique après validation du devis</p><p>{offer.description}</p><a class="primary" href={offer.href}>Demander mon devis <span class="visually-hidden"> — {offer.name}</span> →</a></article>)}
-    {service === 'application' && <article class="offer"><h3>Application web ou mobile</h3><p class="price">Sur devis</p><p>Le chiffrage distingue le premier lot, les intégrations, la reprise de données et le fonctionnement récurrent. Aucun forfait site n’est appliqué à votre application.</p><a class="primary" href="/demarrer/?service=application">Demander mon devis →</a></article>}
+    {service === 'application' && <article class="offer"><h3>Application web ou mobile</h3><p class="price">Sur devis</p><p>Le chiffrage distingue le premier lot, les intégrations, la reprise de données et le fonctionnement récurrent. Aucun forfait site n’est appliqué à votre application.</p><a class="primary" href={regionalMobileQuote}>Demander mon devis →</a></article>}
     {service === 'automation' && <article class="offer"><h3>Automatisation IA sur mesure</h3><p class="price">Sur devis</p><p>Pour un traitement de documents, un assistant ou des connexions spécifiques, décrivez le parcours à étudier. Les accès et les possibilités des outils sont vérifiés avant engagement.</p><a class="secondary" href="/demarrer/?service=automation&offre=sur-mesure">Décrire mon besoin sur mesure →</a></article>}
   </div>}
   {service !== 'application' && <details class="options"><summary>Et après la mise en ligne ? Deux options facultatives</summary>{pricingOptions.map(option => <p><strong>{euros(option.monthlyCents)} TTC/mois — {option.name}.</strong> {option.description}</p>)}<p>Vous pouvez choisir l’une, les deux ou aucune. Hébergement, domaine et éventuelles licences tierces sont précisés au devis. L’indexation, le classement et les citations IA restent décidés par les moteurs.</p></details>}

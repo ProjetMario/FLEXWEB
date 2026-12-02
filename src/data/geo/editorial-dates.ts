@@ -1,7 +1,11 @@
 import { offersReviewed } from './offer-summary.mjs';
+import { regionalMobileLocations, regionalMobileOffersReviewed } from '../regional-mobile-locations.mjs';
 
 // Dates correspond to editorial revisions, independently of the build date.
 export const editorialDates: Record<string, string> = {
+  ...Object.fromEntries(Object.keys(regionalMobileLocations).map(slug => [
+    '/creation-application-mobile-' + slug + '/', regionalMobileOffersReviewed,
+  ])),
   ...Object.fromEntries([
     '/creation-site-internet-pas-cher/', '/francophonie/',
     '/en/affordable-websites/', '/en/french-speaking-clients/',
