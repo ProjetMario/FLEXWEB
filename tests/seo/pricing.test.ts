@@ -85,8 +85,12 @@ test("local website pages show three TTC tiers, a Premium floor and a separately
   assert.ok(locations.length >= 200, "published local website inventory");
   const names = ["Essentielle", "Business", "Premium"];
   const prices = ["299 € TTC", "590 € TTC", "Dès 990 € TTC"];
-  const destinations = ["/demarrer/?service=site&offre=essentielle", "/demarrer/?service=site&offre=visibilite", "/contact/"];
+  const legacyDestinations = ["/demarrer/?service=site&offre=essentielle", "/demarrer/?service=site&offre=visibilite", "/contact/"];
+  const tierDestinations = ["/demarrer/?service=site&offre=essentielle", "/demarrer/?service=site&offre=business", "/demarrer/?service=site&offre=premium"];
+  const tierSpecificLocations = ["creation-site-internet-domancy.md", "creation-site-internet-vevey.md"];
+  for (const location of tierSpecificLocations) assert.ok(locations.includes(location), location);
   for (const location of locations) {
+    const destinations = tierSpecificLocations.includes(location) ? tierDestinations : legacyDestinations;
     const html = readPage(`${location.slice(0, -3)}/index.html`);
     const graph = schemas(html);
     const offers = graph.find(item => item["@type"] === "Service")?.offers;
