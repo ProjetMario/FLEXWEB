@@ -9,7 +9,7 @@ on:
       scope:
         description: Correctif à publier
         type: choice
-        options: [contact, geo-pricing, quote-growth, contact-draft, mobile-tier, assistant-offre, offer-alternates, english-local-enquiries, savoie-guides, regional-mobile, regional-mobile-metrics, android-proof, country-menus]
+        options: [contact, geo-pricing, quote-growth, contact-draft, mobile-tier, assistant-offre, offer-alternates, english-local-enquiries, savoie-guides, regional-mobile, regional-mobile-metrics, android-proof, country-menus, website-support]
         default: contact
 permissions:
   contents: read
@@ -91,6 +91,10 @@ jobs:
           node --test acquisition-mobile/geo/offer-referrals.test.mjs acquisition-mobile/geo/regional-mobile-metrics.test.mjs
           npx playwright install --with-deps chromium
           node acquisition-mobile/geo/check-regional-mobile-metrics.mjs "https://${APPROVED_PREVIEW}--flex-webb.netlify.app"
+      - name: Vérifier les options mensuelles des quatre pages
+        if: inputs.scope == 'website-support'
+        run: node --test acquisition-mobile/geo/website-support.test.mjs
+
       - name: Vérifier le retour au français dans les deux menus de chaque pays
         if: inputs.scope == 'country-menus'
         run: |
@@ -108,6 +112,7 @@ jobs:
           PATCH_SCOPE: ${{ inputs.scope }}
         run: |
           args=()
+          if [[ "$PATCH_SCOPE" == website-support ]]; then args+=(--website-support); fi
           if [[ "$PATCH_SCOPE" == country-menus ]]; then args+=(--country-menus); fi
           if [[ "$PATCH_SCOPE" == android-proof ]]; then args+=(--android-proof); fi
           if [[ "$PATCH_SCOPE" == regional-mobile-metrics ]]; then args+=(--regional-mobile-metrics); fi

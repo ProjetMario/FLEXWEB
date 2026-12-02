@@ -1,3 +1,4 @@
+import { websiteSupportDate, websiteSupportRoutes } from './website-support.mjs';
 import { androidProofDate, androidProofRoutes } from '../../../acquisition-mobile/src/data/android-proof.mjs';
 import { offersReviewed } from './offer-summary.mjs';
 
@@ -15,6 +16,7 @@ export const editorialDates: Record<string, string> = {
     '/creation-site-internet/', '/creation-application-mobile/', '/pricing/',
     '/en/websites/', '/en/applications/', '/en/pricing/',
   ].map(path => [path, offersReviewed])),
+  ...Object.fromEntries(websiteSupportRoutes.map((path: string) => [path, websiteSupportDate])),
   ...Object.fromEntries(androidProofRoutes.map((path: string) => [path, androidProofDate])),
 };
 

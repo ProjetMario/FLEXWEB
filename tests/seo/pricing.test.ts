@@ -132,7 +132,8 @@ test("budget pages expose the current website prices separately from optional ru
     }
     const text = visibleText(html);
     assert.match(text, /299/); assert.match(text, /590/);
-    assert.match(text, /facultativ|optional/i);
+    assert.match(text, route.startsWith("en/") ? /both options or neither/i : /les deux options ou aucune/i);
+    assert.match(text, /49/); assert.match(text, /99/);
     assert.match(text, /hébergement|hosting/i);
     assert.match(text, /séparément|separately/i);
   }

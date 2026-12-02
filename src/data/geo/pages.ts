@@ -1,3 +1,4 @@
+import { websiteSupportEn } from './website-support.mjs';
 import { money, offers, type GeoPage } from './site';
 import { webAppPages } from './web-app-pages';
 import { pricingLocationFaq } from './pricing-location.mjs';
@@ -113,12 +114,12 @@ export const englishPages: GeoPage[] = [
         ['CRM, workflow automation and internal AI assistant', money(offers.crm.setupCents, 'en'), 'Contacts, quotes, invoices, tasks and assistant scope agreed before work starts.'],
         ['Advanced automation or custom application', 'Custom quote', 'Connections, access roles, business logic and tests depend on the project.'],
       ] } },
-      { title: 'Which support options are available?', paragraphs: [`Website maintenance, content changes and search follow-up: ${money(offers.websiteSupport.monthlyCents, 'en')}/month including French taxes.`, `CRM, automation, internal assistant, search and technology follow-up: ${supportEn}.`, 'Both options are optional and separate from setup. The quote defines interventions and limits.'] },
+      { title: 'Which support options are available?', paragraphs: websiteSupportEn.paragraphs },
       { title: 'Which other costs should you check?', items: ['Domain registration and hosting arrangements.', 'Third-party software licences and subscriptions.', 'AI model or API consumption and expected volumes.', 'Additional features, content or connections outside the agreed scope.', 'Taxes applicable to the customer and project location.'] },
       { title: 'What determines a custom quote?', paragraphs: ['The quote depends on the workflow, number of systems, data preparation, access permissions and testing. Describe a specific task and the tools involved to begin. Payment terms and delivery timing are confirmed before ordering.'], links: [{ label: 'Contact Flex-Web for a quote', href: '/en/contact/' }] },
     ], faq: [
       { question: 'Does SEO or GEO work guarantee rankings or AI citations?', answer: 'No. Search engines and AI services decide which pages to crawl, index, rank and cite. The service improves the website structure, content and access for search; it cannot guarantee a position, citation or number of enquiries.' },
-      { question: 'Is a monthly subscription required?', answer: 'No. The published setup packages are one-time payments. Support options are chosen separately. Any third-party recurring costs are disclosed in the quote.' },
+      { question: 'Is a monthly subscription required?', answer: websiteSupportEn.faq },
       { question: 'When is the project delivered and paid for?', answer: 'The request for a quote is free. Scope, timeline and payment terms are agreed before ordering. Timing depends on the project and the information available.' },
       pricingLocationFaq.en,
     ], related: enServiceLinks.filter(link => ['/en/crm/','/en/ai-automation/'].includes(link.href)),
