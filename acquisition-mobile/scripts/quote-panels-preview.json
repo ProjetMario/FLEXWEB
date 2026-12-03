@@ -1,0 +1,38 @@
+{
+  "site": "5f0ec4e5-fe16-4ef3-8380-9b8aff26edbb",
+  "base": "6b109a91857119456854be61",
+  "edge": "636cfdc5652b03ceeb4bf3e9cb79b4724f81e93382df8ed52181af770741df9b",
+  "before": "f349fe421c5910b17c5a272ac962962f88511208",
+  "after": "5f2bfb8c61e213cbb24997f8663c17e33e82b205",
+  "changes": {
+    "/demarrer/index.html": {
+      "from": "814600533c1ee5c3c417be6a77b30b4e737a2c3a",
+      "to": "8fbecab0860599654491f73f9fa69452a2f8b1c8"
+    },
+    "/_astro/startproject.8d18e02fa9e19899.js": {
+      "to": "eaa9eb81ae1de687c05ae011a68257c6e019e888"
+    },
+    "/_astro/quoteoffers.1ce4feb4ffedda72.js": {
+      "to": "650bdf4b33d8047dfdd978941ac1919e427b227c"
+    },
+    "/_astro/quoteoffers.604e711b36e4e25f.css": {
+      "to": "63f18aa24eaf4eb07beb14f329b7c6bdab14dd46"
+    },
+    "/language-assets/data/fr-en/page-30b17f71757326f6.json": {
+      "from": "efb27b733dbb34140195eee24568bfdae7d11dcc",
+      "to": "5af83c21fc912c0471c7aceb455593364f192a51"
+    },
+    "/demarrer/application/index.html": {
+      "from": "dfc91c4c14fd24ed3752b443ce015e2f1971ae8b",
+      "to": "d305481bf9c83996db15d80f3dd5bd7790d801e3"
+    },
+    "/_astro/startapplication.f41963d0b3c2db76.js": {
+      "to": "cf226e2d016721f3833c0b914e337142b60a1671"
+    },
+    "/language-assets/data/fr-en/page-8165419bdf39dade.json": {
+      "from": "351063cc1b4f7ae52732dbdd9e57a27788bd9307",
+      "to": "1f1f42d5d82d549b85fd14a721a0bc1549f6c6ed"
+    }
+  },
+  "preview": "6b113121ad5fcaeaab243191"
+}

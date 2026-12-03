@@ -1,3 +1,4 @@
+import * as quotePanels from '../../scripts/quote-panels-release.mjs';
 import * as countryMenus from '../../language/country-menus-release.mjs';
 import {receiptFile as androidProofReceipt, applyAndroidProofDelta, checkAndroidProofPages, titlePrefix as androidProofTitle} from '../../geo/android-proof-release.mjs';
 import {receiptFile as metricsReceipt, applyMetricsDelta, checkMetricsPages, titlePrefix as metricsTitle} from '../../geo/regional-mobile-metrics-release.mjs';
@@ -39,6 +40,7 @@ const scopes=new Map([
   ['--offer-alternates', {file:alternatesReceipt, applyDelta:applyOfferAlternatesDelta, checkPages:checkOfferAlternatesPages, titlePrefix:alternatesTitle}],
   ['--english-local-enquiries', {file:localEnquiriesReceipt, applyDelta:applyEnglishLocalEnquiriesDelta, checkPages:checkEnglishLocalEnquiriesPages, titlePrefix:localEnquiriesTitle}],
   ['--savoie-guides', {file:savoieReceipt, applyDelta:applySavoieDelta, checkPages:checkSavoiePages, titlePrefix:savoieTitle}],
+  ['--quote-offers', {file:quotePanels.receiptFile, applyDelta:quotePanels.applyDelta, checkPages:quotePanels.checkPages, titlePrefix:quotePanels.titlePrefix}],
   ['--country-menus', {file:countryMenus.receiptFile, applyDelta:countryMenus.applyDelta, checkPages:countryMenus.checkPages, titlePrefix:countryMenus.titlePrefix}],
   ['--android-proof', {file:androidProofReceipt, applyDelta:applyAndroidProofDelta, checkPages:checkAndroidProofPages, titlePrefix:androidProofTitle}],
   ['--regional-mobile-metrics', {file:metricsReceipt, applyDelta:applyMetricsDelta, checkPages:checkMetricsPages, titlePrefix:metricsTitle}],
@@ -75,8 +77,9 @@ await checkPages(url(draft.id),files,receipt);
 await checkReceiver();
 checkHead();
 const old=live.id===base.id;
-const verifyProtected = ['--assistant-offre', '--offer-alternates', '--english-local-enquiries', '--savoie-guides', '--regional-mobile', '--regional-mobile-metrics', '--android-proof', '--country-menus'].includes(scope);
-const protectedBefore = verifyProtected && old ? await protectedResponses('https://flex-web.fr') : null;
+const verifyProtected = ['--quote-offers', '--assistant-offre', '--offer-alternates', '--english-local-enquiries', '--savoie-guides', '--regional-mobile', '--regional-mobile-metrics', '--android-proof', '--country-menus'].includes(scope);
+const protectedRoutes = scope === '--quote-offers' ? ['/', '/en/', '/contact/', '/en/contact/'] : undefined;
+const protectedBefore = verifyProtected && old ? await protectedResponses('https://flex-web.fr', protectedRoutes) : null;
 let candidate;
 const update=async path=>{const r=await request(path,{method:'POST'});await r.arrayBuffer();};
 try {
@@ -125,7 +128,7 @@ try {
   if(!(await readSite()).published_deploy.locked)await update('/deploys/'+candidate.id+'/lock');
   await checkPages('https://flex-web.fr',files,receipt);
   if (scope === '--assistant-offre') await checkAssistantNavigationCookies('https://flex-web.fr');
-  if (protectedBefore) assert.deepEqual(await protectedResponses('https://flex-web.fr'),protectedBefore,'Les pages protégées ont changé en production');
+  if (protectedBefore) assert.deepEqual(await protectedResponses('https://flex-web.fr', protectedRoutes),protectedBefore,'Les pages protégées ont changé en production');
   await checkSitemap('https://flex-web.fr');
   await checkReceiver();
   console.log('Version publique vérifiée',candidate.id,'avec',Object.keys(receipt.changes).length,'fichiers ou règles modifiés.');
