@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { territorialWebsiteRoutes } from "../../acquisition-mobile/src/data/cited-website-quotes.mjs";
 import { offerForIntake, publicQuoteSchema, assertStandardQuote } from "../../apps/saas-platform/lib/automation/core.ts";
 
 // Run after the public-site build. These checks compare published HTML/JSON-LD
@@ -87,7 +88,7 @@ test("local website pages show three TTC tiers, a Premium floor and a separately
   const prices = ["299 € TTC", "590 € TTC", "Dès 990 € TTC"];
   const legacyDestinations = ["/demarrer/?service=site&offre=essentielle", "/demarrer/?service=site&offre=visibilite", "/contact/"];
   const tierDestinations = ["/demarrer/?service=site&offre=essentielle", "/demarrer/?service=site&offre=business", "/demarrer/?service=site&offre=premium"];
-  const tierSpecificLocations = ["creation-site-internet-domancy.md", "creation-site-internet-vevey.md"];
+  const tierSpecificLocations = territorialWebsiteRoutes.map(route => route.slice(1, -1) + ".md");
   for (const location of tierSpecificLocations) assert.ok(locations.includes(location), location);
   for (const location of locations) {
     const destinations = tierSpecificLocations.includes(location) ? tierDestinations : legacyDestinations;

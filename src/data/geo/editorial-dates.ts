@@ -1,5 +1,5 @@
 import { androidProofDate, androidProofRoutes } from '../../../acquisition-mobile/src/data/android-proof.mjs';
-import { citedWebsiteRoutes, websiteQuoteRevision } from '../../../acquisition-mobile/src/data/cited-website-quotes.mjs';
+import { territorialWebsiteRoutes, websiteQuoteRevisionFor } from '../../../acquisition-mobile/src/data/cited-website-quotes.mjs';
 import { offersReviewed } from './offer-summary.mjs';
 
 // Dates correspond to editorial revisions, independently of the build date.
@@ -20,8 +20,5 @@ export const editorialDates: Record<string, string> = {
 };
 
 export const previouslyReviewedDates: Record<string, string> = {
-  '/creation-site-internet-chambery/': '2026-11-05',
-  '/creation-site-internet-annecy/': '2026-11-05',
-  '/creation-site-internet-savoie/': '2026-11-05',
-  ...Object.fromEntries(citedWebsiteRoutes.map((path: string) => [path, websiteQuoteRevision])),
+  ...Object.fromEntries(territorialWebsiteRoutes.map((path: string) => [path, websiteQuoteRevisionFor(path)])),
 };
