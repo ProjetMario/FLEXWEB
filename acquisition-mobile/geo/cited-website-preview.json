@@ -1,0 +1,25 @@
+{
+  "site": "5f0ec4e5-fe16-4ef3-8380-9b8aff26edbb",
+  "base": "6b109a91857119456854be61",
+  "edge": "636cfdc5652b03ceeb4bf3e9cb79b4724f81e93382df8ed52181af770741df9b",
+  "before": "f349fe421c5910b17c5a272ac962962f88511208",
+  "after": "8a3230dd6e46d28c8f403610697089beb43b0812",
+  "changes": {
+    "/_astro/navigation-website-local.681ad1d19ac11c32.js": {
+      "to": "90f937bc527ae4f3cdfe0d79da7d1bf9b33bf66e"
+    },
+    "/creation-site-internet-vevey/index.html": {
+      "from": "c2e83041c0d2a91aa3fac9339087c61073f0e9d3",
+      "to": "faf43af9361a05d65b3991bfa89dcc7dfec4b956"
+    },
+    "/creation-site-internet-domancy/index.html": {
+      "from": "77f449753a6ba50bbceda509572bc50f77dcf083",
+      "to": "7296d88c54c8a776c7b8ea6a2215ba820bee460d"
+    },
+    "/sitemaps/territoires-1.xml": {
+      "from": "c52eccdf7999529f321798e77b2194511e09ad94",
+      "to": "902bf49f9de2880db505f4dfa90f9b19d04a5601"
+    }
+  },
+  "preview": "6b10a59096dc014e240a4dc7"
+}

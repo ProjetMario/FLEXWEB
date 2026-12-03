@@ -8,6 +8,7 @@ import StructuredData from "../components/seo/StructuredData.astro";
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import { quoteEntryRoutes, renderQuoteEntry } from "../../acquisition-mobile/geo/quote-entry.mjs";
 import { regionalMobileCopy, regionalMobileOfferSchema, regionalMobileQuote, renderRegionalMobileOffers } from "../../acquisition-mobile/geo/regional-mobile-offers.mjs";
+import { territorialWebsiteRoutes, websiteQuote, websiteTierQuote } from "../../acquisition-mobile/src/data/cited-website-quotes.mjs";
 import { priceTiers } from "../../acquisition-mobile/src/data/pricing.mjs";
 
 import { isIndexableMobileLocation, mobileDestination, mobileLocationPath, localApplicationContent } from "../data/location-indexing";
@@ -60,7 +61,10 @@ const isRegionalCommercial = ["creation-site-internet-savoie", "creation-site-in
 const mobileContent = localApplicationContent[data.slug];
 const automationPath = data.department === "Haute-Savoie" ? "/automatisation-ia-haute-savoie/" : data.department === "Savoie" ? "/automatisation-ia-savoie/" : "/automatisation-ia/";
 const preposition = data.type === "city" ? "à" : "en";
-// The existing checkout has two website SKUs. Premium is scoped by the contact form.
+const slug = Astro.params.slug as string;
+const quoteEntryPath = `/${slug}/`;
+const isTerritorialWebsite = !isMobile && territorialWebsiteRoutes.includes(quoteEntryPath);
+const navigationQuote = isMobile ? regionalMobileQuote : isTerritorialWebsite ? websiteQuote : undefined;
 const webOfferLinks = {
   essentielle: "/demarrer/?service=site&offre=essentielle",
   business: "/demarrer/?service=site&offre=visibilite",
@@ -68,7 +72,7 @@ const webOfferLinks = {
 } as const;
 const webOffers = priceTiers.web.map(tier => ({
   ...tier,
-  href: webOfferLinks[tier.id as keyof typeof webOfferLinks],
+  href: isTerritorialWebsite ? websiteTierQuote(tier.id) : webOfferLinks[tier.id as keyof typeof webOfferLinks],
 }));
 const websitePriceAnswer = webOffers.map(tier =>
   `${tier.name.fr} (${tier.price.fr}) : ${tier.scope.fr}`
@@ -88,8 +92,6 @@ const nearbyCityLinks = data.nearbyCities.map((city) => {
 }).filter((city) => !isMobile || (city.slug && isIndexableMobileLocation({ slug: city.slug.replace("creation-application-mobile-", "creation-site-internet-") }) && nameToSlug[normalizeName(city.name)] === city.slug.replace("creation-application-mobile-", "creation-site-internet-")));
 
 const siteUrl = "https://flex-web.fr";
-const slug = Astro.params.slug as string;
-const quoteEntryPath = `/${slug}/`;
 const canonicalUrl = `${siteUrl}/${slug}/`;
 
 const regionalCopy = isMobile ? regionalMobileCopy(quoteEntryPath) : null;
@@ -220,7 +222,7 @@ if (faqSchema) {
 }
 ---
 
-<BaseLayout title={pageTitle} description={pageDescription} quoteHref={isMobile ? regionalMobileQuote : undefined}>
+<BaseLayout title={pageTitle} description={pageDescription} quoteHref={navigationQuote}>
   <div class="mx-auto max-w-3xl px-6 py-16 lg:py-24">
     <nav aria-label="Fil d'Ariane" class="mb-8 text-sm" style="color: var(--color-text-muted)">
       <a href="/" class="hover:underline">Accueil</a>
@@ -238,7 +240,7 @@ if (faqSchema) {
 
     {isMobile && <Fragment set:html={renderRegionalMobileOffers(quoteEntryPath)} />}
     {quoteEntryRoutes.includes(quoteEntryPath) && <Fragment set:html={renderQuoteEntry(quoteEntryPath)} />}
-    {isRegionalCommercial && <QuoteEntry service={isMobile ? 'application' : 'site'} quoteHref={isMobile ? regionalMobileQuote : undefined} />}
+    {isRegionalCommercial && <QuoteEntry service={isMobile ? 'application' : 'site'} quoteHref={navigationQuote} />}
 
     <p class="mt-4 text-lg leading-relaxed" style="color: var(--color-text)">
       {localContextText}
@@ -452,17 +454,22 @@ if (faqSchema) {
         </p>
       )}
       <a
-        href={isMobile ? regionalMobileQuote : webOfferLinks.essentielle}
+        href={isMobile ? regionalMobileQuote : isTerritorialWebsite ? websiteQuote : webOfferLinks.essentielle}
         data-conversion-event="quote_click"
         data-conversion-service={isMobile ? "application" : "site"}
         class="mt-6 inline-flex items-center justify-center rounded-full px-8 py-3 text-base font-medium text-white transition hover:opacity-90"
         style="background-color: var(--color-accent)"
       >
-        {isMobile ? regionalCopy?.cta : "Demander un devis professionnel"}
+        {isMobile ? regionalCopy?.cta : isTerritorialWebsite ? "Demander un devis" : "Demander un devis professionnel"}
       </a>
     </aside>
   </div>
 
-  <StructuredData schemas={schemas} slot="head" />
+  <Fragment slot="head">
+    <StructuredData schemas={schemas} />
+    {isTerritorialWebsite && <style is:inline data-cited-quote-menu>
+      .site-navigation:has(#mobile-navigation) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+    </style>}
+  </Fragment>
 {["creation-site-internet-savoie", "creation-site-internet-haute-savoie"].includes(data.slug) && <ProjectEvidence service={isMobile ? "application" : "site"} />}
 </BaseLayout>

@@ -30,7 +30,7 @@ export async function prepareStaticDelta({baseId, dryRun, compose, applyDelta, c
   const edgePath = edgeFolder + asset;
   const edgeBytes = await readOriginal(edgePath);
   assert.equal(sha256(edgeBytes), edge);
-  const blobs = await compose(readOriginal);
+  const blobs = await compose(readOriginal, source);
   const changes = Object.fromEntries([...blobs].map(([path, bytes]) => [path, {from: source[path], to: sha(bytes)}]));
   const output = {...source, ...Object.fromEntries(Object.entries(changes).map(([path, c]) => [path, c.to]))};
   const receipt = {site, base: baseId, edge, before: digestOf(source), after: digestOf(output), changes};
