@@ -9,6 +9,12 @@ on:
       - 'acquisition-mobile/redesign/offers/**'
       - 'acquisition-mobile/src/data/pricing.mjs'
       - 'acquisition-mobile/language/country-menus*.mjs'
+      - 'acquisition-mobile/language/quote-panel-reading.mjs'
+      - 'acquisition-mobile/language/refresh-build.mjs'
+      - 'acquisition-mobile/src/components/quote-offers.*'
+      - 'acquisition-mobile/src/styles/quote-offers.css'
+      - 'acquisition-mobile/scripts/quote*.mjs'
+      - 'acquisition-mobile/scripts/verify-quote-panels.mjs'
       - 'acquisition-mobile/redesign/contact/reviewed-page-delta.mjs'
       - 'acquisition-mobile/src/components/MobileLayout.astro'
       - 'cms/**'
@@ -31,6 +37,12 @@ on:
       - 'acquisition-mobile/redesign/offers/**'
       - 'acquisition-mobile/src/data/pricing.mjs'
       - 'acquisition-mobile/language/country-menus*.mjs'
+      - 'acquisition-mobile/language/quote-panel-reading.mjs'
+      - 'acquisition-mobile/language/refresh-build.mjs'
+      - 'acquisition-mobile/src/components/quote-offers.*'
+      - 'acquisition-mobile/src/styles/quote-offers.css'
+      - 'acquisition-mobile/scripts/quote*.mjs'
+      - 'acquisition-mobile/scripts/verify-quote-panels.mjs'
       - 'acquisition-mobile/redesign/contact/reviewed-page-delta.mjs'
       - 'acquisition-mobile/src/components/MobileLayout.astro'
       - 'cms/**'
@@ -114,6 +126,7 @@ jobs:
       - run: npm run cms:test
       - run: node --test acquisition-mobile/catalogue/*.test.mjs acquisition-mobile/catalogue/audit/*.test.mjs
       - run: node --test scripts/seo/indexnow-submit.test.mjs
+      - run: node --test acquisition-mobile/scripts/quote-panels-release.test.mjs
       - name: Validate the supplemental mobile pages against the Android proof
         run: |
           (cd acquisition-mobile && ../node_modules/.bin/astro build --outDir "$RUNNER_TEMP/footnation-mobile")

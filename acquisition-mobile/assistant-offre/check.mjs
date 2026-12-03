@@ -14,8 +14,8 @@ async function get(host, route) {
   assert.equal(response.status, 200, route);
   return response;
 }
-export async function protectedResponses(host) {
-  const entries = await Promise.all(protectedRoutes.map(async path => {
+export async function protectedResponses(host, routes = protectedRoutes) {
+  const entries = await Promise.all(routes.map(async path => {
     const response = await get(host, path);
     return [path, hash(Buffer.from(await response.arrayBuffer()))];
   }));

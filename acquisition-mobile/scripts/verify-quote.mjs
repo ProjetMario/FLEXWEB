@@ -4,6 +4,7 @@ import { chromium } from 'playwright';
 import {priceTiers} from '../src/data/pricing.mjs';
 
 const normalize = text => text.replace(/\s+/g, ' ').trim();
+const selectedPrice = 'aside.quote-offers [aria-current="true"] .quote-offer-price, aside.flow-aside:not(.quote-offers) .flow-price';
 const budgets = Object.fromEntries(priceTiers.mobile.map(tier => [tier.id, tier.price.fr]));
 
 export async function verifyQuote(baseURL) {
@@ -13,10 +14,15 @@ export async function verifyQuote(baseURL) {
     assert.equal(response.status, 200, route);
     const html = normalize(await response.text());
     assert.match(html, /<h1>Votre application sur mesure\./);
-    assert.ok(html.includes('<p class="flow-price">'+budgets.essentielle+'</p>'), route);
+    if (html.includes('class="quote-offer-price"')) {
+      for (const tier of priceTiers.mobile) assert.ok(html.includes(tier.scope.fr), route + ' ' + tier.id);
+      assert.match(html, /73420 Voglans, France/);
+    } else {
+      assert.ok(html.includes('<p class="flow-price">'+budgets.essentielle+'</p>'), route);
+      assert.match(html, /Voglans, en Savoie/);
+      assert.match(html, /France et en Suisse romande à distance, en français ou en anglais/);
+    }
     for (const price of Object.values(budgets)) assert.ok(html.includes(price), route+' '+price);
-    assert.match(html, /Voglans, en Savoie/);
-    assert.match(html, /France et en Suisse romande à distance, en français ou en anglais/);
     assert.match(html, /<meta name="robots" content="noindex/);
   }
   const browser = await chromium.launch(process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN } : {});
@@ -68,7 +74,7 @@ export async function verifyQuote(baseURL) {
         await page.goto(origin + path);
         await page.waitForSelector('astro-island:not([ssr]) select[name="applicationTier"]');
         assert.equal(await page.locator('select[name="applicationTier"]').inputValue(), 'essentielle');
-        assert.equal(normalize(await page.locator('.flow-price').innerText()), budgets.essentielle);
+        assert.equal(normalize(await page.locator(selectedPrice).innerText()), budgets.essentielle);
         const options = page.locator('select[name="applicationTier"] option');
         assert.deepEqual((await options.allTextContents()).map(normalize), priceTiers.mobile.map(t => t.name.fr+' — '+t.price.fr));
         if (path.includes('custom_tracking')) {
@@ -78,7 +84,7 @@ export async function verifyQuote(baseURL) {
         }
         await page.selectOption('[name=clientType]', profile);
         await page.selectOption('[name=applicationTier]', tier);
-        assert.equal(normalize(await page.locator('.flow-price').innerText()), budgets[tier]);
+        assert.equal(normalize(await page.locator(selectedPrice).innerText()), budgets[tier]);
         await page.fill('[name=contactName]', 'Exemple Test');
         await page.fill('[name=email]', 'fixture@example.invalid');
         await page.fill('[name=phone]', '0100000000');

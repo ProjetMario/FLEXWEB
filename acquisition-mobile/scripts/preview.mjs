@@ -73,7 +73,7 @@ add('/netlify.toml', routingConfig.bytes);
 for await (const path of walk(output)) {
   if (path === '/_redirects') continue; // Netlify consumes the compiled configuration above.
   assert.ok(allowHTML.has(path) || allowText.has(path) ||
-    /^\/(?:_astro\/(?:StartApplication|StartProject|QuoteDiscovery)\.[a-f0-9]{16}\.js|mobile-assets\/[\w.-]+\.js|images\/footnation\/(?:fr|en)-iphone-[12]\.jpg)$/.test(path),
+    /^\/(?:_astro\/(?:StartApplication|StartProject|QuoteDiscovery)\.[a-f0-9]{16}\.js|_astro\/QuoteOffers\.[a-f0-9]{16}\.(?:js|css)|mobile-assets\/[\w.-]+\.js|images\/footnation\/(?:fr|en)-iphone-[12]\.jpg)$/.test(path),
     'Fichier imprévu : ' + path);
   add(path, await readFile(join(output, path)));
 }
