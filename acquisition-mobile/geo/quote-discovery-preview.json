@@ -1,0 +1,30 @@
+{
+  "site": "5f0ec4e5-fe16-4ef3-8380-9b8aff26edbb",
+  "base": "6b109a91857119456854be61",
+  "edge": "636cfdc5652b03ceeb4bf3e9cb79b4724f81e93382df8ed52181af770741df9b",
+  "before": "f349fe421c5910b17c5a272ac962962f88511208",
+  "after": "fecb6e5d27c421b63a112843bec50ddd7a05c06e",
+  "changes": {
+    "/creation-site-internet/index.html": {
+      "from": "43e3c4eb5eb73e31a1423218e6fd232b78250b3d",
+      "to": "6bc8a403767319e8a826db4a2da331e8a81f11b7"
+    },
+    "/language-assets/data/fr-en/page-3aefabb6e0ef52f6.json": {
+      "from": "72712a25c17d35b4054ff4b909304d495be34e11",
+      "to": "2684ce529f9deb8bdeff3839af3b895fe6cecee1"
+    },
+    "/creation-application-mobile/index.html": {
+      "from": "4e6205b5eb2a699c45c673d395d5698e3879e767",
+      "to": "025f5591f93bba1c99d065c09ab8fd30d9868756"
+    },
+    "/language-assets/data/fr-en/page-cefb45915132015d.json": {
+      "from": "928f7f71e018fe1fa596dcac9338acbcc3f0bc9b",
+      "to": "f11690730b351ad0849c511cb678539581666093"
+    },
+    "/sitemaps/principal-1.xml": {
+      "from": "9d7f85e24aba5e07e4ab33b0157c67cbec046db3",
+      "to": "fefcb8fcdf2e5f252697369cd9e6b2dac015a898"
+    }
+  },
+  "preview": "6b11344e5331a1057c837abe"
+}

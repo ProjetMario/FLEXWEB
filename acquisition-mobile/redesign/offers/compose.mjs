@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {parse} from 'parse5';
+import {applyQuoteDiscovery, quoteDiscoveryRoutes} from '../../geo/quote-discovery.mjs';
 import {contactFormAssets} from '../contact/form.mjs';
 
 export const fragmentRoutes = new Map([
@@ -79,5 +80,6 @@ export async function composeFragment(html, route) {
   const originalHead = html.slice(0,headEnd);
   const head = view === 'contact' ? replaceContactHead(originalHead, layoutNodes, fragment, sourceNodes) : originalHead;
   const formAssets = view === 'contact' ? contactFormAssets : '';
-  return head + styles.join('') + extraHead + formAssets + html.slice(headEnd,range.startOffset) + mainHTML + html.slice(range.endOffset);
+  const composed = head + styles.join('') + extraHead + formAssets + html.slice(headEnd,range.startOffset) + mainHTML + html.slice(range.endOffset);
+  return quoteDiscoveryRoutes.includes(route) ? applyQuoteDiscovery(composed, route) : composed;
 }

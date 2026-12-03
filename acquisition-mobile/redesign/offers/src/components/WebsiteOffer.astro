@@ -1,4 +1,5 @@
 ---
+import quoteBrief from './website-brief.html?raw';
 import faqData from '../faq.json';
 
 const plans = [
@@ -77,6 +78,8 @@ const plans = [
     </div>
   </div>
 </section>
+
+<Fragment set:html={quoteBrief} />
 
 <section id="faq" class="offer-section" aria-labelledby="web-faq-title">
   <div class="offer-wrap">

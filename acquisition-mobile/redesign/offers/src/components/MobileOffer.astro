@@ -1,4 +1,5 @@
 ---
+import quoteBrief from './mobile-brief.html?raw';
 import {androidProofDate, renderAndroidProof} from '../../../../src/data/android-proof.mjs';
 import {mobilePages} from '../../../../src/data/mobile.mjs';
 
@@ -66,6 +67,8 @@ const budgets = [
     </nav>
   </div>
 </section>
+
+<Fragment set:html={quoteBrief} />
 
 <section class="offer-section faqs" id="faq" aria-labelledby="mobile-questions">
   <div class="offer-wrap offer-faq">
