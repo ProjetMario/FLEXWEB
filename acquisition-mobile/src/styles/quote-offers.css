@@ -1,0 +1,98 @@
+.project-flow .flow-columns:has(> .quote-offers) {
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.65fr);
+}
+
+.project-flow .quote-offers {
+  padding: clamp(1.1rem, 2.4vw, 1.65rem);
+  color: #1d1d1f;
+  background: #f5f5f7;
+  scroll-margin-block-start: 5rem;
+}
+
+.project-flow .quote-offers h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.3rem, 2vw, 1.55rem);
+  line-height: 1.2;
+  letter-spacing: -.035em;
+}
+
+.project-flow .quote-offers-list {
+  display: grid;
+  gap: .6rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.project-flow .quote-offer {
+  min-width: 0;
+  padding: .9rem 1rem 1rem;
+  border: 1px solid #dedee3;
+  border-radius: .9rem;
+  background: #fff;
+}
+
+.project-flow .quote-offer[aria-current="true"] {
+  border-color: #5783ba;
+  background: #f6faff;
+}
+
+.project-flow .quote-offer-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .2rem .65rem;
+}
+
+.project-flow .quote-offer h3 {
+  margin: 0;
+  color: #414149;
+  font-size: .94rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.project-flow .quote-offer-selected {
+  color: #124e88;
+  font-size: .78rem;
+  font-weight: 600;
+}
+
+.project-flow .quote-offer .quote-offer-price {
+  margin: .25rem 0 .35rem;
+  font-size: clamp(1.1rem, 1.7vw, 1.4rem);
+  font-weight: 650;
+  letter-spacing: -.035em;
+  line-height: 1.25;
+}
+
+.project-flow .quote-offer-scope,
+.project-flow .quote-offer-note {
+  margin: 0;
+  font-size: .92rem;
+  line-height: 1.45;
+  color: #494950;
+}
+
+.project-flow .quote-offer-note {
+  margin-top: 1rem;
+  font-size: .85rem;
+}
+
+.project-flow .quote-offers-return,
+.project-flow .quote-offers-jump { display: none; }
+#choix-formule { scroll-margin-block-start: 5rem; }
+
+@media (max-width: 760px) {
+  .project-flow .flow-columns:has(> .quote-offers) { grid-template-columns: minmax(0, 1fr); }
+  .project-flow .quote-offers-return,
+  .project-flow .quote-offers-jump {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: .9rem;
+    text-underline-offset: .15em;
+  }
+  .project-flow .quote-offers-return { margin-top: .35rem; }
+}

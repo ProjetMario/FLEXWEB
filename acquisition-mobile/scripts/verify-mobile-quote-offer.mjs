@@ -49,7 +49,12 @@ async function checkCase(browser, origin, files, lang, requested, index) {
     const expected = offers.find(o => o.id === requested) ?? offers[0];
     async function checkPrice(offer, language) {
       assert.equal(await select.inputValue(), offer.id);
-      await page.waitForFunction(price => document.querySelector('.flow-price')?.textContent.replace(/\s+/g,' ').trim() === price, offer.price[language]);
+      await page.waitForFunction(({id, price}) => {
+        const panel = document.querySelector('aside.quote-offers');
+        const node = panel ? panel.querySelector(`[data-tier="${id}"][aria-current="true"] .quote-offer-price`)
+          : document.querySelector('.flow-aside .flow-price');
+        return node?.textContent.replace(/\s+/g, ' ').trim() === price;
+      }, {id:offer.id, price:offer.price[language]});
       assert.match(await select.locator('option:checked').innerText(), new RegExp(offer.name[language]));
     }
     await checkPrice(expected, lang);

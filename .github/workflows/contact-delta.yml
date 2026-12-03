@@ -9,7 +9,7 @@ on:
       scope:
         description: Correctif à publier
         type: choice
-        options: [contact, geo-pricing, quote-growth, contact-draft, mobile-tier, assistant-offre, offer-alternates, english-local-enquiries, savoie-guides, regional-mobile, regional-mobile-metrics, android-proof, country-menus, quote-discovery]
+        options: [contact, geo-pricing, quote-growth, contact-draft, mobile-tier, assistant-offre, offer-alternates, english-local-enquiries, savoie-guides, regional-mobile, regional-mobile-metrics, android-proof, country-menus, quote-offers, quote-discovery]
         default: contact
 permissions:
   contents: read
@@ -97,6 +97,12 @@ jobs:
           node --test acquisition-mobile/language/country-menus.test.mjs
           npx playwright install --with-deps chromium
           node acquisition-mobile/language/check-country-menus.mjs "https://${APPROVED_PREVIEW}--flex-webb.netlify.app"
+      - name: Vérifier les trois offres sur les deux formulaires en aperçu
+        if: inputs.scope == 'quote-offers'
+        run: |
+          node --test acquisition-mobile/scripts/quote-panels-release.test.mjs
+          npx playwright install --with-deps chromium
+          node acquisition-mobile/scripts/verify-quote-panels.mjs "https://${APPROVED_PREVIEW}--flex-webb.netlify.app"
       - name: Vérifier les huit pages et les sources Android en aperçu
         if: inputs.scope == 'android-proof'
         run: |
@@ -111,6 +117,7 @@ jobs:
           PATCH_SCOPE: ${{ inputs.scope }}
         run: |
           args=()
+          if [[ "$PATCH_SCOPE" == quote-offers ]]; then args+=(--quote-offers); fi
           if [[ "$PATCH_SCOPE" == quote-discovery ]]; then args+=(--quote-discovery); fi
           if [[ "$PATCH_SCOPE" == country-menus ]]; then args+=(--country-menus); fi
           if [[ "$PATCH_SCOPE" == android-proof ]]; then args+=(--android-proof); fi
@@ -155,6 +162,9 @@ jobs:
       - name: Vérifier les menus bilingues en production
         if: inputs.scope == 'country-menus'
         run: node acquisition-mobile/language/check-country-menus.mjs https://flex-web.fr
+      - name: Vérifier les deux formulaires de devis en production
+        if: inputs.scope == 'quote-offers'
+        run: node acquisition-mobile/scripts/verify-quote-panels.mjs https://flex-web.fr
       - name: Vérifier les sources Android et le parcours devis en production
         if: inputs.scope == 'android-proof'
         run: node acquisition-mobile/geo/check-android-proof.mjs https://flex-web.fr

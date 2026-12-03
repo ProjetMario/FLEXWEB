@@ -76,8 +76,9 @@ function withMobilePrices(source) {
   const prices = Object.fromEntries(priceTiers.mobile.map(tier => [tier.id, tier.price.fr]));
   const priceData = mobilePriceMarker + JSON.stringify(prices) + ';\n';
   if (source.includes(mobilePriceMarker)) {
-    if (!/\nconst fwMobileQuotePrices=\{[^\n]+\};\n$/.test(source)) throw new Error('Unexpected mobile quote price data');
-    return source.replace(/\nconst fwMobileQuotePrices=\{[^\n]+\};\n$/, () => priceData);
+    const data = source.match(/\nconst fwMobileQuotePrices=\{[^\n]+\};\n/);
+    if (!data) throw new Error('Unexpected mobile quote price data');
+    return replaceOnce(source,data[0],priceData);
   }
   const replacements = [
     ['t.setupCents?`à partir de ${f(t.setupCents)} TTC`:"sur devis"',
@@ -149,14 +150,67 @@ async function renderForm(source, read, prefix) {
   const react = pathToFileURL(require.resolve('react')).href;
   const api = dataModule(await read('/_astro/' + imports[2]));
   let entry = source.slice(imports[0].length);
-  const discovery = entry.match(/from"(\.\/QuoteDiscovery\.[a-f0-9]+\.js)";/);
-  if (discovery) {
-    const helper = await read('/_astro/' + discovery[1].slice(2));
-    entry = replaceOnce(entry, discovery[1], dataModule(helper));
+  for (const [,module] of entry.matchAll(/from"(\.\/(?:QuoteDiscovery|QuoteOffers)\.[a-f0-9]+\.js)";/g)) {
+    const helper = await read('/_astro/' + module.slice(2));
+    entry = replaceOnce(entry, module, dataModule(helper));
   }
   const server = `import e from "${jsx}";import a from "${react}";${imports[1]}"${api}";${entry}`;
   const { default: Form } = await import(dataModule(server));
   return renderToString(React.createElement(Form), { identifierPrefix: prefix });
+}
+
+// Touch only the archived form's presentation. Its service, offer, options and
+// submission code continue to be owned by the original hydrated React island.
+function withQuotePanel(source, helper) {
+  const priorImport = source.match(/from"(\.\/QuoteOffers\.[a-f0-9]{16}\.js)";/);
+  if (priorImport) return replaceOnce(source, priorImport[1], helper);
+
+  const select = 'e.jsx("select",{name:i==="application"?"applicationTier":"planId"';
+  source = replaceOnce(source, select, select + ',id:i==="automation"?void 0:"choix-formule"');
+
+  const price = 't.setupCents?`à partir de ${f(t.setupCents)} TTC`:"sur devis"';
+  const oldLabel = source.includes('t.name," — ",i==="application"?fwMobileQuotePrices[t.tier]:')
+    ? 'i==="application"?fwMobileQuotePrices[t.tier]:' + price : price;
+  source = replaceOnce(source, 't.name," — ",' + oldLabel,
+    't.name," — ",fwQuotePrice(i,t.tier||t.id)??(' + price + ')');
+
+  // Both archived entries repeat all three budgets below the selector. The new
+  // panel carries them once. In narrow layouts the link jumps to its comparison.
+  const budgetNotes = /!r&&e\.jsx\("p",\{className:"flow-note",children:"Essentielle : [^"]+"\}\),r&&i==="application"&&e\.jsx\("p",\{className:"flow-note",children:[^}]+\}\)(?=,fwDiscoveryField\()/;
+  const match = budgetNotes.exec(source);
+  if (!match) throw new Error('Résumés attendus sous le choix de formule introuvables');
+  source = replaceOnce(source, match[0],
+    'i!=="automation"&&e.jsx("a",{className:"quote-offers-jump",href:"#comparer-offres",children:"Comparer les trois offres"})');
+
+  const aside = 'e.jsxs("aside",{className:"flow-aside"';
+  const selectedExtras = 'i==="site"&&y.length?e.jsx("ul",{className:"flow-list",children:y.map(t=>e.jsxs("li",{children:[t.name," : +",f(t.monthlyCents)," TTC / mois"]},t.id))}):null';
+  source = replaceOnce(source, aside, 'i==="site"||i==="application"?fwQuoteOffers(a.createElement,i,o.tier||o.id,'+selectedExtras+'):'+aside);
+  return source + '\nimport {renderQuoteOffers as fwQuoteOffers,quoteOfferPrice as fwQuotePrice} from"'+helper+'";\n';
+}
+
+export async function applyQuotePanel(path, html, read) {
+  const formName = path === mobileFormPath ? 'StartApplication' : path === '/demarrer/index.html' ? 'StartProject' : null;
+  if (!formName) throw new Error('Unexpected quote route ' + path);
+  const island = html.match(/(<astro-island\b[^>]*component-url="(\/_astro\/Start(?:Application|Project)\.[\w-]+\.js)"[^>]*>)([\s\S]*?)<!--astro:end--><\/astro-island>/);
+  const prefix = island?.[1].match(/\bprefix="([^"]+)"/)?.[1];
+  if (!prefix || !island[2].startsWith('/_astro/'+formName+'.')) throw new Error('Îlot de devis inattendu sur ' + path);
+  const [component, style, original] = await Promise.all([
+    readFile(new URL('../src/components/quote-offers.mjs', import.meta.url), 'utf8'),
+    readFile(new URL('../src/styles/quote-offers.css', import.meta.url)),
+    read(island[2]),
+  ]);
+  const helper = replaceOnce(component, "import { priceTiers } from '../data/pricing.mjs';", 'const priceTiers='+JSON.stringify(priceTiers)+';');
+  const asset = (name,extension,bytes) => '/_astro/'+name+'.'+createHash('sha256').update(bytes).digest('hex').slice(0,16)+'.'+extension;
+  const helperPath = asset('QuoteOffers','js',helper), cssPath = asset('QuoteOffers','css',style);
+  const bundle = withQuotePanel(String(original),'./'+helperPath.split('/').pop());
+  const bundlePath = asset(formName,'js',bundle);
+  const markup = await renderForm(bundle, name => name === helperPath ? helper : read(name), prefix);
+  const opening = replaceOnce(island[1],island[2],bundlePath);
+  html = replaceOnce(html, island[0],opening+markup+'<!--astro:end--></astro-island>');
+  const css = '<link rel="stylesheet" href="'+cssPath+'">';
+  const priorStyle = html.match(/<link rel="stylesheet" href="\/_astro\/QuoteOffers\.[a-f0-9]{16}\.css">/);
+  html = priorStyle ? replaceOnce(html,priorStyle[0],css) : replaceOnce(html,'</head>',css+'</head>');
+  return new Map([[path,Buffer.from(html)], [bundlePath,Buffer.from(bundle)], [helperPath,Buffer.from(helper)], [cssPath,style]]);
 }
 
 export async function buildQuote({ baseline, output }) {
@@ -197,7 +251,10 @@ export async function buildQuote({ baseline, output }) {
     ['/demarrer/application/index.html', page],
     ['/demarrer/index.html', replaceOnce(html, '<head>', '<head>' + legacyScript)],
   ]) {
-    for (const [asset, bytes] of await addQuoteDiscovery(path, candidate, read)) {
+    const discovered = await addQuoteDiscovery(path, candidate, read);
+    const updated = await applyQuotePanel(path, String(discovered.get(path)), asset => discovered.get(asset) ?? read(asset));
+    for (const [asset, bytes] of [...discovered, ...updated]) {
+      if (asset.startsWith('/_astro/Start') && !updated.has(asset)) continue;
       files.set(asset.slice(1), bytes);
     }
   }

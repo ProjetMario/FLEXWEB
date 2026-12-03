@@ -5,6 +5,7 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {cache} from '../scripts/baseline.mjs';
 import {applyMobileQuoteEnglishDictionary,mobileQuoteDictionaryPath} from '../scripts/quote.mjs';
+import {quotePanelDictionary, quotePanelRoutes} from './quote-panel-reading.mjs';
 import {regionalMobileRoutes} from '../geo/regional-mobile-offers.mjs';
 import {applyRegionalDictionary, regionalDictionaryPath} from '../geo/regional-mobile-reading.mjs';
 const here=fileURLToPath(new URL('./',import.meta.url)),directory=join(cache,'language','build-python');
@@ -17,6 +18,11 @@ const output=process.argv[2]||'dist';
 run(python,[join(here,'build.py'),output]);
 const mobileDictionary=join(output,mobileQuoteDictionaryPath);
 if(existsSync(mobileDictionary)) writeFileSync(mobileDictionary,applyMobileQuoteEnglishDictionary(readFileSync(mobileDictionary,'utf8')));
+for (const route of quotePanelRoutes) {
+  if (!existsSync(join(output, route, 'index.html'))) continue;
+  const [path, bytes] = await quotePanelDictionary(route, asset => readFileSync(join(output, asset)));
+  writeFileSync(join(output, path), bytes);
+}
 for (const route of regionalMobileRoutes) {
   const file=join(output,regionalDictionaryPath(route));
   if(existsSync(file)) writeFileSync(file,applyRegionalDictionary(readFileSync(file,'utf8'),route));

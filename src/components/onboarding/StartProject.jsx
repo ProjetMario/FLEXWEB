@@ -1,6 +1,8 @@
 import { createElement, useEffect, useState, useRef } from "react";
 import { websiteOffers, automationOffers, publicQuoteVersion } from "../../data/pricing.ts";
 import { priceTiers } from "../../../acquisition-mobile/src/data/pricing.mjs";
+import { renderQuoteOffers } from "../../../acquisition-mobile/src/components/quote-offers.mjs";
+import "../../../acquisition-mobile/src/styles/quote-offers.css";
 import { leadSource } from "../../lib/acquisition.ts";
 import { trackConversionEvent } from "../../lib/analytics.ts";
 import { trackLead } from "../../lib/quote-analytics.ts";
@@ -28,6 +30,7 @@ const isTemporaryIntakeFailure = (error) => error?.name === "TimeoutError" || er
 // Preserve the historic form values while showing the current indicative budgets.
 const applicationBudgetValues = { essentielle: "1990-5000", business: "5000-10000", premium: "10000-plus" };
 const applicationBudgets = priceTiers.mobile.map(tier => ({
+  id: tier.id,
   value: applicationBudgetValues[tier.id],
   label: `${tier.name.fr} — ${tier.price.fr}`,
 }));
@@ -58,7 +61,7 @@ export default function StartProject() {
     // keeping existing CRM identifiers and historical contracts intact.
     const planId = requestedService === "application" ? "achat"
       : requestedService === "automation" ? (query.get("offre") === "sur-mesure" ? "achat" : "crm-automation")
-      : rawService === "seo" || ["achat", "croissance", "visibilite"].includes(query.get("offre")) ? "visibilite" : "essentielle";
+      : rawService === "seo" || ["achat", "croissance", "visibilite", "business"].includes(query.get("offre")) ? "visibilite" : "essentielle";
     setData((d) => ({ ...d, planId, source: "site" }));
     setService(requestedService);
     if (requestedService === "site") setSitePlan(planId);
@@ -100,6 +103,12 @@ export default function StartProject() {
   const displayedOffer = offerChoices.find((o) => o.id === data.planId) || offerChoices[0];
   const bespoke = !displayedOffer.setupCents;
   const applicationBudget = applicationBudgets.find(option => option.value === budget);
+  const selectedTier = service === "application" ? applicationBudget?.id
+    : displayedOffer.id === "visibilite" ? "business" : displayedOffer.id;
+  // This version of the intake accepts two fixed website SKUs. The existing
+  // contact form handles custom Premium quotes, as on its public pricing page.
+  const offersPanel = renderQuoteOffers(createElement, service, selectedTier,
+    service === "site" && <a className="flow-note" href="/contact/">Demander un devis Premium</a>);
   const quoteSummary = service === "application"
     ? `Demande de devis : ${displayedOffer.name}. Budget indicatif : ${applicationBudget?.label || ""}. Les fonctionnalités et les intégrations sont confirmées au devis. Aucun forfait site sélectionné.`
     : bespoke
@@ -185,6 +194,7 @@ export default function StartProject() {
       <h1>Votre devis gratuit.</h1>
       <p className="flow-intro">Décrivez votre projet en quelques mots. Sans engagement.</p>
       {prospectContext && <p className="quote-context">Votre demande concerne la maquette de <strong>{prospectContext.name}</strong>.</p>}
+      <div className={offersPanel ? "flow-columns" : undefined}>
       <form ref={form} onInputCapture={startForm} onSubmit={submit} className="flow-card" aria-busy={busy}>
         <fieldset className="flow-fieldset" disabled={!ready || busy}>
           <fieldset className="quote-profile">
@@ -201,7 +211,7 @@ export default function StartProject() {
             <p className="quote-budget-price">{applicationBudget?.label || "Trois budgets pour votre application"}</p>
             <p id="application-price-note" className="quote-budget-note">Ces budgets sont indicatifs. Le devis précise les fonctionnalités, les intégrations et les coûts éventuels.</p>
             <p className="quote-budget-note">Depuis Voglans, en Savoie, nous accompagnons les projets en France et en Suisse romande à distance, en français ou en anglais.</p>
-            <fieldset className="quote-budget" aria-describedby="application-price-note">
+            <fieldset className="quote-budget" id="choix-formule" tabIndex={-1} aria-describedby="application-price-note">
               <legend>Votre budget <span className="quote-optional">(obligatoire)</span></legend>
               <div className="quote-budget-choices">
                 {applicationBudgets.map(option => <label key={option.value}>
@@ -218,11 +228,12 @@ export default function StartProject() {
             <label>Type de projet<select name="service" value={service} onChange={e => changeService(e.target.value)}>
               <option value="site">Site internet</option><option value="automation">CRM et automatisation</option><option value="application">Application web ou mobile</option>
             </select></label>
-            <label>Offre envisagée<select name="planId" value={data.planId} onChange={set}>
+            <label>Offre envisagée<select id={service === "site" ? "choix-formule" : undefined} name="planId" value={data.planId} onChange={set}>
               {offerChoices.map(o => <option key={o.id} value={o.id}>{o.name}{o.setupCents ? ` — ${money(o.setupCents)} TTC` : " — Sur devis"}</option>)}
             </select></label>
             <p className="flow-note">Le devis confirme les prestations et le prix avant tout paiement. Aucune option mensuelle ajoutée.</p>
           </details>}
+          {offersPanel && <a className="quote-offers-jump" href="#comparer-offres">Comparer les trois offres</a>}
           {renderDiscoveryField(createElement, {
             value: declaredSource, onChange: event => setDeclaredSource(event.target.value),
           })}
@@ -234,6 +245,8 @@ export default function StartProject() {
           <p className="flow-note quote-reassurance">Gratuit et sans engagement. Aucun paiement à cette étape.</p>
         </fieldset>
       </form>
+      {offersPanel}
+      </div>
     </section>
   );
 }
