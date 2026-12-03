@@ -5,15 +5,21 @@ import {runIndexNow} from '../../scripts/seo/indexnow-submit.mjs';
 import * as assistant from './release.mjs';
 import * as android from '../geo/android-proof-release.mjs';
 import {androidProofRoutes} from '../src/data/android-proof.mjs';
+import * as discovery from '../geo/quote-discovery-release.mjs';
+import {quoteDiscoveryRoutes} from '../geo/quote-discovery.mjs';
 import {assistantRoutes} from './ui.mjs';
 
 assert.equal(process.env.GITHUB_REF, 'refs/heads/main');
 assert.equal(process.env.GITHUB_EVENT_NAME, 'workflow_dispatch');
 assert.equal(process.env.GITHUB_REPOSITORY?.toLowerCase(), 'projetmario/flexweb');
 const scope = process.env.VERIFIED_SCOPE || 'assistant-offre';
-assert.ok(['assistant-offre','android-proof'].includes(scope));
-const {receiptFile, titlePrefix} = scope === 'android-proof' ? android : assistant;
-const allowed = scope === 'android-proof' ? androidProofRoutes : [...assistantRoutes];
+const scopes = new Map([
+  ['assistant-offre', {release: assistant, routes: [...assistantRoutes]}],
+  ['android-proof', {release: android, routes: androidProofRoutes}],
+  ['quote-discovery', {release: discovery, routes: quoteDiscoveryRoutes}],
+]);
+assert.ok(scopes.has(scope));
+const {release: {receiptFile, titlePrefix}, routes: allowed} = scopes.get(scope);
 const receipt = JSON.parse(await readFile(receiptFile, 'utf8'));
 assert.equal(process.env.APPROVED_PREVIEW, receipt.preview);
 const live = (await readSite()).published_deploy;
