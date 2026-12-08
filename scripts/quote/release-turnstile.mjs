@@ -42,6 +42,20 @@ async function promote(from,to){
   assert.equal((await get()).id,to);
   if(!(await get()).locked) await post('/deploys/'+to+'/lock');
 }
+async function checkProductionSecretMetadata() {
+  const account=(await readSite()).account_id;
+  assert.match(account,/^[a-zA-Z0-9_-]+$/);
+  let metadata;
+  try {
+    metadata=await netJSON('/accounts/'+account+'/env/TURNSTILE_SECRET_KEY?site_id='+site);
+  } catch {throw new Error('Métadonnées de TURNSTILE_SECRET_KEY indisponibles pour ce site');}
+  // Only metadata is selected. Netlify redacts secret values. Never read a
+  // value property, call env:get on this key, or include the response in logs.
+  assert.ok(metadata.key==='TURNSTILE_SECRET_KEY' && metadata.is_secret===true &&
+    metadata.scopes?.length===1 && metadata.scopes[0]==='functions' &&
+    metadata.values?.length===1 && metadata.values[0].context==='production',
+    'La clé secrète doit être réservée aux fonctions de production');
+}
 const writeReceipt=async r=>{const tmp=new URL(receiptPath.href+'.tmp');await writeFile(tmp,JSON.stringify(r,null,2)+'\n');await rename(tmp,receiptPath);};
 const live=await get();assert.equal(live.id,base.id);assert.ok(live.locked);
 const key=execFileSync('netlify',['env:get','PUBLIC_TURNSTILE_SITE_KEY','--site',site,'--context','production'],{encoding:'utf8'}).trim();
@@ -100,6 +114,7 @@ if(mode==='--prepare'){
   assert.equal(mode,'--publish');
   const draft=await netJSON('/deploys/'+previous.preview);await check(draft,'deploy-preview');
   assert.equal((await get()).id,base.id);assert.ok((await get()).locked);
+  await checkProductionSecretMetadata();
   const d=await create(false);
   await writeReceipt({...previous,candidate:d.id});
   await check(d,'production');
