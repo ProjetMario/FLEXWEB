@@ -10,6 +10,7 @@ import { renderDiscoveryField, quoteNeedMaxLength, buildQuoteMessage } from "../
 import { isProspectSlug, validProspectContext } from "../../lib/prospect-context.mjs";
 import { api, createIdentity, money, saveToken } from "./api";
 
+import QuoteCheck from "./QuoteCheck.jsx";
 import "../../styles/quote-form.css";
 
 const bespokeOffers = {
@@ -37,7 +38,7 @@ const applicationBudgets = priceTiers.mobile.map(tier => ({
 
 export default function StartProject() {
   const [ready, setReady] = useState(false);
-  const [busy, setBusy] = useState(false), [error, setError] = useState(""), [retrying, setRetrying] = useState(false);
+  const [busy, setBusy] = useState(false), [error, setError] = useState("");
   const [service, setService] = useState("site");
   const [sitePlan, setSitePlan] = useState("essentielle");
   const [automationPlan, setAutomationPlan] = useState("crm-automation");
@@ -51,6 +52,8 @@ export default function StartProject() {
     professional: "", websiteTrap: "", source: "site",
   });
   const form = useRef(null), identity = useRef(null);
+  const challenge = useRef("");
+  const [checkVersion, refreshCheck] = useState(0);
   const formStarted = useRef(false);
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
@@ -144,6 +147,7 @@ export default function StartProject() {
       setError("Sélectionnez votre budget pour recevoir un devis adapté à votre application.");
       return;
     }
+    if (!challenge.current) { setError("La vérification anti-robot n’est pas terminée. Patientez un instant puis réessayez."); return; }
     setBusy(true);
     setError("");
     try {
@@ -160,26 +164,14 @@ export default function StartProject() {
           : { version: publicQuoteVersion, service, tier: displayedOffer.tier, options: selectedOptions },
         message,
       };
-      try {
-        await api("intake", request);
-      } catch (firstError) {
-        // Retry only transient application submission failures. The exact same
-        // requestKey/accessToken and payload are reused to preserve deduplication.
-        if (service !== "application" || !isTemporaryIntakeFailure(firstError)) throw firstError;
-        setRetrying(true);
-        try {
-          await new Promise(resolve => setTimeout(resolve, 750));
-          await api("intake", request);
-        } finally {
-          setRetrying(false);
-        }
-      }
+      await api("intake", request, undefined, challenge.current);
       saveToken(identity.current.accessToken);
       trackLead("project_quote", service);
       try { sessionStorage.removeItem("flexweb-intake-v2"); } catch {}
       window.location.assign(`/espace-projet/#cle=${identity.current.accessToken}`);
     } catch (err) {
-      setRetrying(false);
+      challenge.current = "";
+      refreshCheck(n => n + 1);
       setError(service === "application" && isTemporaryIntakeFailure(err)
         ? "Nous n’avons pas pu confirmer l’envoi. Vous pouvez réessayer sans perdre vos informations, ou utiliser le formulaire sur https://flex-web.fr/contact/."
         : err.name === "TimeoutError"
@@ -239,9 +231,10 @@ export default function StartProject() {
           })}
           <div hidden aria-hidden="true"><label>Votre deuxième site<input name="websiteTrap" value={data.websiteTrap} onChange={set} autoComplete="off" tabIndex={-1} /></label></div>
           {service !== "application" && <label className="flow-check quote-consent"><input name="privacyConsent" type="checkbox" checked={data.privacyConsent} onChange={set} required /><span>J’accepte d’être recontacté pour cette demande. <a href="/privacy/" target="_blank" rel="noreferrer">Confidentialité</a>.</span></label>}
+          <QuoteCheck key={checkVersion} token={challenge} />
           {error && <p className="flow-error" role="alert">{error}</p>}
           {service === "application" && <p className="flow-note quote-contact-notice">En envoyant votre demande, vous acceptez d’être recontacté à son sujet. <a href="/privacy/" target="_blank" rel="noreferrer">Confidentialité</a>.</p>}
-          <button className="flow-button quote-submit" disabled={busy} type="submit">{busy ? (retrying ? "Nouvelle tentative…" : "Envoi en cours…") : "Recevoir mon devis"}</button>
+          <button className="flow-button quote-submit" disabled={busy} type="submit">{busy ? "Envoi en cours…" : "Recevoir mon devis"}</button>
           <p className="flow-note quote-reassurance">Gratuit et sans engagement. Aucun paiement à cette étape.</p>
         </fieldset>
       </form>

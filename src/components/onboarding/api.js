@@ -1,9 +1,10 @@
-export async function api(action, body = {}, token) {
+export async function api(action, body = {}, token, challenge) {
   const response = await fetch(`/api/automation/${action}`, {
     method: "POST",
     signal: AbortSignal.timeout(45000),
     headers: {
       "Content-Type": "application/json",
+      ...(challenge ? { "X-Turnstile-Token": challenge } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     body: JSON.stringify(body),

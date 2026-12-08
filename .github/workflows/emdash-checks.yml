@@ -76,6 +76,9 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - name: Compile every public page and enforce SEO controls
+        env:
+          # Only this loopback test build is compiled with a fixture key; it is never deployed.
+          PUBLIC_TURNSTILE_SITE_KEY: LOCAL_ONLY_FAKE_SITEKEY_FOR_BROWSER_TESTS
         run: |
           npm run build
           node scripts/check-seo.mjs

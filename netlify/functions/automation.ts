@@ -55,6 +55,23 @@ export default async (request: Request, context: Context) => {
   if (new TextEncoder().encode(body).length > 24000)
     return respond("Votre demande est trop volumineuse.", 413);
   try {
+    if (context.params.action === "intake") {
+      const key = Netlify.env.get("TURNSTILE_SECRET_KEY");
+      if (!key) return respond("Vérification momentanément indisponible.", 503);
+      const token = request.headers.get("x-turnstile-token");
+      if (!token || token.length > 2048) return respond("Vérification anti-robot requise.", 403);
+      const check = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+        method: "POST", redirect: "error", signal: AbortSignal.timeout(8000),
+        body: new URLSearchParams({ secret: key, response: token }),
+      });
+      if (!check.ok) return respond("Vérification momentanément indisponible.", 503);
+      const result = await check.json();
+      if (Array.isArray(result?.["error-codes"]) && result["error-codes"].some(
+        (code: unknown) => ["missing-input-secret", "invalid-input-secret", "internal-error"].includes(String(code))
+      )) return respond("Vérification momentanément indisponible.", 503);
+      if (result?.success !== true || result.hostname !== url.hostname || result.action !== "quote")
+        return respond("Vérification expirée ou non valide. Réessayez.", 403);
+    }
     const response = await fetch(
       `${base.replace(/\/$/, "")}/api/automation/${context.params.action}`,
       {

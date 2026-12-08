@@ -11,8 +11,8 @@ const context = (deployContext, action = 'intake') => ({ deploy: { context: depl
 async function withProvider(fn) {
   const previous = { Netlify: globalThis.Netlify, fetch: globalThis.fetch };
   const calls = [], reads = [];
-  globalThis.Netlify = { env: { get(key) { reads.push(key); return { AUTOMATION_API_URL: 'https://crm.example.invalid', AUTOMATION_SHARED_SECRET: 'x'.repeat(32) }[key]; } } };
-  globalThis.fetch = async (url, options) => { calls.push({ url, options }); return Response.json({ saved: true }, { status: 201 }); };
+  globalThis.Netlify = { env: { get(key) { reads.push(key); return { TURNSTILE_SECRET_KEY: 'test-secret', AUTOMATION_API_URL: 'https://crm.example.invalid', AUTOMATION_SHARED_SECRET: 'x'.repeat(32) }[key]; } } };
+  globalThis.fetch = async (url, options) => { if (url === "https://challenges.cloudflare.com/turnstile/v0/siteverify") return Response.json({success:true,hostname:"flex-web.fr",action:"quote"}); calls.push({ url, options }); return Response.json({ saved: true }, { status: 201 }); };
   try { await fn({ calls, reads }); }
   finally { globalThis.Netlify = previous.Netlify; globalThis.fetch = previous.fetch; }
 }
@@ -34,10 +34,10 @@ test('every noncanonical request URL blocks before credentials or CRM, even with
 test('canonical URL forwards through the existing guards even when the promoted deployment retains preview metadata', async () => {
   await withProvider(async ({ calls, reads }) => {
     for (const deployContext of contexts) {
-      const response = await handler(new Request(`${canonical}/api/automation/intake`, { method: 'POST', headers: { origin: canonical, 'content-type': 'application/json' }, body: '{"project":"test"}' }), context(deployContext));
+      const response = await handler(new Request(`${canonical}/api/automation/intake`, { method: 'POST', headers: { origin: canonical, 'content-type': 'application/json', 'x-turnstile-token':'test' }, body: '{"project":"test"}' }), context(deployContext));
       assert.equal(response.status, 201); assert.deepEqual(await response.json(), { saved: true });
     }
-    assert.equal(calls.length, 3); assert.equal(reads.length, 6);
+    assert.equal(calls.length, 3); assert.equal(reads.length, 9);
     for (const call of calls) {
       assert.equal(call.url, 'https://crm.example.invalid/api/automation/intake');
       assert.equal(call.options.method, 'POST'); assert.equal(call.options.body, '{"project":"test"}');
@@ -104,5 +104,37 @@ test('upstream compatibility only changes a known public error and preserves vis
     assert.deepEqual(data.fields,fields);
     globalThis.fetch = async () => Response.json({email:'contact@flex-web.fr'});
     assert.deepEqual(await (await send()).json(),{email:'contact@flex-web.fr'});
+  });
+});
+
+test('unverified quotes never reach CRM', async () => {
+  await withProvider(async () => {
+    for (const [token, result] of [[null,{}],['test',{success:false}],['test',{success:true,hostname:'other',action:'quote'}],['test',{success:true,hostname:'flex-web.fr',action:'other'}]]) {
+      const urls = [];
+      globalThis.fetch = async url => { urls.push(url); return Response.json(result); };
+      const response = await handler(new Request(canonical+'/api/automation/intake',{
+        method:'POST', headers:{origin:canonical,'content-type':'application/json',...(token?{'x-turnstile-token':token}:{})},body:'{}'
+      }),context('production'));
+      assert.equal(response.status,403);
+      assert.deepEqual(urls,token?['https://challenges.cloudflare.com/turnstile/v0/siteverify']:[]);
+    }
+  });
+});
+
+test('provider configuration failures return 503 without creating a CRM request', async () => {
+  await withProvider(async () => {
+    for (const code of ['invalid-input-secret','missing-input-secret','internal-error']) {
+      const destinations = [];
+      globalThis.fetch = async (url, opts) => {
+        destinations.push(url);
+        assert.equal(opts.body.get('response'), 'demonstration');
+        return Response.json({success:false,'error-codes':[code]});
+      };
+      const response = await handler(new Request(canonical+'/api/automation/intake',{
+        method:'POST', headers:{origin:canonical,'content-type':'application/json','x-turnstile-token':'demonstration'},body:'{}'
+      }),context('production'));
+      assert.equal(response.status,503);
+      assert.deepEqual(destinations,['https://challenges.cloudflare.com/turnstile/v0/siteverify']);
+    }
   });
 });

@@ -45,7 +45,7 @@ async function setDiscovery(settings, ignore) {
 // The receiving form already runs in its own latest successful branch deploy.
 // This catalogue delta contains no new Forms definition. Re-enable discovery
 // before returning, including on error; never touch stored responses or hooks.
-export async function deployDelta({base,files,receipt,draft,getBytes,locked=true,baseHasEdge=false,titlePrefix='Formulaires publics — correctif différentiel '}) {
+export async function deployDelta({base,files,receipt,draft,getBytes,locked=true,baseHasEdge=false,automation,resumeId,clockArchive,titlePrefix='Formulaires publics — correctif différentiel '}) {
   const before=await readSite();
   assert.equal(before.published_deploy.id,receipt.base);
   assert.equal(base.id,receipt.base);
@@ -53,6 +53,18 @@ export async function deployDelta({base,files,receipt,draft,getBytes,locked=true
   assert.equal(!!before.published_deploy.locked,locked);
   assert.deepEqual(base.available_functions.map(f=>f.n).sort(),['automation','automation-clock']);
   assert.equal(!!base.edge_functions_present,baseHasEdge);
+  const payload = automation ? automation.payload : functionPayload(base);
+  if (automation) {
+    // All config, schedules and the clock function stay unchanged. Only the
+    // previously validated automation bundle and its bundler metadata may differ.
+    assert.equal(sha256(automation.bytes), automation.digest);
+    assert.deepEqual(Object.keys(payload.functions).sort(), ['automation','automation-clock']);
+    const previous = functionPayload(base);
+    assert.deepEqual({...payload, functions:{...payload.functions, automation:previous.functions.automation},
+      functions_config:{...payload.functions_config, automation:{...payload.functions_config.automation,
+        build_data:previous.functions_config.automation.build_data}}}, previous);
+    assert.equal(payload.functions.automation,automation.digest);
+  }
   const settings=before.processing_settings;
   assert.equal(settings.ignore_html_forms,false);
   await checkReceiver();
@@ -61,19 +73,29 @@ export async function deployDelta({base,files,receipt,draft,getBytes,locked=true
   try {
     await setDiscovery(settings,true);
     const title=titlePrefix + receipt.after;
-    const created=await netJSON(project+'/deploys?title='+encodeURIComponent(title),{method:'POST',...json({
-      draft,async:true,branch:'main',files,...functionPayload(base),edge_functions:{eszip2:receipt.edge},
+    const created=resumeId ? await netJSON('/deploys/'+resumeId) : await netJSON(project+'/deploys?title='+encodeURIComponent(title),{method:'POST',...json({
+      draft,async:true,branch:'main',files,...payload,edge_functions:{eszip2:receipt.edge},
     })});
     id=created.id;
     assert.equal(created.site_id,site);
+    if(resumeId){ assert.equal(created.id,resumeId);assert.equal(created.title,title);assert.equal(created.context,draft?'deploy-preview':'production');assert.equal(created.branch,'main'); }
     console.log('Correctif Netlify',id,draft?'aperçu':'production');
     const sent=new Set();
     for(let n=0;n<120;n++) {
       const d=await netJSON(project+'/deploys/'+id);
       assert.ok(!['error','rejected','canceled'].includes(d.state),d.error_message||d.state);
-      assert.deepEqual(d.required_functions||[],[],'Fonction métier demandée de nouveau');
       if(['uploaded','processing','ready'].includes(d.state)) break;
       if(['prepared','uploading'].includes(d.state)) {
+        // During "preparing" the lists still include objects before deduplication.
+        for (const hash of new Set(d.required_functions||[])) {
+          if(sent.has(hash)) continue;
+          let supplied;
+          if(automation && hash===automation.digest) supplied=automation;
+          else if(clockArchive && hash===payload.functions['automation-clock'] && hash===functionPayload(base).functions['automation-clock']) supplied=await clockArchive(hash);
+          assert.ok(supplied && sha256(supplied.bytes)===hash,'Archive exacte requise pour la fonction '+hash);
+          const r=await request('/deploys/'+id+supplied.uploadPath,{method:'PUT',headers:{'Content-Type':'application/octet-stream'},body:supplied.bytes});
+          await r.arrayBuffer();sent.add(hash);
+        }
         for(const e of d.required_edge_functions||[]) {
           assert.equal(e,receipt.edge);
           if(!sent.has(e)){
@@ -95,7 +117,7 @@ export async function deployDelta({base,files,receipt,draft,getBytes,locked=true
     const ready=await waitDeploy(id,360);
     assert.equal(ready.context,draft?'deploy-preview':'production');
     assert.equal(ready.edge_functions_present,true);
-    assert.deepEqual(functionPayload(ready),functionPayload(base));
+    assert.deepEqual(functionPayload(ready),payload);
     assert.deepEqual(ready.server,base.server);
     const rules=d=>d.summary.messages.filter(m=>/redirect rules|header rule/i.test(m.title)).map(m=>[m.title,m.type]).sort();
     assert.deepEqual(rules(ready),rules(base));

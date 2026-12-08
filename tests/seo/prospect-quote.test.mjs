@@ -1,3 +1,4 @@
+import { mockQuoteTurnstile } from '../helpers/mock-turnstile.mjs';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFile, mkdir} from 'node:fs/promises';
@@ -80,6 +81,7 @@ test('all three mockup offers prefill company and persist reference through mock
   try {
     for (const [service,offer,tier] of [['site','essentielle','simple'],['seo','visibilite','visibility'],['automation','crm-automation','crm']]) {
       const context=await browser.newContext({viewport:{width:375,height:900}});
+      await mockQuoteTurnstile(context, preview);
       let request;
       await context.route('**/*',route=>{
         const url=new URL(route.request().url());
@@ -129,6 +131,7 @@ test('one-page prospect form preserves edits and pack selection, requires consen
   try {
     for (const width of [375,768,1440]) {
       const context=await browser.newContext({viewport:{width,height:920}});
+      await mockQuoteTurnstile(context, preview);
       let calls=[];
       await context.route('**/*',route=>{
         const url=new URL(route.request().url());
