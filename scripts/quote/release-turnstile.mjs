@@ -11,7 +11,8 @@ import {prepareAutomation} from '../../acquisition-mobile/redesign/contact/autom
 import {readSite,deployDelta,checkReceiver,edgeFolder,sha256,project} from '../../acquisition-mobile/redesign/contact/delta.mjs';
 import {buildArchivedQuoteProtection} from './turnstile-archive.mjs';
 
-const [mode,baseId]=process.argv.slice(2);
+const [mode,baseId,resumeId]=process.argv.slice(2);
+if(resumeId){assert.equal(mode,'--publish');assert.match(resumeId,/^[a-f0-9]{24}$/);}
 assert.ok(['--prepare','--publish'].includes(mode));
 assert.match(baseId,/^[0-9a-f]{24}$/);
 const base=await netJSON('/deploys/'+baseId);
@@ -100,7 +101,19 @@ async function check(d,context,full=true) {
   await checkReceiver();
 }
 const create=async draft=>{
-  const d=await deployDelta({base,files:output,receipt,draft,baseHasEdge:true,automation,titlePrefix,getBytes:async p=>p===edgeAsset?edgeBytes:bytes.get(p)});
+  if(resumeId){
+    const c=await netJSON('/deploys/'+resumeId);
+    assert.ok(!draft && c.context==='production' && c.site_id===site && c.title===titlePrefix+receipt.after && c.branch==='main');
+    if(c.state==='ready'){await checkReceiver();return c;}
+  }
+  const clockArchive=async hash=>{
+    const clock=base.available_functions.find(f=>f.n==='automation-clock');assert.equal(hash,clock.d);
+    const bytes=await readFile(new URL('automation-clock.zip',dir)).catch(()=>{throw Error('Archive binaire originale automation-clock.zip manquante pour '+hash);});
+    assert.equal(sha256(bytes),clock.d);
+    const query=new URLSearchParams({runtime:clock.r,invocation_mode:clock.im});
+    return {bytes,uploadPath:'/functions/automation-clock?'+query};
+  };
+  const d=await deployDelta({base,files:output,receipt,draft,baseHasEdge:true,automation,resumeId,clockArchive,titlePrefix,getBytes:async p=>p===edgeAsset?edgeBytes:bytes.get(p)});
   return d;
 };
 if(mode==='--prepare'){

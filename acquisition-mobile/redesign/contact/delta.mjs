@@ -45,7 +45,7 @@ async function setDiscovery(settings, ignore) {
 // The receiving form already runs in its own latest successful branch deploy.
 // This catalogue delta contains no new Forms definition. Re-enable discovery
 // before returning, including on error; never touch stored responses or hooks.
-export async function deployDelta({base,files,receipt,draft,getBytes,locked=true,baseHasEdge=false,automation,titlePrefix='Formulaires publics — correctif différentiel '}) {
+export async function deployDelta({base,files,receipt,draft,getBytes,locked=true,baseHasEdge=false,automation,resumeId,clockArchive,titlePrefix='Formulaires publics — correctif différentiel '}) {
   const before=await readSite();
   assert.equal(before.published_deploy.id,receipt.base);
   assert.equal(base.id,receipt.base);
@@ -73,25 +73,29 @@ export async function deployDelta({base,files,receipt,draft,getBytes,locked=true
   try {
     await setDiscovery(settings,true);
     const title=titlePrefix + receipt.after;
-    const created=await netJSON(project+'/deploys?title='+encodeURIComponent(title),{method:'POST',...json({
+    const created=resumeId ? await netJSON('/deploys/'+resumeId) : await netJSON(project+'/deploys?title='+encodeURIComponent(title),{method:'POST',...json({
       draft,async:true,branch:'main',files,...payload,edge_functions:{eszip2:receipt.edge},
     })});
     id=created.id;
     assert.equal(created.site_id,site);
+    if(resumeId){ assert.equal(created.id,resumeId);assert.equal(created.title,title);assert.equal(created.context,draft?'deploy-preview':'production');assert.equal(created.branch,'main'); }
     console.log('Correctif Netlify',id,draft?'aperçu':'production');
     const sent=new Set();
     for(let n=0;n<120;n++) {
       const d=await netJSON(project+'/deploys/'+id);
       assert.ok(!['error','rejected','canceled'].includes(d.state),d.error_message||d.state);
-      for (const hash of d.required_functions||[]) {
-        assert.ok(automation && hash===automation.digest,'Fonction métier inattendue');
-        if(!sent.has(hash) && ['prepared','uploading'].includes(d.state)) {
-          const r=await request('/deploys/'+id+automation.uploadPath,{method:'PUT',headers:{'Content-Type':'application/octet-stream'},body:automation.bytes});
-          await r.arrayBuffer();sent.add(hash);
-        }
-      }
       if(['uploaded','processing','ready'].includes(d.state)) break;
       if(['prepared','uploading'].includes(d.state)) {
+        // During "preparing" the lists still include objects before deduplication.
+        for (const hash of new Set(d.required_functions||[])) {
+          if(sent.has(hash)) continue;
+          let supplied;
+          if(automation && hash===automation.digest) supplied=automation;
+          else if(clockArchive && hash===payload.functions['automation-clock'] && hash===functionPayload(base).functions['automation-clock']) supplied=await clockArchive(hash);
+          assert.ok(supplied && sha256(supplied.bytes)===hash,'Archive exacte requise pour la fonction '+hash);
+          const r=await request('/deploys/'+id+supplied.uploadPath,{method:'PUT',headers:{'Content-Type':'application/octet-stream'},body:supplied.bytes});
+          await r.arrayBuffer();sent.add(hash);
+        }
         for(const e of d.required_edge_functions||[]) {
           assert.equal(e,receipt.edge);
           if(!sent.has(e)){
