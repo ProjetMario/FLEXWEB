@@ -8,7 +8,16 @@ const origin='https://flex-web.fr', read=async p=>{
   assert.ok(p.startsWith('/') && !p.startsWith('//') && !p.startsWith('/api/'));
   const r=await fetch(origin+p,{redirect:'error'});assert.equal(r.status,200);return r.text();
 };
-const files=await buildArchivedQuoteProtection(read,'LOCAL_SIMULATION_ONLY_NO_REAL_KEY');
+// Before promotion exercise the proposed archive. Afterwards exercise the
+// actual deployed modules; the provider and all intake calls remain simulated.
+const patched = await Promise.all([['/demarrer/','StartProject'],['/demarrer/application/','StartApplication']].map(async ([route,name])=>{
+  const html=await read(route);
+  const component=html.match(new RegExp('component-url="(/_astro/'+name+'\\.[a-zA-Z0-9_-]+\\.js)"'))?.[1];
+  assert.ok(component,'Missing published quote component for '+route);
+  return /from\s*"\.\/QuoteCheck\.[a-f0-9]{16}\.js"/.test(await read(component));
+}));
+assert.equal(patched[0],patched[1],'Partial Turnstile deployment');
+const files=patched[0]?new Map():await buildArchivedQuoteProtection(read,'LOCAL_SIMULATION_ONLY_NO_REAL_KEY');
 const browser=await chromium.launch(process.env.CHROME_BIN ? {executablePath:process.env.CHROME_BIN} : {});
 try {
   for (const [path,service] of [['/demarrer/','site'],['/demarrer/application/','application']]) {
