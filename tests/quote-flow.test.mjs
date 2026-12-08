@@ -1,3 +1,4 @@
+import { mockQuoteTurnstile } from './helpers/mock-turnstile.mjs';
 import assert from 'node:assert/strict';
 import { test, before, after } from 'node:test';
 import { chromium } from 'playwright';
@@ -6,11 +7,12 @@ import { chromium } from 'playwright';
 const preview = new URL(process.env.FLEXWEB_TEST_URL || 'http://127.0.0.1:4321');
 if (!['127.0.0.1', 'localhost'].includes(preview.hostname)) throw new Error('Use a local preview only');
 let browser;
-before(async () => { browser = await chromium.launch({headless: true}); });
+before(async () => { browser = await chromium.launch({headless:true, ...(process.env.FLEXWEB_CHROME_PATH ? {executablePath:process.env.FLEXWEB_CHROME_PATH} : {})}); });
 after(async () => { await browser?.close(); });
 
 async function filledQuote(consent = 'accepted', selection = {service:'site', id:'essentielle'}) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await mockQuoteTurnstile(context, preview);
   await context.route('**/*', route => {
     const url = new URL(route.request().url());
     if (url.origin !== preview.origin) return route.abort();
@@ -62,6 +64,7 @@ test('successful double click records one mocked request and one conversion', as
   const pending = new Promise(resolve => { release = resolve; });
   await page.route('**/api/automation/intake', async route => {
     attempts++;
+    assert.match(route.request().headers()['x-turnstile-token'] ?? '', /^simulated-token-local-quote-/);
     body = route.request().postDataJSON();
     records.set(body.requestKey, body);
     await pending;

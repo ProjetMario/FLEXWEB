@@ -1,13 +1,15 @@
+import { mockQuoteTurnstile } from './helpers/mock-turnstile.mjs';
 import assert from 'node:assert/strict';
 import { test, before, after } from 'node:test';
 import { chromium } from 'playwright';
 const origin = process.env.FLEXWEB_TEST_URL || 'http://127.0.0.1:4321';
 if (!['127.0.0.1', 'localhost'].includes(new URL(origin).hostname)) throw new Error('Use a local preview only');
 let browser;
-before(async () => { browser = await chromium.launch({headless: true}); });
+before(async () => { browser = await chromium.launch({headless:true, ...(process.env.FLEXWEB_CHROME_PATH ? {executablePath:process.env.FLEXWEB_CHROME_PATH} : {})}); });
 after(async () => { await browser?.close(); });
 async function open(path, width=375) {
   const context = await browser.newContext({viewport:{width,height:900}});
+  await mockQuoteTurnstile(context, origin);
   await context.addInitScript(() => localStorage.setItem('flex-web-cookie-consent','refused'));
   await context.route('**/*', route => {
     const url = new URL(route.request().url());

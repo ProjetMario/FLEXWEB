@@ -1,3 +1,4 @@
+import { mockQuoteTurnstile } from '../helpers/mock-turnstile.mjs';
 import assert from 'node:assert/strict';
 import { test, before, after } from 'node:test';
 import { chromium } from 'playwright';
@@ -5,11 +6,12 @@ import { chromium } from 'playwright';
 const origin = new URL(process.env.FLEXWEB_TEST_URL || 'http://127.0.0.1:4321');
 if (!['127.0.0.1', 'localhost'].includes(origin.hostname)) throw new Error('Local mocked quote tests only');
 let browser;
-before(async () => { browser = await chromium.launch({ headless: true, ...(process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {}) }); });
+before(async () => { browser = await chromium.launch({ headless: true, ...(process.env.FLEXWEB_CHROME_PATH ? {executablePath:process.env.FLEXWEB_CHROME_PATH} : {}), ...(process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {}) }); });
 after(async () => { await browser?.close(); });
 
 async function openQuote(consent = 'accepted') {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await mockQuoteTurnstile(context, origin);
   // The form uses HTTP only; keep sockets mocked without forwarding hot reloads.
   await context.routeWebSocket('**/*', () => {});
   await context.route('**/*', route => {
