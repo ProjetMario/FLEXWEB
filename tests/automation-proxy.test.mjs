@@ -120,3 +120,21 @@ test('unverified quotes never reach CRM', async () => {
     }
   });
 });
+
+test('provider configuration failures return 503 without creating a CRM request', async () => {
+  await withProvider(async () => {
+    for (const code of ['invalid-input-secret','missing-input-secret','internal-error']) {
+      const destinations = [];
+      globalThis.fetch = async (url, opts) => {
+        destinations.push(url);
+        assert.equal(opts.body.get('response'), 'demonstration');
+        return Response.json({success:false,'error-codes':[code]});
+      };
+      const response = await handler(new Request(canonical+'/api/automation/intake',{
+        method:'POST', headers:{origin:canonical,'content-type':'application/json','x-turnstile-token':'demonstration'},body:'{}'
+      }),context('production'));
+      assert.equal(response.status,503);
+      assert.deepEqual(destinations,['https://challenges.cloudflare.com/turnstile/v0/siteverify']);
+    }
+  });
+});

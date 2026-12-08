@@ -66,6 +66,9 @@ export default async (request: Request, context: Context) => {
       });
       if (!check.ok) return respond("Vérification momentanément indisponible.", 503);
       const result = await check.json();
+      if (Array.isArray(result?.["error-codes"]) && result["error-codes"].some(
+        (code: unknown) => ["missing-input-secret", "invalid-input-secret", "internal-error"].includes(String(code))
+      )) return respond("Vérification momentanément indisponible.", 503);
       if (result?.success !== true || result.hostname !== url.hostname || result.action !== "quote")
         return respond("Vérification expirée ou non valide. Réessayez.", 403);
     }
