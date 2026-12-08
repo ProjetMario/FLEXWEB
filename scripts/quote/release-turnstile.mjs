@@ -49,11 +49,12 @@ async function checkProductionSecretMetadata() {
   try {
     metadata=await netJSON('/accounts/'+account+'/env/TURNSTILE_SECRET_KEY?site_id='+site);
   } catch {throw new Error('Métadonnées de TURNSTILE_SECRET_KEY indisponibles pour ce site');}
-  // Only metadata is selected. Netlify redacts secret values. Never read a
-  // value property, call env:get on this key, or include the response in logs.
+  // The UI creates empty rows for unconfigured contexts. The API masks the
+  // production secret. Inspect presence only; never log or retrieve the key.
+  const configured = metadata.values?.filter(row => row.value != null && row.value !== "");
   assert.ok(metadata.key==='TURNSTILE_SECRET_KEY' && metadata.is_secret===true &&
     metadata.scopes?.length===1 && metadata.scopes[0]==='functions' &&
-    metadata.values?.length===1 && metadata.values[0].context==='production',
+    configured?.length===1 && configured[0].context==='production',
     'La clé secrète doit être réservée aux fonctions de production');
 }
 const writeReceipt=async r=>{const tmp=new URL(receiptPath.href+'.tmp');await writeFile(tmp,JSON.stringify(r,null,2)+'\n');await rename(tmp,receiptPath);};
